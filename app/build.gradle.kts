@@ -2,6 +2,13 @@ plugins {
     id("com.android.application")
 }
 
+val studyAssets = layout.buildDirectory.dir("generated/study-assets")
+val syncStudyAssets by tasks.registering(Sync::class) {
+    from(rootProject.file("web")) { into("www") }
+    into(studyAssets)
+}
+tasks.named("preBuild").configure { dependsOn(syncStudyAssets) }
+
 val releaseStore = providers.environmentVariable("KEYSTORE_PATH")
 val requestedRelease = gradle.startParameter.taskNames.any {
     it.contains("release", ignoreCase = true) || it.substringAfterLast(':') in listOf("assemble", "build", "bundle")
@@ -13,6 +20,7 @@ if (requestedRelease && !releaseStore.isPresent) {
 android {
     namespace = "com.circuitwizard.xiaoyanzhou"
     compileSdk = 35
+    sourceSets.getByName("main").assets.srcDir(studyAssets)
     defaultConfig {
         applicationId = "com.circuitwizard.xiaoyanzhou"
         minSdk = 26

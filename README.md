@@ -1,6 +1,6 @@
 # 小研舟
 
-给考前最后几天用的 Android 离线资料架。首页只有三份「重中之重」，合计 47 页。
+小研舟基于研舟的原版学习界面和背诵引擎，为考前最后几天内置三份「重中之重」资料，合计 47 页。四科卡片沿用原版的挖空回忆、看题盲背和原文通读，以及口诀、模糊标记、薄弱与收藏、卡片笔记、复习计划和进度备份。
 
 | 资料 | 页数 |
 | --- | ---: |
@@ -8,9 +8,11 @@
 | 2027 考研数学二高数核心技巧讲义合集 | 20 |
 | 重庆大学 840 电路状态方程、图论与均匀传输线高频公式速查表 | 3 |
 
-从 [Releases](../../releases) 下载 APK，适用于 Android 8.0 及以上。三份 PDF 原件随安装包内置。目录可以直达章节，点击底栏页码可以跳页。双指缩放或双击放大，放大后拖动。原尺寸下左右滑动翻页。阅读进度按资料保存在本机。
+从 [Releases](../../releases) 下载 APK，适用于 Android 8.0 及以上。三份 PDF 原件随安装包内置，可从首页打开，也可由卡片跳到出处。目录可以直达章节，点击底栏页码可以跳页，双指缩放或双击放大。会议专项使用精炼提纲的会议内容，提供按项挖空、会名与时间互背、时间轴通读、单选自测和目录。
 
 应用包名为 `com.circuitwizard.xiaoyanzhou`，使用小研舟专用签名，可与研舟同时安装。应用无联网权限。
+
+原版基线为研舟 [`df41399`](https://github.com/CircuitWizard-SI/Yanzhou-Study/tree/df41399fee5024ef40b449eab5e7f1c0018ccab7)。GitHub 的同账号 fork 请求返回了原仓库，因此这里以该提交的源码为基线，独立保存小研舟的发布记录。
 
 ## 构建和验证
 
@@ -25,4 +27,4 @@ python scripts/verify_release.py app/build/outputs/apk/release/app-release.apk \
   --build-tools "$ANDROID_HOME/build-tools/35.0.0"
 ```
 
-更换三份原件时，使用 `pip install pymupdf` 安装导入依赖，更新 `scripts/import_materials.py` 中的章节索引和页数，并用 `python scripts/import_materials.py <附件目录>` 重新导入。
+更换三份原件时，使用 `pip install pymupdf` 安装导入依赖。核对 `scripts/import_materials.py` 中的章节索引和页数，运行 `python scripts/import_materials.py <附件目录>` 重新导入，再以 `python scripts/build_cards.py` 更新卡片。高数和 840 的公式卡依据原件手工编排，对应内容和出处见 `scripts/formula_cards.py`。普通 APK 构建直接使用仓库中的卡片与原件。

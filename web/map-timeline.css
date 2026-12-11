@@ -1,0 +1,53 @@
+/* Timeline recall uses the study card, map chips and deck picker palette. */
+.recall-timeline .station-top-row { align-items: center; gap: 8px; }
+.recall-timeline-picker { min-width: 0; max-width: 61%; }
+.recall-timeline-picker span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recall-timeline-section ol {
+  --timeline-gutter: 14px;
+  --timeline-line: 2px;
+  list-style: none;
+  padding: 0 0 0 var(--timeline-gutter);
+  margin: 0 0 10px 6px;
+  border-left: var(--timeline-line) solid var(--border);
+}
+.recall-timeline-section h3 { margin: 13px 0 7px; }
+.recall-timeline-row { position: relative; padding-bottom: 7px; }
+.recall-timeline-row::before {
+  position: absolute;
+  left: calc(-1 * var(--timeline-gutter) - var(--timeline-line) / 2);
+  transform: translateX(-50%);
+  top: 19px;
+  width: 8px;
+  height: 8px;
+  background: var(--surface);
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  content: "";
+}
+.recall-timeline-card {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-subtle);
+}
+.recall-timeline-body { min-width: 0; display: grid; justify-items: start; gap: 5px; }
+.recall-timeline-body strong { line-height: 1.4; font-size: 14px; }
+.recall-timeline-blank {
+  cursor: pointer;
+  padding: 3px 9px;
+  min-height: 34px;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: var(--accent-ink);
+  background: var(--cloze-bg);
+  border: 1px dashed var(--cloze-border);
+  border-radius: 8px;
+}
+.recall-timeline-blank.is-revealed { border-style: solid; font-variant-numeric: tabular-nums; }
+.recall-timeline-answer { color: var(--text-sub); font-size: 12px; }
+button.recall-timeline-jump { width: auto; flex: 0 0 auto; min-height: 40px; padding: 0 7px; gap: 3px; }

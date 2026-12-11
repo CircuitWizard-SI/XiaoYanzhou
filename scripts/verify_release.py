@@ -46,7 +46,12 @@ def verify(apk, build_tools):
         if bundle.testzip() is not None:
             raise ValueError("APK has a corrupt ZIP entry")
         entries = [name for name in bundle.namelist() if name.startswith("assets/") and not name.endswith("/")]
-        expected = {"assets/catalog.json", *("assets/" + row["asset"] for row in catalog)}
+        study_web = ROOT / "web"
+        web_entries = {
+            "assets/www/" + file.relative_to(study_web).as_posix(): file
+            for file in study_web.rglob("*") if file.is_file()
+        }
+        expected = {"assets/catalog.json", *("assets/" + row["asset"] for row in catalog), *web_entries}
         if len(entries) != len(expected) or set(entries) != expected:
             raise ValueError("The library contains missing, duplicate or extra assets")
         if bundle.read("assets/catalog.json") != catalog_path.read_bytes():
@@ -58,8 +63,23 @@ def verify(apk, build_tools):
             data = bundle.read("assets/" + path)
             if data != (ASSETS / path).read_bytes() or sha256(data).hexdigest() != row["sha256"]:
                 raise ValueError("Material differs from original: " + row["source"])
+        for path, file in web_entries.items():
+            if bundle.read(path) != file.read_bytes():
+                raise ValueError("Study application asset differs from source: " + path)
+        cards = []
+        for subject in ("politics", "english", "math", "circuit"):
+            source = bundle.read(f"assets/www/data/{subject}.js").decode()
+            cards.extend(json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))["cards"])
+        sizes = {row["id"]: row["pages"] for row in catalog}
+        for card in cards:
+            source = card["sourcePdf"]
+            if not card["id"].startswith("xy-") or not 1 <= source["page"] <= sizes[source["id"]]:
+                raise ValueError("Untraceable study card: " + card["id"])
+            if not any("{{" in item["a"] for block in card["blocks"] for item in block.get("items", [])):
+                raise ValueError("Card without a cloze: " + card["id"])
     return {"applicationId": PACKAGE, "versionName": version, "versionCode": code,
             "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
+            "studyCards": len(cards),
             "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
 
 
