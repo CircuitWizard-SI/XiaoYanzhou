@@ -1,0 +1,80 @@
+"""Verify the Android application, release signer and exact APK asset inventory."""
+import argparse
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "app/src/main/assets"
+PACKAGE = "com.circuitwizard.xiaoyanzhou"
+SIGNER = "5a917edb1b22e0aede6f234c93d43e22e08c65f629873fa0696a53f3dbf16739"
+OLD_SIGNER = "04724683f6dc2cdc36097e4519af6a35617100f5fafa4575106ed0b3ffa2c598"
+
+
+def run_tool(build_tools, name, *args):
+    if sys.platform == "win32":
+        suffix = ".bat" if name == "apksigner" else ".exe"
+    else:
+        suffix = ""
+    return subprocess.check_output([str(build_tools / (name + suffix)), *map(str, args)],
+                                   encoding="utf-8", errors="replace")
+
+
+def verify(apk, build_tools):
+    gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    version = re.search(r'versionName = "([^"]+)"', gradle).group(1)
+    code = int(re.search(r"versionCode = (\d+)", gradle).group(1))
+    signature = run_tool(build_tools, "apksigner", "verify", "--verbose", "--print-certs", apk)
+    signers = re.findall(r"Signer #\d+ certificate SHA-256 digest: ([a-f0-9]+)", signature)
+    if signers != [SIGNER] or OLD_SIGNER in signers:
+        raise ValueError("Unexpected release signature")
+    badging = run_tool(build_tools, "aapt", "dump", "badging", apk)
+    if f"package: name='{PACKAGE}' versionCode='{code}' versionName='{version}'" not in badging:
+        raise ValueError("Wrong package name or version")
+    if re.search(r"^uses-permission", badging, re.M):
+        raise ValueError("The offline app must not request Android permissions")
+    catalog_path = ASSETS / "catalog.json"
+    catalog = json.loads(catalog_path.read_bytes())
+    expected_pages = {"politics-english": 24, "math2": 20, "circuit840": 3}
+    if len(catalog) != 3 or {row["id"]: row["pages"] for row in catalog} != expected_pages:
+        raise ValueError("Unexpected library inventory")
+    with ZipFile(apk) as bundle:
+        if bundle.testzip() is not None:
+            raise ValueError("APK has a corrupt ZIP entry")
+        entries = [name for name in bundle.namelist() if name.startswith("assets/") and not name.endswith("/")]
+        expected = {"assets/catalog.json", *("assets/" + row["asset"] for row in catalog)}
+        if len(entries) != len(expected) or set(entries) != expected:
+            raise ValueError("The library contains missing, duplicate or extra assets")
+        if bundle.read("assets/catalog.json") != catalog_path.read_bytes():
+            raise ValueError("APK chapter catalog differs from source")
+        for row in catalog:
+            path = row["asset"]
+            if path != f"materials/{row['id']}.pdf":
+                raise ValueError("Invalid material path")
+            data = bundle.read("assets/" + path)
+            if data != (ASSETS / path).read_bytes() or sha256(data).hexdigest() != row["sha256"]:
+                raise ValueError("Material differs from original: " + row["source"])
+    return {"applicationId": PACKAGE, "versionName": version, "versionCode": code,
+            "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
+            "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("apk", type=Path)
+    parser.add_argument("--build-tools", type=Path, required=True)
+    parser.add_argument("--report", type=Path)
+    args = parser.parse_args()
+    report = verify(args.apk, args.build_tools)
+    output = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
+    if args.report:
+        args.report.write_text(output, encoding="utf-8")
+    print(output, end="")
+
+
+if __name__ == "__main__":
+    main()

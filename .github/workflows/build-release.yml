@@ -1,0 +1,51 @@
+name: Build signed APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build tools
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Build signed APK
+        env:
+          STORE_BASE64: ${{ secrets.XY_KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.XY_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.XY_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: xiaoyanzhou-release
+        run: |
+          set -euo pipefail
+          test -n "$STORE_BASE64" && test -n "$KEYSTORE_PASS" || { echo "Configure the XiaoYanzhou signing secrets."; exit 1; }
+          umask 077
+          export KEYSTORE_PATH="$RUNNER_TEMP/xiaoyanzhou-release.p12"
+          trap 'rm -f -- "$KEYSTORE_PATH"' EXIT
+          printf '%s' "$STORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          unset STORE_BASE64
+          gradle --no-daemon :app:assembleRelease
+      - name: Verify assets and certificate
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/app-release.apk dist/XiaoYanzhou-android.apk
+          python3 scripts/verify_release.py dist/XiaoYanzhou-android.apk --build-tools "$ANDROID_HOME/build-tools/35.0.0" --report dist/verification.json
+          cd dist
+          sha256sum XiaoYanzhou-android.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xiaoyanzhou-signed-apk
+          path: dist/*
+          if-no-files-found: error
