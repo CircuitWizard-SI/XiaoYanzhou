@@ -2,7 +2,8 @@
   "use strict";
 
   const source = exports.SHANHE_CONFERENCES;
-  const meetings = source?.stations || [];
+  const locations = exports.CONFERENCE_ATLAS?.locations || {};
+  const meetings = (source?.stations || []).map((meeting) => ({ ...meeting, ...locations[meeting.event] }));
   const modes = [
     ["cloze", "按项挖空"],
     ["blind_content", "看时地背考点"],

@@ -14,6 +14,14 @@
 
 原版基线为研舟 [`df41399`](https://github.com/CircuitWizard-SI/Yanzhou-Study/tree/df41399fee5024ef40b449eab5e7f1c0018ccab7)。GitHub 的同账号 fork 请求返回了原仓库，因此这里以该提交的源码为基线，独立保存小研舟的发布记录。
 
+## 会议山河图
+
+打开「会议 → 会议专项」即可查看离线中国地图。点击「定位」可揭晓当前会址并放大。点城市标记可跳到对应会议，同一城市有多站时可从列表选择。「上一站」「下一站」按会议顺序移动，足迹线按这个顺序连接。中共一大和南方谈话等跨地条目另有带箭头的会址路线。「全图」返回全国视图，放大后可以拖动地图。
+
+底图来自 [DataV.GeoAtlas 全国行政区划 GeoJSON](https://geo.datav.aliyun.com/areas_v3/bound/100000_full.json)。会址沿用原版研舟的地理资料，补充地点按史料核对。涉及两个主题的 1978 年条目以北京的中央工作会议定位，真理标准讨论仍按全国性事件记忆。[中共五大会址](https://3g.wuhan.gov.cn/sy/whyw/202507/t20250702_2603854.shtml) · [《实践论》《矛盾论》与延安](https://nb.mof.gov.cn/ddjs/lianzhengjianshe/202205/t20220525_3813133.htm) · [七届三中全会](https://cpc.people.com.cn/GB/64162/64168/64559/4527011.html) · [八届九中全会](https://cpc.people.com.cn/GB/64162/64168/64560/65352/4442071.html) · [1978 年中央工作会议](https://dangshi.people.com.cn/n/2014/0827/c85037-25550094.html)
+
+更新底图时下载上面的 GeoJSON，再运行 `python scripts/build_conference_map.py <GeoJSON 文件>`。应用运行时直接读取仓库中的离线底图。
+
 ## 构建和验证
 
 需要 JDK 17、Android SDK 35、Build Tools 35.0.0、Gradle 8.8。从仓库根目录运行 `gradle :app:assembleDebug` 可构建调试 APK。本仓库内置了版本对应的原始 PDF 和章节索引，普通构建无需运行导入脚本。

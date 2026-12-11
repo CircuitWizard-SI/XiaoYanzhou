@@ -7,6 +7,7 @@
   const CIR = window.CIRCUIT_DATA;
   const supplement = window.STUDY_SUPPLEMENT;
   const SHANHE = window.SHANHE_DATA;
+  const conferenceAtlas = window.CONFERENCE_ATLAS;
   const examLibrary = window.ExamLibrary;
   const conferenceLibrary = window.MapSpecials;
   const motion = window.YanzhouMotion;
@@ -1491,9 +1492,11 @@
 
   // ---------------- SHANHE JINIAN INTERACTIVE CHINA MAP STUDIO ----------------
   const SVG_NS = "http://www.w3.org/2000/svg";
+  let mapCameraFrame = 0;
+  let atlasLabels = [];
 
   function initShanheMapBase() {
-    if (ui.mapInited || !SHANHE) return;
+    if (ui.mapInited || (!SHANHE && !conferenceAtlas)) return;
     ui.mapInited = true;
 
     const provLayer = $("mapProvLayer");
@@ -1501,14 +1504,14 @@
     provLayer.innerHTML = "";
     labelLayer.innerHTML = "";
 
-    Object.entries(SHANHE.map.provinces).forEach(([code, d]) => {
+    Object.entries(SHANHE?.map.provinces || {}).forEach(([code, d]) => {
       const p = document.createElementNS(SVG_NS, "path");
       p.setAttribute("d", d);
       p.setAttribute("class", "prov-path");
       provLayer.appendChild(p);
     });
 
-    Object.entries(SHANHE.map.centers).forEach(([code, xy]) => {
+    Object.entries(SHANHE?.map.centers || {}).forEach(([code, xy]) => {
       const nm = SHANHE.map.names[code];
       if (!nm) return;
       const t = document.createElementNS(SVG_NS, "text");
@@ -1519,11 +1522,36 @@
       labelLayer.appendChild(t);
     });
 
+    if (!SHANHE) {
+      const path = (d, cls) => `<path d="${d}" class="${cls}" fill-rule="evenodd"/>`;
+      const regions = Object.entries(conferenceAtlas.regions);
+      provLayer.innerHTML = regions.map(([code, region], index) =>
+        `<path d="${region.path}" class="prov-path" fill-rule="evenodd" data-region="${code}" data-tone="${index % 5}"/>`).join("");
+      $("mapSeaLayer").innerHTML = path(conferenceAtlas.sea, "atlas-sea-line");
+      $("mapInsetLayer").innerHTML = `<g transform="translate(858 610)">
+        <rect width="120" height="146" rx="7" class="atlas-inset-frame"/>
+        <svg y="3" width="120" height="136" viewBox="0 0 120 138" overflow="hidden">
+          ${path(conferenceAtlas.inset.land, "atlas-inset-land")}${path(conferenceAtlas.inset.sea, "atlas-sea-line")}
+        </svg>
+        <text x="60" y="136" class="atlas-inset-label">南海诸岛</text>
+      </g>`;
+      const labels = [
+        ...regions.map(([code, region]) => ({name: region.name, xy: region.label, code})),
+        ...Object.entries(conferenceAtlas.cities).map(([name, city]) => ({name, ...city, city: true})),
+      ];
+      labelLayer.innerHTML = labels.map((label) => `<g class="${label.city ? "atlas-city" : "atlas-province"}">
+        ${label.city ? `<circle class="atlas-city-dot" cx="${label.xy[0]}" cy="${label.xy[1]}"/>` : ""}
+        <text class="${label.city ? "atlas-city-label" : "prov-label"}">${escapeHtml(label.name)}</text></g>`).join("");
+      atlasLabels = labels.map((label, index) => ({...label, text: labelLayer.children[index].querySelector("text")}));
+      layoutAtlasLabels();
+    }
+
     // Touch pan support on SVG map
     const svg = $("shanheSvg");
     let dragStart = null;
     svg.addEventListener("pointerdown", (e) => {
       if (e.target.closest("[data-station-pin]")) return;
+      cancelAnimationFrame(mapCameraFrame);
       dragStart = { x: e.clientX, y: e.clientY, vb: Object.assign({}, ui.mapViewBox) };
       svg.setPointerCapture(e.pointerId);
     });
@@ -1532,20 +1560,73 @@
       const rect = svg.getBoundingClientRect();
       const dx = ((e.clientX - dragStart.x) / Math.max(1, rect.width)) * dragStart.vb.w;
       const dy = ((e.clientY - dragStart.y) / Math.max(1, rect.height)) * dragStart.vb.h;
-      setMapViewBox(dragStart.vb.x - dx, dragStart.vb.y - dy, dragStart.vb.w, dragStart.vb.h);
+      setMapViewBox(dragStart.vb.x - dx, dragStart.vb.y - dy, dragStart.vb.w);
     });
-    svg.addEventListener("pointerup", () => {
-      dragStart = null;
-    });
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      svg.addEventListener(event, () => { dragStart = null; });
+    }
   }
 
-  function setMapViewBox(x, y, w, h) {
-    w = Math.max(240, Math.min(1000, w));
-    h = w * 0.78;
-    x = Math.max(-60, Math.min(1060 - w, x));
-    y = Math.max(-40, Math.min(820 - h, y));
-    ui.mapViewBox = { x, y, w, h };
-    $("shanheSvg").setAttribute("viewBox", `${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`);
+  function layoutAtlasLabels() {
+    const {x, y, w, h} = ui.mapViewBox;
+    const scale = w / 1000;
+    const svg = $("shanheSvg");
+    svg.style.setProperty("--atlas-label-scale", scale);
+    svg.classList.toggle("atlas-detail", w < 620);
+    $("mapInsetLayer").classList.toggle("hidden", w < 930);
+    const placed = w < 930 ? [] : [[844, 595, 985, 760]];
+    for (const {xy: [px, py], city, code, major, name, text} of atlasLabels) {
+      const font = (city ? 23 : 25) * scale;
+      const halfWidth = (name.length * .53 + .15) * font;
+      const inside = px >= x && px <= x + w && py >= y && py <= y + h;
+      const eligible = inside && (!city || major || w < 730);
+      const smallRegion = ["110000", "120000", "310000", "810000", "820000"].includes(code);
+      const gap = 18 * scale;
+      const side = halfWidth + gap * .58;
+      const candidates = city ? [[side, 0], [-side, 0], [0, -gap], [0, gap]]
+        : smallRegion ? [[side, -gap * .5], [-side, gap * .5], [0, gap], [0, -gap]]
+          : [[0, 0], [0, -gap], [0, gap], [side, 0], [-side, 0]];
+      text.classList.add("hidden");
+      if (!eligible) continue;
+      for (const [dx, dy] of candidates) {
+        const cx = px + dx;
+        const cy = py + dy;
+        const box = [cx - halfWidth, cy - font * .53, cx + halfWidth, cy + font * .53];
+        if (box[0] < x || box[1] < y || box[2] > x + w || box[3] > y + h ||
+            placed.some(([l, t, r, b]) => box[0] < r && box[2] > l && box[1] < b && box[3] > t)) continue;
+        placed.push(box);
+        text.setAttribute("x", cx);
+        text.setAttribute("y", cy);
+        text.classList.remove("hidden");
+        break;
+      }
+    }
+  }
+
+  function setMapViewBox(x, y, w, animate = false) {
+    cancelAnimationFrame(mapCameraFrame);
+    w = Math.max(SHANHE ? 240 : 145, Math.min(1000, w));
+    const h = w * .78;
+    const target = { x: Math.max(-28, Math.min(1028 - w, x)), y: Math.max(-25, Math.min(805 - h, y)), w, h };
+    const draw = (box) => {
+      ui.mapViewBox = box;
+      $("shanheSvg").setAttribute("viewBox", [box.x, box.y, box.w, box.h].map((value) => value.toFixed(1)).join(" "));
+    };
+    if (animate && document.documentElement.dataset.motion !== "reduced") {
+      const start = ui.mapViewBox;
+      const began = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - began) / 400);
+        const eased = 1 - (1 - t) ** 3;
+        draw(Object.fromEntries(Object.keys(target).map((key) => [key, start[key] + (target[key] - start[key]) * eased])));
+        if (t < 1) mapCameraFrame = requestAnimationFrame(frame);
+        else if (!SHANHE) layoutAtlasLabels();
+      }
+      mapCameraFrame = requestAnimationFrame(frame);
+    } else {
+      draw(target);
+      if (!SHANHE) layoutAtlasLabels();
+    }
   }
 
   function focusMapOnStation(st, zoomW = 460) {
@@ -1555,12 +1636,12 @@
       const ys = st.route.map((p) => p[1]);
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
-      const spanW = Math.max(460, (maxX - minX) * 1.9, (maxY - minY) * 2.4);
+      const spanW = Math.min(1000, Math.max(zoomW, (maxX - minX) * 1.42, (maxY - minY) * 1.82));
       const midX = (minX + maxX) / 2;
       const midY = (minY + maxY) / 2;
-      setMapViewBox(midX - spanW / 2, midY - (spanW * 0.78) / 2, spanW, spanW * 0.78);
+      setMapViewBox(midX - spanW / 2, midY - (spanW * 0.78) / 2, spanW, true);
     } else {
-      setMapViewBox(cx - zoomW / 2, cy - (zoomW * 0.78) / 2, zoomW, zoomW * 0.78);
+      setMapViewBox(cx - zoomW / 2, cy - (zoomW * 0.78) / 2, zoomW, true);
     }
   }
 
@@ -1782,6 +1863,79 @@
     control.tabIndex = canReveal ? 0 : -1;
   }
 
+  function conferenceMapPath(points, className, arrow = false) {
+    if (points.length < 2) return "";
+    const path = points.map(([x, y], index) => `${index ? "L" : "M"}${x},${y}`).join(" ");
+    return `<path d="${path}" class="${className}" pathLength="100"${arrow ? ' marker-end="url(#mapRouteArrow)"' : ""}/>`;
+  }
+
+  function renderConferenceAtlas(current, list, index, hidden, autoFocus) {
+    const hasPlace = !!current.xy;
+    const concealed = hidden.place && hasPlace;
+    $("mapChapterLbl").textContent = current.phase;
+    $("mapYearBig").textContent = hidden.year ? "揭晓时间" : current.date;
+    $("mapPlaceChip").textContent = concealed ? "揭晓会址" : current.place;
+    $("mapPlaceChip").classList.toggle("hidden", !current.place);
+    const canReveal = ui.conference.mode !== "blind_content";
+    setMapRevealControl("mapYearBig", canReveal);
+    setMapRevealControl("mapPlaceChip", canReveal && hasPlace);
+    $("mapYearBig").setAttribute("aria-expanded", String(!hidden.year));
+    $("mapPlaceChip").setAttribute("aria-expanded", String(!concealed));
+    $("mapStationPos").textContent = `${String(index + 1).padStart(2, "0")} / ${list.length}`;
+    $("btnConferenceMapPrev").disabled = index === 0;
+    $("btnConferenceMapNext").disabled = index >= list.length - 1;
+    $("btnMapFocus").disabled = !hasPlace;
+    $("chkMapTrail").disabled = concealed;
+    $("btnMapFocus").setAttribute("aria-label", concealed ? "揭晓并定位当前会址" : "定位当前会址");
+    $("mapLocationNote").textContent = current.event;
+    clearMapOverlays();
+    if (concealed || !hasPlace) {
+      if (autoFocus) setMapViewBox(0, 0, 1000);
+      return;
+    }
+
+    const itinerary = (meeting) => meeting.route?.map((stop) => stop.xy) || [meeting.xy];
+    const samePoint = (a, b) => a[0] === b[0] && a[1] === b[1];
+    const traveled = list.slice(0, index + 1).filter((meeting) => meeting.xy);
+    const points = traveled.flatMap(itinerary).filter((point, i, all) => i === 0 || !samePoint(point, all[i - 1]));
+    const route = current.route || [];
+    const start = route[0]?.xy || current.xy;
+    const previous = traveled.at(-2);
+    const last = previous ? itinerary(previous).at(-1) : null;
+    const leg = last && !samePoint(last, start) ? [last, start] : [];
+    const arrival = route.at(-1)?.xy || current.xy;
+
+    if (ui.mapShowTrail) {
+      $("mapTrailLayer").innerHTML = conferenceMapPath(points, "atlas-trail-line");
+    }
+    const routeStops = route.map(({name, xy: [x, y]}) => `<circle cx="${x}" cy="${y}" class="atlas-route-stop" aria-hidden="true"><title>${escapeHtml(name)}</title></circle>`).join("");
+    $("mapRouteLayer").innerHTML =
+      (ui.mapShowTrail ? conferenceMapPath(leg, "atlas-current-leg", true) : "") +
+      conferenceMapPath(itinerary(current), "atlas-station-route", true) + routeStops;
+
+    const groups = new Map();
+    for (const meeting of list) {
+      if (!meeting.xy) continue;
+      if (!groups.has(meeting.city)) groups.set(meeting.city, []);
+      groups.get(meeting.city).push(meeting);
+    }
+    $("mapPinLayer").innerHTML = Array.from(groups, ([city, meetings]) => {
+      const [x, y] = meetings[0].xy;
+      const active = meetings.some((meeting) => meeting.id === current.id);
+      const mastered = meetings.every((meeting) => progress.status[meeting.id] === "mastered");
+      const label = `${city}，${meetings.length} 站`;
+      return `<g data-station-pin="${escapeHtml(city)}" role="button" tabindex="0" aria-label="${escapeHtml(label)}"
+          class="atlas-pin${active ? " is-current" : ""}${mastered ? " is-mastered" : ""}" transform="translate(${x} ${y})">
+          <title>${escapeHtml(label)}</title><circle class="atlas-pin-hit"/><circle class="atlas-pin-dot"/>
+        </g>`;
+    }).join("");
+    renderActiveMapPin({xy: arrival});
+    if (autoFocus) {
+      const context = ui.mapShowTrail ? [...leg, ...itinerary(current)] : itinerary(current);
+      focusMapOnStation({xy: arrival, route: context}, 325);
+    }
+  }
+
   function renderConferenceStudio(autoFocus) {
     initShanheMapBase();
     const { current, list, index } = conferenceLibrary.selected(ui.conference);
@@ -1792,7 +1946,9 @@
       persist();
     }
     $("topbarSub").textContent = "会名、时间、核心文件与结论";
-    if (SHANHE) {
+    if (!SHANHE && conferenceAtlas) {
+      renderConferenceAtlas(current, list, index, hidden, autoFocus);
+    } else if (SHANHE) {
       $("mapChapterLbl").textContent = current.phase;
       $("mapYearBig").textContent = hidden.year ? "📅 揭晓时间" : current.date;
       $("mapPlaceChip").textContent = hidden.place ? "📍 揭晓地点" : current.place;
@@ -1804,7 +1960,7 @@
       $("chkMapTrail").closest("label").classList.add("hidden");
       $("btnMapFocus").disabled = hidden.place || !current.xy;
       clearMapOverlays();
-      if (hidden.place || !current.xy) setMapViewBox(0, 0, 1000, 780);
+      if (hidden.place || !current.xy) setMapViewBox(0, 0, 1000);
       else {
         renderActiveMapPin(current);
         if (autoFocus) focusMapOnStation(current);
@@ -1859,9 +2015,11 @@
 
   function renderShanheStudio(autoFocus = true) {
     if (!SHANHE) {
-      $("mapStudioCard").classList.add("hidden");
       $("mapPanelRecite").classList.add("hidden");
       const tab = ui.mapSubTab;
+      el.topbarTitle.textContent = {conferences: "会议山河图", timeline: "会议时间轴", quiz: "会议自测", toc: "会议目录"}[tab] || "会议";
+      $("mapStudioCard").classList.toggle("hidden", tab !== "conferences" || !conferenceAtlas);
+      $("mapSubtabs").classList.add("conference-subtabs");
       $("mapSubtabs").querySelectorAll(".msub-btn").forEach((button) => {
         button.classList.toggle("hidden", button.dataset.mtab === "recite");
         if (button.dataset.mtab === "toc") button.textContent = "会议目录";
@@ -1886,7 +2044,7 @@
             conferenceLibrary.select(ui.conference, meetingStations[index].id, "");
             ui.mapSubTab = "conferences";
             renderShanheStudio();
-            $("btnReturnConferenceTimeline").scrollIntoView({block: "start"});
+            el.mainView.scrollTop = 0;
           },
         });
       } else if (tab === "quiz") {
@@ -1896,7 +2054,7 @@
       } else if (tab === "toc") {
         $("topbarSub").textContent = "会议目录 · 按时期筛选";
         renderMapToc();
-      } else renderConferenceStudio(false);
+      } else renderConferenceStudio(autoFocus);
       return;
     }
     const timeline = ui.mapSubTab === "timeline";
@@ -1963,7 +2121,7 @@
       $(id).disabled = hidePlace || !!st.locationKind;
     });
     renderMapLayers(st);
-    if (hidePlace || !!st.locationKind) setMapViewBox(0, 0, 1000, 780);
+    if (hidePlace || !!st.locationKind) setMapViewBox(0, 0, 1000);
     else if (autoFocus) focusMapOnStation(st);
 
     // 1. Recite panel
@@ -3609,39 +3767,78 @@
 
   // Shanhe Map Studio Event Listeners
   $("btnMapFocus").addEventListener("click", () => {
-    const station = ui.mapSubTab === "conferences" ? conferenceLibrary.selected(ui.conference).current : mapStations[ui.mapIdx];
+    const onConference = ui.mapSubTab === "conferences";
+    const station = onConference ? conferenceLibrary.selected(ui.conference).current : mapStations[ui.mapIdx];
     if (!station?.xy) return;
-    focusMapOnStation(station, 440);
+    if (!SHANHE && onConference) {
+      ui.conference.revealed.add("place");
+      renderConferenceStudio(false);
+      focusMapOnStation({xy: station.xy, route: station.route?.map((stop) => stop.xy)}, 265);
+    } else focusMapOnStation(station, 440);
     motion.play($("btnMapFocus"), "confirm");
     Bridge.haptic();
   });
   $("btnMapOverview").addEventListener("click", () => {
-    setMapViewBox(0, 0, 1000, 780);
+    setMapViewBox(0, 0, 1000, true);
     Bridge.haptic();
   });
-  $("btnMapZoomIn").addEventListener("click", () => {
-    const vb = ui.mapViewBox;
-    const nw = vb.w * 0.78;
-    const nh = nw * 0.78;
-    setMapViewBox(vb.x + (vb.w - nw) / 2, vb.y + (vb.h - nh) / 2, nw, nh);
-  });
-  $("btnMapZoomOut").addEventListener("click", () => {
-    const vb = ui.mapViewBox;
-    const nw = vb.w * 1.28;
-    const nh = nw * 0.78;
-    setMapViewBox(vb.x + (vb.w - nw) / 2, vb.y + (vb.h - nh) / 2, nw, nh);
-  });
+  for (const [id, ratio] of [["btnMapZoomIn", .78], ["btnMapZoomOut", 1.28]]) {
+    $(id).addEventListener("click", () => {
+      const {x, y, w, h} = ui.mapViewBox;
+      const width = Math.max(SHANHE ? 240 : 145, Math.min(1000, w * ratio));
+      setMapViewBox(x + (w - width) / 2, y + (h - width * .78) / 2, width, true);
+    });
+  }
   $("chkMapTrail").addEventListener("change", (e) => {
     ui.mapShowTrail = !!e.target.checked;
     if (SHANHE) renderMapLayers(SHANHE.stations[ui.mapIdx]);
+    else renderConferenceStudio(false);
   });
 
-  $("shanheSvg").addEventListener("click", (e) => {
+  function jumpFromAtlas(id, showPlace) {
+    conferenceLibrary.select(ui.conference, id);
+    if (showPlace) ui.conference.revealed.add("place");
+    Bridge.haptic();
+    renderConferenceStudio(true);
+  }
+
+  for (const [id, direction] of [["btnConferenceMapPrev", -1], ["btnConferenceMapNext", 1]]) {
+    $(id).addEventListener("click", () => {
+      const {list, index} = conferenceLibrary.selected(ui.conference);
+      if (list[index + direction]) {
+        jumpFromAtlas(list[index + direction].id, !conferenceLibrary.mask(ui.conference).place);
+      }
+    });
+  }
+
+  function activateMapPin(e) {
     const pin = e.target.closest("[data-station-pin]");
     if (!pin) return;
-    selectMapStation(Number(pin.getAttribute("data-station-pin")));
+    const key = pin.dataset.stationPin;
+    if (!SHANHE && ui.mapSubTab === "conferences") {
+      const {list} = conferenceLibrary.selected(ui.conference);
+      const city = list.filter((meeting) => meeting.city === key);
+      if (city.length === 1) jumpFromAtlas(city[0].id, true);
+      if (city.length > 1) {
+        openGroupedPicker({title: `${key} · 选择会址`, groups: [{options: city.map((meeting) => ({
+          label: mapEventLabel(meeting, conferenceLibrary.mask(ui.conference).year, false),
+          selected: ui.conference.id === meeting.id,
+          select: () => jumpFromAtlas(meeting.id, true),
+        }))}]});
+      }
+      return;
+    }
+    selectMapStation(Number(key));
     Bridge.haptic();
     renderShanheStudio(true);
+  }
+
+  $("shanheSvg").addEventListener("click", activateMapPin);
+  $("shanheSvg").addEventListener("keydown", (e) => {
+    if ((e.key === "Enter" || e.key === " ") && e.target.closest("[data-station-pin]")) {
+      e.preventDefault();
+      activateMapPin(e);
+    }
   });
 
   $("mapSubtabs").addEventListener("click", (e) => {
@@ -4417,7 +4614,7 @@
       closeDeckModal();
       return true;
     }
-    if (ui.tab === "map" && ui.mapSubTab === "recite" && ui.returnToTimeline) {
+    if (ui.tab === "map" && (ui.mapSubTab === "recite" || ui.mapSubTab === "conferences") && ui.returnToTimeline) {
       returnToMapTimeline();
       return true;
     }

@@ -1,0 +1,143 @@
+.conference-subtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#mapStudioCard {
+  --atlas-water: #e8eee8;
+  --atlas-ink: #33493c;
+  --atlas-city-ink: #17685c;
+  --atlas-halo: #f4f4e8;
+  --atlas-boundary: #819381;
+  --atlas-land: #dce4ca;
+  --atlas-land-1: #e6e8cf;
+  --atlas-land-2: #d7e1c4;
+  --atlas-land-3: #e9e3c9;
+  --atlas-land-4: #d9e6d3;
+  --atlas-trail: #237267;
+  --atlas-leg: #187c6a;
+  --atlas-route: #a0522f;
+}
+html[data-theme="dark"] #mapStudioCard {
+  --atlas-water: #192731;
+  --atlas-ink: #e3e9d9;
+  --atlas-city-ink: #a3dcd2;
+  --atlas-halo: #223329;
+  --atlas-boundary: #6a8074;
+  --atlas-land: #334e41;
+  --atlas-land-1: #3d503e;
+  --atlas-land-2: #2f4a3d;
+  --atlas-land-3: #424b3b;
+  --atlas-land-4: #365445;
+  --atlas-trail: #70ab9d;
+  --atlas-leg: #9bdfcb;
+  --atlas-route: #f4ae74;
+}
+#mapStudioCard .map-overlay-head { align-items: center; padding: 12px; }
+#mapStudioCard .map-kicker { font-size: 12px; color: var(--text-sub); }
+#mapStudioCard .map-ctrl-btn {
+  min-width: 31px;
+  min-height: 35px;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+#mapStudioCard :is(button, [role="button"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#mapStudioCard button:disabled { opacity: .43; cursor: default; }
+#btnMapFocus { color: var(--accent-ink); }
+#mapStudioCard .svg-map-stage {
+  aspect-ratio: 50 / 39;
+  height: auto;
+  background: var(--atlas-water);
+  color: var(--atlas-trail);
+  box-shadow: inset 0 0 22px color-mix(in srgb, var(--atlas-boundary) 20%, transparent);
+}
+#mapStudioCard .map-radar { top: 7px; right: 7px; width: 42px; height: 42px; opacity: .65; }
+#mapStudioCard .map-radar::before, #mapStudioCard .map-radar span, #mapStudioCard .map-scope-cross { display: none; }
+#mapStudioCard .map-compass-wm { width: 27px; height: 27px; }
+#shanheSvg { --atlas-label-scale: 1; cursor: grab; }
+#shanheSvg:active { cursor: grabbing; }
+#mapStudioCard .prov-path {
+  fill: var(--atlas-land);
+  stroke: var(--atlas-boundary);
+  stroke-width: .73;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+#mapStudioCard [data-tone="1"] { fill: var(--atlas-land-1); }
+#mapStudioCard [data-tone="2"] { fill: var(--atlas-land-2); }
+#mapStudioCard [data-tone="3"] { fill: var(--atlas-land-3); }
+#mapStudioCard [data-tone="4"] { fill: var(--atlas-land-4); }
+#mapStudioCard .prov-label, .atlas-city-label {
+  fill: var(--atlas-ink);
+  stroke: var(--atlas-halo);
+  stroke-width: calc(var(--atlas-label-scale) * 3.6px);
+  paint-order: stroke fill;
+  stroke-linejoin: round;
+  dominant-baseline: central;
+  text-anchor: middle;
+  font-size: calc(var(--atlas-label-scale) * 25px);
+  font-weight: 750;
+  pointer-events: none;
+}
+.atlas-city-label { fill: var(--atlas-city-ink); font-size: calc(var(--atlas-label-scale) * 23px); }
+.atlas-city-dot { r: calc(var(--atlas-label-scale) * 3.7px); fill: var(--atlas-city-ink); }
+.atlas-sea-line { fill: var(--atlas-boundary); }
+.atlas-inset-frame { fill: var(--atlas-water); stroke: var(--atlas-boundary); stroke-width: 1.7px; }
+.atlas-inset-land { fill: var(--atlas-land); stroke: var(--atlas-boundary); stroke-width: .45px; }
+.atlas-inset-label { fill: var(--atlas-ink); stroke: var(--atlas-water); stroke-width: 3px; paint-order: stroke; font-size: 17px; text-anchor: middle; }
+.atlas-pin { cursor: pointer; }
+.atlas-pin-hit { r: calc(var(--atlas-label-scale) * 24px); fill: transparent; }
+.atlas-pin-dot {
+  r: calc(var(--atlas-label-scale) * 9.25px);
+  fill: var(--atlas-ink);
+  stroke: var(--atlas-halo);
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+}
+.atlas-pin.is-current .atlas-pin-dot { fill: var(--atlas-route); }
+.atlas-pin.is-mastered .atlas-pin-dot { fill: var(--atlas-leg); }
+.atlas-pin:hover .atlas-pin-dot, .atlas-pin:focus-visible .atlas-pin-dot { stroke: var(--atlas-route); stroke-width: 2.2px; }
+#mapActivePinLayer { pointer-events: none; }
+#mapActivePinLayer :is(.pin-active-ring, .pin-active-echo) { vector-effect: non-scaling-stroke; }
+#mapActivePinLayer .pin-active-ring { r: calc(var(--atlas-label-scale) * 17px); stroke-width: 1.4px; }
+#mapActivePinLayer .pin-active-core { r: calc(var(--atlas-label-scale) * 8px); stroke-width: 1.2px; vector-effect: non-scaling-stroke; }
+#mapActivePinLayer .pin-active-echo { rx: calc(var(--atlas-label-scale) * 17px); ry: calc(var(--atlas-label-scale) * 17px); }
+.atlas-trail-line, .atlas-current-leg, .atlas-station-route {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.atlas-trail-line { stroke: var(--atlas-trail); stroke-width: 1.7px; opacity: .52; }
+.atlas-current-leg { stroke: var(--atlas-leg); stroke-width: 2.6px; }
+.atlas-station-route { stroke: var(--atlas-route); stroke-width: 2.3px; stroke-dasharray: 7px 3px; }
+.atlas-route-arrow { fill: var(--atlas-route); }
+.atlas-route-stop { r: calc(var(--atlas-label-scale) * 5px); stroke: var(--atlas-route); fill: var(--atlas-halo); }
+html:not([data-motion="reduced"]) .atlas-current-leg { animation: atlas-draw-leg .72s ease-out both; }
+@keyframes atlas-draw-leg { from { stroke-dasharray: 0 100; opacity: 0; } to { stroke-dasharray: 100 0; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"]) .atlas-current-leg { animation: none; }
+}
+#mapStudioCard .map-legend-bar {
+  position: static;
+  background: var(--surface-subtle);
+  border-block: 1px solid var(--hairline);
+  color: var(--text-sub);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 7px 11px;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+.trail-chk input { accent-color: var(--atlas-trail); }
+.map-itinerary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+}
+#mapLocationNote { margin: 0; color: var(--text); font-size: 12px; font-weight: 700; text-align: center; }
+@media (max-width: 360px) {
+  #mapStudioCard .map-overlay-head { align-items: start; }
+  #mapStudioCard .map-ctrl-btn { min-width: 27px; padding-inline: 4px; }
+}

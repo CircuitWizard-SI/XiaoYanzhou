@@ -66,10 +66,14 @@ def verify(apk, build_tools):
         for path, file in web_entries.items():
             if bundle.read(path) != file.read_bytes():
                 raise ValueError("Study application asset differs from source: " + path)
+
+        def study_data(name):
+            source = bundle.read(f"assets/www/data/{name}.js").decode()
+            return json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))
+
         cards = []
         for subject in ("politics", "english", "math", "circuit"):
-            source = bundle.read(f"assets/www/data/{subject}.js").decode()
-            cards.extend(json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))["cards"])
+            cards.extend(study_data(subject)["cards"])
         sizes = {row["id"]: row["pages"] for row in catalog}
         for card in cards:
             source = card["sourcePdf"]
@@ -77,9 +81,15 @@ def verify(apk, build_tools):
                 raise ValueError("Untraceable study card: " + card["id"])
             if not any("{{" in item["a"] for block in card["blocks"] for item in block.get("items", [])):
                 raise ValueError("Card without a cloze: " + card["id"])
+        atlas = study_data("conference_atlas")
+        meetings = study_data("shanhe_conferences")["stations"]
+        if len(atlas["regions"]) != 34 or any(not region["path"] for region in atlas["regions"].values()):
+            raise ValueError("Conference atlas has incomplete boundaries")
+        if atlas["locations"].keys() != {meeting["event"] for meeting in meetings}:
+            raise ValueError("Conference atlas does not locate every meeting")
     return {"applicationId": PACKAGE, "versionName": version, "versionCode": code,
             "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
-            "studyCards": len(cards),
+            "studyCards": len(cards), "conferenceStations": len(meetings), "atlasRegions": len(atlas["regions"]),
             "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
 
 

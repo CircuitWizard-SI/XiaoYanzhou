@@ -164,6 +164,12 @@ def build_text_decks(deck):
                         if not match:
                             continue
                         date, event = (part.strip() for part in match.groups())
+                        joint = re.fullmatch(r"(.+?)/\s*(\d{4}[.\d—]+)\s+(.+)", event)
+                        if joint:
+                            first, second_date, second = joint.groups()
+                            event = f"{first}、{second}"
+                            date = f"{date} / {second_date}"
+                        event = event.removesuffix("（").strip()
                         body = re.sub(r"【注[：:].*$", "", cells[-1]).strip()
                         if "待核" in title or "待核" in body or not body:
                             continue
