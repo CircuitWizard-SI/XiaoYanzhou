@@ -202,15 +202,16 @@
     if (!examLibrary.isArchived(c)) blanksBySubject[c.subject] += c._blanks;
   });
 
-  const collectionVersion = POL.legacyProgress?.collectionVersion || 0;
+  const studyMarkLayout = { ...POL.legacyProgress, splitQuestions: MATH?.legacyQuestionSplits };
+  const collectionVersion = studyMarkLayout.collectionVersion || 0;
   if ((progress.collectionVersion || 0) < collectionVersion) {
     progress = window.ProgressImport.migrateCurrent(progress, cardById, SHANHE?.stations || [],
-      (state) => window.migrateStudyMarks(state, cardById, POL.legacyProgress, stripClozeRaw),
-      POL.legacyProgress?.version || 0,
-      new Set(conferenceLibrary.meetings.map((meeting) => meeting.id)), POL.legacyProgress?.cardAliases || {});
+      (state) => window.migrateStudyMarks(state, cardById, studyMarkLayout, stripClozeRaw),
+      studyMarkLayout.version || 0,
+      new Set(conferenceLibrary.meetings.map((meeting) => meeting.id)), studyMarkLayout.cardAliases || {});
     progress.collectionVersion = collectionVersion;
     persist();
-  } else if (window.migrateStudyMarks(progress, cardById, POL.legacyProgress, stripClozeRaw)) persist();
+  } else if (window.migrateStudyMarks(progress, cardById, studyMarkLayout, stripClozeRaw)) persist();
 
   const practiceCards = ALL_CARDS.filter((c) => !examLibrary.isArchived(c));
   progress.studyPlan = examStudy.read(progress.studyPlan, cardById);
@@ -4506,10 +4507,9 @@
   });
   $("btnPreviewImport").addEventListener("click", () => {
     try {
-      const layout = POL.legacyProgress;
       pendingImport = window.ProgressImport.parse(importInput.value, cardById, mapStations,
-        (backup) => window.migrateStudyMarks(backup, cardById, layout, stripClozeRaw), layout?.version || 0,
-        new Set(conferenceLibrary.meetings.map((meeting) => meeting.id)), layout?.cardAliases || {});
+        (backup) => window.migrateStudyMarks(backup, cardById, studyMarkLayout, stripClozeRaw), studyMarkLayout.version || 0,
+        new Set(conferenceLibrary.meetings.map((meeting) => meeting.id)), studyMarkLayout.cardAliases || {});
       const { changes, needsReview, skipped, restoreStation, restoreStudyPlan } = window.ProgressImport.merge(progress, pendingImport);
       const changed = Object.values(changes).some(Boolean) || restoreStation || restoreStudyPlan;
       const summary = changed

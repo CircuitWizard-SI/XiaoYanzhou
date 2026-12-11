@@ -6,7 +6,7 @@ import re
 import pymupdf
 
 from formula_cards import MATH, MATH_REVIEW, CIRCUIT, CIRCUIT_REVIEW
-from math_tiers import CALCULUS, EXISTING, LINEAR, RANK
+from math_tiers import CALCULUS, EXISTING, LEGACY_QUESTION_SPLITS, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
@@ -460,7 +460,9 @@ def main():
         selector = subject.upper() + "_DATA"
         data = dict(modules=modules, cards=deck[subject])
         if subject == "politics":
-            data["legacyProgress"] = {"collectionVersion": 2, "version": 2, "fuzzyItems": {}}
+            data["legacyProgress"] = {"collectionVersion": 2, "version": 3, "fuzzyItems": {}}
+        if subject == "math":
+            data["legacyQuestionSplits"] = LEGACY_QUESTION_SPLITS
         json_js(subject + ".js", selector, data)
     json_js("shanhe_conferences.js", "SHANHE_CONFERENCES",
             {"source": {"label": "政治与英语二考前全覆盖精炼提纲"}, "stations": meetings})

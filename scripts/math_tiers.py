@@ -19,6 +19,18 @@ EXISTING = {
     "20-01": (HIGH, HIGH), "20-02": (MID,),
 }
 
+# An old combined question marked fuzzy covers both new knowledge points.
+LEGACY_QUESTION_SPLITS = {
+    "xy-math-12-01::qa::0::1": {
+        "question": "四叶玫瑰线及向左心形线的典型方程？",
+        "targets": ["xy-math-12-01::qa::0::1", "xy-math-12-01::qa::0::2"],
+    },
+    "xy-math-13-02::qa::0::0": {
+        "question": r"三叶玫瑰 $r=a\sin3\theta$ 和水平双纽线 $r^2=a^2\cos2\theta$ 的面积各多少？",
+        "targets": ["xy-math-13-02::qa::0::0", "xy-math-13-02::qa::0::2"],
+    },
+}
+
 
 def point(grade, topic, question, answer):
     """Keep the rating and knowledge-point heading outside the prompt and answer."""

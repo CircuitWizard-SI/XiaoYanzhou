@@ -28,10 +28,23 @@
       if (!byCard.has(id)) byCard.set(id, cards.has(id) ? targets(cards.get(id)) : []);
       return byCard.get(id);
     }
+    function remember(old, target) {
+      const existing = current[target.key];
+      if (!existing || (old.ts || 0) >= (existing.ts || 0))
+        current[target.key] = Object.assign({}, old, target);
+    }
     for (const [key, old] of Object.entries(progress.fuzzyItems)) {
       if (old.subject === "map" || old.needsReview) {
         current[key] = old;
         continue;
+      }
+      const split = mapping.splitQuestions?.[key];
+      if (split && split.question === old.q) {
+        const matches = available(old.cardId).filter((item) => split.targets.includes(item.key));
+        if (matches.length === split.targets.length) {
+          matches.forEach((target) => remember(old, target));
+          continue;
+        }
       }
       let target;
       if (oldSectionLayout && Object.prototype.hasOwnProperty.call(mapping.fuzzyItems, key)) {
@@ -44,9 +57,7 @@
         target = same || (matching.length === 1 && matching[0]);
       }
       if (target) {
-        const existing = current[target.key];
-        if (!existing || (old.ts || 0) >= (existing.ts || 0))
-          current[target.key] = Object.assign({}, old, target);
+        remember(old, target);
       } else {
         const archived = "v150::" + key;
         current[archived] = Object.assign({}, old, { key: archived, needsReview: true });
