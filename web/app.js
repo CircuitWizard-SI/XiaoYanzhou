@@ -1235,7 +1235,12 @@
               const context = !exam && isRecall && it.context && (qi === 0 || it.context !== b.items[qi - 1].context)
                 ? `<p class="recall-context">${renderRichText(it.context)}</p>` : "";
               const reference = (isRecall || isMnemonic) && it.reference
-                ? `<p class="recall-source" data-post-answer hidden>${escapeHtml(it.reference)}</p>` : "";
+                ? `<div class="recall-source" data-post-answer hidden>
+                    ${it.explanation ? `<p>${renderRichText(it.explanation)}</p>` : ""}
+                    ${it.sourcePage
+                      ? `<button class="chip-sm" type="button" data-item-source="${Number(it.sourcePage)}">核对${escapeHtml(it.reference)}</button>`
+                      : escapeHtml(it.reference)}
+                  </div>` : "";
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
               const fkey = `${card.id}::qa::${bi}::${qi}`;
@@ -3603,6 +3608,12 @@
   });
 
   $("cardBlocks").addEventListener("click", (e) => {
+    const itemSource = e.target.closest("[data-item-source]");
+    if (itemSource) {
+      const source = cardById.get(ui.deck[ui.deckIndex])?.sourcePdf;
+      if (source) openSourcePdf(source.id, Number(itemSource.dataset.itemSource));
+      return;
+    }
     // 1. Sub-knowledge-point fuzzy toggle (QA item or Block)
     const sfQa = e.target.closest("[data-sfuzzy-qa]");
     if (sfQa && ui.deck.length) {

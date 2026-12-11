@@ -72,24 +72,46 @@ def verify(apk, build_tools):
             return json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))
 
         cards = []
-        for subject in ("politics", "english", "math", "circuit"):
-            cards.extend(study_data(subject)["cards"])
+        substantive_pages = {"politics": range(3, 15), "english": range(15, 25),
+                             "math": range(3, 21), "circuit": range(1, 4)}
+        for subject, pages in substantive_pages.items():
+            subject_cards = study_data(subject)["cards"]
+            if {card["sourcePage"] for card in subject_cards} != set(pages):
+                raise ValueError(f"The {subject} deck does not cover every content page")
+            cards.extend(subject_cards)
+        if len({card["id"] for card in cards}) != len(cards):
+            raise ValueError("Duplicate study card IDs")
         sizes = {row["id"]: row["pages"] for row in catalog}
+        question_count = 0
         for card in cards:
             source = card["sourcePdf"]
             if not card["id"].startswith("xy-") or not 1 <= source["page"] <= sizes[source["id"]]:
                 raise ValueError("Untraceable study card: " + card["id"])
-            if not any("{{" in item["a"] for block in card["blocks"] for item in block.get("items", [])):
-                raise ValueError("Card without a cloze: " + card["id"])
+            items = [item for block in card["blocks"] for item in block.get("items", [])]
+            for item in items:
+                if not item["q"].strip() or not re.search(r"\{\{.+?\|[^{}\n]+\}\}", item["a"], re.S):
+                    raise ValueError("Missing prompt or cloze answer: " + card["id"])
+                if not 1 <= item.get("sourcePage", source["page"]) <= sizes[source["id"]]:
+                    raise ValueError("Question links to a missing source page: " + card["id"])
+            question_count += len(items)
+        upgrades = [card for card in cards if card["module"] == "eng_upgrades"]
+        if len(upgrades) != 28 or any(len(card["blocks"][0]["items"]) != 2 for card in upgrades):
+            raise ValueError("English expects exactly two upgrade pairs in each of the 28 sources")
+        if any("\n通用模板：" not in item["a"] for card in upgrades for item in card["blocks"][0]["items"]):
+            raise ValueError("An English upgrade is missing its reusable template")
         atlas = study_data("conference_atlas")
         meetings = study_data("shanhe_conferences")["stations"]
         if len(atlas["regions"]) != 34 or any(not region["path"] for region in atlas["regions"].values()):
             raise ValueError("Conference atlas has incomplete boundaries")
         if atlas["locations"].keys() != {meeting["event"] for meeting in meetings}:
             raise ValueError("Conference atlas does not locate every meeting")
+        meeting_cards = {card["title"] for card in cards if card["module"] == "meetings"}
+        if meeting_cards != {meeting["event"] for meeting in meetings}:
+            raise ValueError("Conference recitation cards do not match the map and timeline")
     return {"applicationId": PACKAGE, "versionName": version, "versionCode": code,
             "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
             "studyCards": len(cards), "conferenceStations": len(meetings), "atlasRegions": len(atlas["regions"]),
+            "studyQuestions": question_count, "englishUpgradePairs": sum(len(card["blocks"][0]["items"]) for card in upgrades),
             "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
 
 

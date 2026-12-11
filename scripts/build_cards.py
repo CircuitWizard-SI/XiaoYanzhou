@@ -5,7 +5,8 @@ import re
 
 import pymupdf
 
-from formula_cards import MATH, CIRCUIT, POL_EQUATIONS
+from formula_cards import MATH, MATH_REVIEW, CIRCUIT, CIRCUIT_REVIEW
+from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "app/src/main/assets/materials"
@@ -52,7 +53,18 @@ def cell_text(page, box):
     return normalize(raw.replace("\x00", ""))
 
 
-def table_rows(page):
+def positioned_lines(page):
+    return [(line["bbox"], "".join(span["text"] for span in line["spans"]))
+            for block in page.get_text("dict")["blocks"] for line in block.get("lines", [])]
+
+
+def column_text(lines, left, right, top, bottom):
+    selected = [(box, value) for box, value in lines
+                if left <= box[0] < right and top <= (box[1] + box[3]) / 2 < bottom]
+    return normalize(" ".join(value for _, value in sorted(selected, key=lambda row: (row[0][1], row[0][0]))))
+
+
+def table_rows(page, lines):
     tables = [t for t in page.find_tables().tables if t.bbox[2] - t.bbox[0] > 400]
     rules = sorted({round(drawing["rect"].y0, 2) for drawing in page.get_drawings()
                     if drawing["rect"].width > 410 and drawing["rect"].height < 1.5})
@@ -71,10 +83,12 @@ def table_rows(page):
         for y0, y1 in zip(ys, ys[1:]):
             if y1-y0 < 11:
                 continue
-            cells = [cell_text(page, (a, y0, b, y1)) for a, b in zip(xs, xs[1:])]
-            if not cells[0] or not cells[-1] or cells[0] == header:
+            legacy_cells = [cell_text(page, (a, y0, b, y1)) for a, b in zip(xs, xs[1:])]
+            if not legacy_cells[0] or not legacy_cells[-1] or legacy_cells[0] == header:
                 continue
-            yield header, cells
+            starts = [left, *(cell[2] - 2.5 for cell in columns[:-1]), right]
+            cells = [column_text(lines, a, b, y0, y1) for a, b in zip(starts, starts[1:])]
+            yield header, cells, legacy_cells[0], (y0, y1)
 
 
 HEADERS = {
@@ -90,7 +104,7 @@ HEADERS = {
 
 
 def mask_chinese(text):
-    """Mask meaningful result phrases while keeping cues and context visible."""
+    """Mask whole punctuation-delimited clauses and preserve every source word."""
     text = normalize(text).strip("• ")
     if not text:
         return ""
@@ -101,16 +115,13 @@ def mask_chinese(text):
         if len(chunk) < 4 or blanks >= 5:
             result.append(chunk)
             continue
-        match = re.search(r"[：=]\s*([^，。；（【]{3,35})", chunk)
-        if match and match.group(1).strip():
-            start, end = match.span(1)
-        else:
-            choices = list(re.finditer(r"[\u3400-\u9fff]{4,24}", chunk))
-            if not choices:
-                result.append(chunk)
-                continue
-            start, end = choices[-1].span()
-            start = max(start, end - 12)
+        choices = list(re.finditer(r"[^：，、（【）】；。]+", chunk))
+        useful = [part for part in choices if len(part.group().strip()) >= 4]
+        if not useful:
+            result.append(chunk)
+            continue
+        start, end = next((part.span() for part in useful if part.start() and chunk[part.start()-1] == "："),
+                          max(useful, key=lambda part: len(part.group().strip())).span())
         result.append(chunk[:start] + "{{" + chunk[start:end] + "|回忆要点}}" + chunk[end:])
         blanks += 1
     value = "".join(result)
@@ -120,8 +131,11 @@ def mask_chinese(text):
 def mask_english(text):
     result = text
     patterns = [
-        r"\b(?:recommend|appreciate|invite|contribute|compared with|account for|look forward to|rather than)\b",
-        r"\b(?:Only by|may have|in order to|would rather|it would be)\b",
+        r"\b(?:practical job training|behind this shift lie|please be informed that|closely connected|"
+        r"as is (?:clearly|vividly) (?:illustrated|revealed|presented)|foremost among which are|"
+        r"look forward to|account for|rather than|compared with|may help explain)\b",
+        r"\b(?:Only by|Only when|should you|recommend|appreciate|invite|contribute|"
+        r"may have|in order to|would rather|it would be)\b",
         r"\b[a-zA-Z]{7,}\b",
     ]
     for pattern in patterns:
@@ -129,6 +143,46 @@ def mask_english(text):
             start, end = match.span()
             return result[:start] + "{{" + result[start:end] + "|升级表达}}" + result[end:]
     return mask_chinese(result)
+
+
+def english_pairs(lines, top, bottom, page):
+    """Use the vertical gaps in the original-sentence column to align the pairs."""
+    base = sorted((box[1], value) for box, value in lines
+                  if 120 <= box[0] < 145 and top <= (box[1] + box[3]) / 2 < bottom)
+    starts = [y for index, (y, _) in enumerate(base) if index == 0 or y - base[index-1][0] > 16]
+    pairs = []
+    for i, y0 in enumerate(starts):
+        y1 = starts[i+1] - 2 if i + 1 < len(starts) else bottom
+        original = column_text(lines, 120, 267, y0 - 2, y1)
+        marks = [box[1] for box, value in lines if 270 <= box[0] < 300
+                 and y0 <= box[1] < y1 and value.strip() == "模板"]
+        if not original or len(marks) != 1:
+            raise ValueError(f"Incomplete English expression pair on page {page}, y={y0}")
+        marker_y = marks[0]
+        right = [(box, value) for box, value in lines if value.strip() != "模板"]
+        upgraded = column_text(right, 270, 577, y0 - 2, marker_y + 1)
+        template = column_text(right, 270, 577, marker_y + 1, y1)
+        if not upgraded or not template:
+            raise ValueError(f"Missing English upgrade or reusable template on page {page}, y={y0}")
+        answer, note_marker, explanation = upgraded.partition("（▷")
+        pairs.append(dict(q=f"怎样升级这句话？{original}",
+                          a=mask_english(answer.strip()) + "\n" + "通用模板：" + mask_english(template.strip()),
+                          reference=f"原件第 {page} 页", sourcePage=page,
+                          **({"explanation": "提分点：" + explanation.strip().removesuffix("）")} if note_marker else {})))
+    return pairs
+
+
+def letter_templates(lines, top, bottom):
+    starts = sorted((box[1], text) for box, text in lines
+                    if 131.5 <= box[0] <= 132.2 and top <= box[1] < bottom)
+    items = []
+    for index, (y, label) in enumerate(starts):
+        end = starts[index + 1][0] if index + 1 < len(starts) else bottom
+        answer = column_text(lines, 125, 577, y, end)
+        cue, _, _ = label.partition(re.search(r"[A-Z①]", label).group())
+        answer = answer.removeprefix(cue).strip()
+        items.append((f"小作文怎样写「{cue.strip()}」？", mask_english(answer)))
+    return items
 
 
 def record(deck, subject, page, module, title, items, part="", type_="point"):
@@ -153,10 +207,22 @@ def build_text_decks(deck):
             number = page.number + 1
             if not 3 <= number <= 24:
                 continue
-            for header, cells in table_rows(page):
+            lines = positioned_lines(page)
+            if number == 18:
+                previous = deck["english"][-1]
+                assert previous["title"].startswith("19.")
+                previous["blocks"][0]["items"].extend(english_pairs(lines, 62, 111, number))
+            for header, cells, legacy_title, bounds in table_rows(page, lines):
                 module = HEADERS[header]
-                title = cells[0].strip()
-                if len(title) > 75 or title.startswith(("专题一：", "专题二：", "专题三：", "二、", "三、", "四、", "五、")):
+                if len(legacy_title) > 75 or legacy_title.startswith(("专题一：", "专题二：", "专题三：", "二、", "三、", "四、", "五、")):
+                    continue
+                title = cells[0].rstrip(" （【").strip() or legacy_title
+                retired_heading = ((number, legacy_title.split(" ", 1)[0]) in
+                                   {(3, "1.2"), (8, "3.2"), (11, "4.2"), (13, "4.4"), (20, "2.2")})
+                if retired_heading:
+                    subject = "politics" if number < 15 else "english"
+                    record(deck, subject, number, module, title, [("", "")])
+                    deck[subject][-1]["retiredHeading"] = True
                     continue
                 if number < 15:
                     if module == "meetings":
@@ -173,25 +239,41 @@ def build_text_decks(deck):
                         body = re.sub(r"【注[：:].*$", "", cells[-1]).strip()
                         if "待核" in title or "待核" in body or not body:
                             continue
+                        prompts = MEETING_QUESTIONS[event]
+                        points = [body] if len(prompts) == 1 else body.split("；", len(prompts) - 1)
+                        if len(points) != len(prompts):
+                            raise ValueError(f"Missing answer for {event}")
+                        points = [point.strip() for point in points]
+                        for index, answer in MEETING_DETAILS.get(event, {}).items():
+                            points[index] = answer
                         record(deck, "politics", number, module, event,
-                               [("会议时间是什么？", "{{" + date + "|纪年}}"),
-                                ("核心文件、结论和相邻会议辨析是什么？", mask_chinese(body))])
+                               [(f"{event}在什么时候？", "{{" + date + "|纪年}}"),
+                                *((f"{event}：{q}", mask_chinese(a)) for q, a in zip(prompts, points))])
                         meetings.append(dict(id=f"xy-conf-{len(meetings)+1:02d}", event=event, date=date,
                                              place="", phase="革命与建设" if int(date[:4]) < 1978 else "改革与新时代",
-                                             context="", points=[body], contrast="", sourcePage=number))
-                        continue
-                    if number == 4 and re.match(r"^033", title):
-                        record(deck, "politics", number, module, "政经计算公式与例题", POL_EQUATIONS)
+                                             context="", points=points, contrast="", sourcePage=number))
                         continue
                     if module == "pol_xiao4_papers":
-                        items = [(cells[1], mask_chinese(cells[2]))]
+                        questions, answers = (re.split(r"\([12]\)\s*", cell)[1:] for cell in cells[1:3])
+                        if len(questions) != 2 or len(answers) != 2:
+                            raise ValueError(f"Missing Xiao Four sub-question in {title}")
+                        items = [(f"肖四{title}第 {i} 问考查什么原理？{q.rstrip('； ')}", mask_chinese(a.rstrip("； ")))
+                                 for i, (q, a) in enumerate(zip(questions, answers), 1)]
                     else:
                         items = []
-                        for line in (p.strip() for p in re.split(r"\s*•\s*", cells[-1])):
+                        sections = re.split(r"\s*•\s*|(?=【触发】|【要点】|【方法论】)", cells[-1])
+                        for line in (p.strip() for p in sections):
                             if not line:
                                 continue
+                            special = re.match(r"^【(触发|要点|方法论)】\s*(.+)", line)
+                            if special:
+                                label, answer = special.groups()
+                                prompt = {"触发": "遇到哪些材料关键词应考虑这个原理？",
+                                          "要点": "核心踩分点是什么？", "方法论": "怎么落到方法论？"}[label]
+                                items.append((f"{title}：{prompt}", mask_chinese(answer)))
+                                continue
                             lead = re.match(r"^([^：]{2,19})：", line)
-                            q = f"{lead.group(1)}怎样表述？" if lead else f"{title}的核心要点是什么？"
+                            q = f"{title}：{lead.group(1)}怎样表述？" if lead else f"{title}的核心要点是什么？"
                             items.append((q, mask_chinese(line)))
                     record(deck, "politics", number, module, title, items)
                     for cue in re.findall(r"【口诀[：: ]*([^】]{2,72})】", cells[-1]):
@@ -203,14 +285,19 @@ def build_text_decks(deck):
                     if module == "eng_upgrades":
                         if not re.match(r"^\d{1,2}\s*[.．、]", title):
                             continue
-                        # Both source upgrade and template remain available for oral recall.
-                        items = [(cells[1] or f"{title}：如何升级表达？", mask_english(cells[-1]))]
+                        pairs = english_pairs(lines, *bounds, number)
+                        record(deck, "english", number, module, title, [(pair["q"], pair["a"]) for pair in pairs])
+                        deck["english"][-1]["blocks"][0]["items"] = pairs
+                        continue
+                    elif module == "eng_templates" and re.match(r"^[1-8]\.", title):
+                        items = letter_templates(lines, *bounds)
                     elif module == "eng_develop" and len(cells) == 4:
-                        items = [(topic, mask_chinese(answer)) for topic, answer in zip(
+                        items = [(f"{title}：{topic}", mask_chinese(answer)) for topic, answer in zip(
                             ("开头怎么破题？", "中段怎样展开？", "末段怎样落地？"), cells[1:]) if answer]
                     elif module == "eng_vocab" and len(cells) == 5:
-                        items = [("正确含义是什么？", mask_chinese(cells[1])),
-                                 (f"怎样区分易混词 {cells[2]}？", mask_chinese(cells[-1]))]
+                        items = [(f"题干中的 {title} 是什么意思？", mask_chinese(cells[1])),
+                                 (f"{title} 和 {cells[2]} 在题干里怎样区分？",
+                                  mask_chinese(cells[2] + "：" + cells[3] + "。" + cells[-1]))]
                     else:
                         items = [(f"{title}可怎样表达或展开？", mask_english(cells[-1]))]
                     record(deck, "english", number, module, title, items)
@@ -231,9 +318,12 @@ def json_js(path, selector, value):
 def main():
     deck = {key: [] for key in MODULES}
     meetings = build_text_decks(deck)
-    for subject, rows in [("math", MATH), ("circuit", CIRCUIT)]:
+    for subject, rows in [("math", MATH + MATH_REVIEW), ("circuit", CIRCUIT + CIRCUIT_REVIEW)]:
         for page, module, title, items in rows:
             record(deck, subject, page, module, title, items, type_="formula")
+    add_reviewed_cards(deck, record, mask_chinese, mask_english)
+    for subject, cards in deck.items():
+        deck[subject] = [card for card in cards if not card.get("retiredHeading")]
     DATA.mkdir(parents=True, exist_ok=True)
     for subject in MODULES:
         modules = [dict(id=id_, subject=subject, name=title, desc=description,
@@ -241,7 +331,10 @@ def main():
                    for id_, (title, description, book) in MODULES[subject].items()
                    if any(card["module"] == id_ for card in deck[subject])]
         selector = subject.upper() + "_DATA"
-        json_js(subject + ".js", selector, dict(modules=modules, cards=deck[subject]))
+        data = dict(modules=modules, cards=deck[subject])
+        if subject == "politics":
+            data["legacyProgress"] = {"collectionVersion": 1, "version": 1, "fuzzyItems": {}}
+        json_js(subject + ".js", selector, data)
     json_js("shanhe_conferences.js", "SHANHE_CONFERENCES",
             {"source": {"label": "政治与英语二考前全覆盖精炼提纲"}, "stations": meetings})
     print({subject: len(cards) for subject, cards in deck.items()}, "会议", len(meetings))

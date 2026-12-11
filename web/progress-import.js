@@ -5,8 +5,8 @@
   const archivedFields = ["status", "starred", "fuzzyItems", "notes", "reviews"];
   const owns = (obj, name) => Object.prototype.hasOwnProperty.call(obj, name);
   const maxLength = 2 * 1024 * 1024;
-  const markKey = /^(?:v150::)?([a-z0-9_]+)::(qa::\d+::\d+|blk::\d+|map::(fact|kaodian|fangkeng))$/;
-  const safeId = (value) => typeof value === "string" && /^[a-z0-9_]+$/.test(value) &&
+  const markKey = /^(?:v150::)?([a-z0-9_-]+)::(qa::\d+::\d+|blk::\d+|map::(fact|kaodian|fangkeng))$/;
+  const safeId = (value) => typeof value === "string" && /^[a-z0-9_-]+$/.test(value) &&
     !["__proto__", "prototype", "constructor"].includes(value);
   const dateKey = /^\d{4}-\d{2}-\d{2}$/;
 

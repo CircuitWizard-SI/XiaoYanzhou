@@ -24,6 +24,8 @@
 
 ## 构建和验证
 
+卡片复核按原件实际页码覆盖政治第 3–14 页、英语第 15–24 页、数二第 3–20 页和 840 第 1–3 页。封面和导航页用于查原件。英二升级表达按 28 篇各两组计数，每组含对照原句、改写及模板，第 19 篇的第二组跳转到原件第 18 页。政治会议卡按题干逐问作答，八大、十九大和二十大等原件只写关键词的地方补齐准确表述。 [八大建设方针](https://dangshi.people.com.cn/n1/2021/0607/c436975-32123822.html) · [十九大与主要矛盾](https://www.ccdi.gov.cn/yaowen/201712/t20171204_151091.html) · [二十大三个务必](https://www.ndrc.gov.cn/fggz/gbzj/xxyd/202211/t20221128_1342213_ext.html)
+
 需要 JDK 17、Android SDK 35、Build Tools 35.0.0、Gradle 8.8。从仓库根目录运行 `gradle :app:assembleDebug` 可构建调试 APK。本仓库内置了版本对应的原始 PDF 和章节索引，普通构建无需运行导入脚本。
 
 正式版使用同一份小研舟 PKCS12 私钥。`KEYSTORE_PATH` 指向密钥库文件，`KEYSTORE_PASS` 和 `KEY_PASS` 提供密码，`KEY_ALIAS` 为 `xiaoyanzhou-release`，然后运行 `gradle :app:assembleRelease`。发布证书 SHA-256 为 `5a917edb1b22e0aede6f234c93d43e22e08c65f629873fa0696a53f3dbf16739`。
