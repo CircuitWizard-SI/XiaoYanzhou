@@ -326,7 +326,7 @@ def main():
         deck[subject] = [card for card in cards if not card.get("retiredHeading")]
     DATA.mkdir(parents=True, exist_ok=True)
     for subject in MODULES:
-        modules = [dict(id=id_, subject=subject, name=title, desc=description,
+        modules = [dict(id=id_, subject=subject, name=title, short=title, desc=description,
                         book=book, color=COLORS[subject])
                    for id_, (title, description, book) in MODULES[subject].items()
                    if any(card["module"] == id_ for card in deck[subject])]
