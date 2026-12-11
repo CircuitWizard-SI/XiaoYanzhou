@@ -69,13 +69,35 @@ def project_fit(raw, samples, frame):
     return project
 
 
-def path_for(parts, project):
+def simplify(points, tolerance):
+    if len(points) < 4:
+        return points
+    x0, y0 = points[0]
+    x1, y1 = points[-1]
+    dx, dy = x1 - x0, y1 - y0
+    length2 = dx * dx + dy * dy
+
+    def distance2(point):
+        x, y = point[0] - x0, point[1] - y0
+        t = max(0, min(1, (x * dx + y * dy) / length2)) if length2 else 0
+        return (x - t * dx) ** 2 + (y - t * dy) ** 2
+
+    distance, index = max((distance2(point), index) for index, point in enumerate(points[1:-1], 1))
+    if distance <= tolerance * tolerance:
+        return [points[0], points[-1]]
+    return simplify(points[:index + 1], tolerance)[:-1] + simplify(points[index:], tolerance)
+
+
+def path_for(parts, project, tolerance):
     paths = []
     for part in parts:
         for ring in part:
             rounded = [tuple(project(*point)) for point in ring]
             points = [point for i, point in enumerate(rounded) if i == 0 or point != rounded[i - 1]]
             if len(set(points)) >= 3:
+                reduced = simplify(points, tolerance)
+                if len(set(reduced)) >= 3:
+                    points = reduced
                 paths.append("M" + "L".join(f"{x:g},{y:g}" for x, y in points) + "Z")
     return "".join(paths)
 
@@ -104,7 +126,7 @@ def build(source):
         name = re.sub(r"(?:壮族|回族|维吾尔)?(?:自治区|特别行政区|省|市)$", "", props["name"])
         parts = [part for part in polygons(feature) if max(p[1] for p in part[0]) > 17.5]
         regions[str(code)] = {"name": name, "label": project(*props.get("centroid", props["center"])),
-                              "path": path_for(parts, project)}
+                              "path": path_for(parts, project, .65)}
         city = CAPITALS[code // 10000]
         coords[city] = project(*props["center"])
         if city != name:
@@ -129,8 +151,9 @@ def build(source):
     if {meeting["event"] for meeting in events["stations"]} != locations.keys():
         raise ValueError("Conference waypoints and the generated cards do not match")
     return {"regions": regions, "cities": cities, "locations": locations,
-            "sea": path_for(national_dashes, project),
-            "inset": {"land": path_for(southern, inset_project), "sea": path_for(polygons(sea_line), inset_project)}}
+            "sea": path_for(national_dashes, project, .18),
+            "inset": {"land": path_for(southern, inset_project, .24),
+                      "sea": path_for(polygons(sea_line), inset_project, .10)}}
 
 
 def main():
