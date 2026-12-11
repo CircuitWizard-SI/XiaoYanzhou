@@ -203,8 +203,8 @@
                 <span>12 大原理 · 适用信号</span>
               </button>
               <button id="btnXiao4Papers" type="button" class="xiao4-action-btn xiao4-action-primary">
-                <strong>按套卷押题背</strong>
-                <span>第 1–4 套 · 8 问实战</span>
+                <strong>查肖四题目映射</strong>
+                <span>原件第 5 页</span>
               </button>
             </div>
           </div>
@@ -231,6 +231,7 @@
         </div>
         <div class="shelf-head">
           <span class="shelf-kicker" id="shelfKicker">专题背诵库</span>
+          <button id="btnXiao4ReferenceHome" class="chip-sm hidden" type="button">肖四题目映射 ↗</button>
         </div>
         <div class="segment-bar" id="bookSegment"></div>
 
@@ -241,6 +242,7 @@
       <!-- MODULE CARD LIST SUBVIEW -->
       <section id="viewModuleList" class="view">
         <div class="module-banner" id="moduleBanner"></div>
+        <button id="btnXiao4ReferenceModule" class="chip-sm module-reference hidden" type="button">肖四题目映射 · 原件第 5 页 ↗</button>
         <div class="filter-chips" id="moduleSubChips"></div>
         <div class="list-toolbar">
           <div class="list-filter-pills" id="statusFilterPills">
@@ -339,6 +341,7 @@
                 <div class="card-tags-row">
                   <span id="cardBookTag" class="book-tag">深度手册</span>
                   <span id="cardBadge" class="badge-tag">考点</span>
+                  <span id="cardAssessment" class="assessment-tag hidden"></span>
                   <span id="cardStatusDot" class="status-badge"></span>
                 </div>
                 <button id="btnStarCard" class="star-btn" aria-label="收藏">☆</button>
@@ -346,6 +349,10 @@
               <div id="cardSub" class="card-sub"></div>
               <h2 id="cardTitle" class="card-title"></h2>
               <button id="cardSourcePdf" type="button" class="chip-sm hidden"></button>
+              <details id="cardMaterialCues" class="material-cues hidden">
+                <summary>材料触发词</summary>
+                <p id="cardMaterialCueText"></p>
+              </details>
               <div id="reviewCardMeta" class="review-card-meta hidden">
                 <span id="reviewCardDate"></span>
                 <button id="btnReviewLocate" type="button" class="btn-mini-accent hidden">定位模糊小点</button>
@@ -551,7 +558,7 @@
           <button class="chip-sm" data-ssubj="circuit">840电路</button>
         </div>
         <div class="hot-tags" id="hotTags">
-          <button class="hot-chip">27肖四</button>
+          <button class="hot-chip">马原分析题</button>
           <button class="hot-chip">泰勒</button>
           <button class="hot-chip">映射阻抗</button>
           <button class="hot-chip">等价无穷小</button>
@@ -740,7 +747,7 @@
             <div class="about-brand">
               <img src="logo.png" alt="研舟" class="about-logo" />
               <div>
-                <strong>小研舟 v1.2.0</strong> · 四科离线背诵<br/>
+                <strong>小研舟 v1.3.0</strong> · 四科离线背诵<br/>
                 内置 KaTeX 离线公式引擎 · 840 电路原书图与示意图<br/>
                 <span id="aboutCoverage"></span>
               </div>

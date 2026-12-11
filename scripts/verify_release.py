@@ -82,12 +82,23 @@ def verify(apk, build_tools):
         if len({card["id"] for card in cards}) != len(cards):
             raise ValueError("Duplicate study card IDs")
         sizes = {row["id"]: row["pages"] for row in catalog}
+        assessments = {"顶级", "夯", "人上人", "NPC"}
+        assessment_text = re.compile(r"顶级|人上人|NPC|夯(?!实)")
+        outline_prefix = re.compile(r"^\d{1,3}(?:[.．、]|\s|[—–-])|^(?:思道法|当代)\s*\d\.\d")
         question_count = 0
         for card in cards:
             source = card["sourcePdf"]
             if not card["id"].startswith("xy-") or not 1 <= source["page"] <= sizes[source["id"]]:
                 raise ValueError("Untraceable study card: " + card["id"])
             items = [item for block in card["blocks"] for item in block.get("items", [])]
+            if card["module"] == "pol_xiao4_papers" or outline_prefix.search(card["title"]):
+                raise ValueError("A reference table or numbered outline entered the card deck: " + card["id"])
+            for entry in [card, *items]:
+                if entry.get("assessment") and entry["assessment"] not in assessments:
+                    raise ValueError("Invalid source assessment: " + card["id"])
+                if card["subject"] == "politics" and any(assessment_text.search(entry.get(field, ""))
+                                                         for field in ("title", "sub", "q", "a", "topic")):
+                    raise ValueError("Assessment leaked into the learning text: " + card["id"])
             for item in items:
                 if not item["q"].strip() or not re.search(r"\{\{.+?\|[^{}\n]+\}\}", item["a"], re.S):
                     raise ValueError("Missing prompt or cloze answer: " + card["id"])
@@ -95,6 +106,9 @@ def verify(apk, build_tools):
                     raise ValueError("Question links to a missing source page: " + card["id"])
             question_count += len(items)
         upgrades = [card for card in cards if card["module"] == "eng_upgrades"]
+        if not any(card.get("assessment") for card in cards) or not any(
+                item.get("assessment") for card in cards for block in card["blocks"] for item in block.get("items", [])):
+            raise ValueError("Source assessments are missing from cards or topic questions")
         if len(upgrades) != 28 or any(len(card["blocks"][0]["items"]) != 2 for card in upgrades):
             raise ValueError("English expects exactly two upgrade pairs in each of the 28 sources")
         if any("\n通用模板：" not in item["a"] for card in upgrades for item in card["blocks"][0]["items"]):

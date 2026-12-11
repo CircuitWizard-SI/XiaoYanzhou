@@ -14,9 +14,8 @@
   const spacedReview = window.SpacedReview;
   const examStudy = window.ExamStudy;
   const mnemonicModule = "pol_mnemonics";
-  const politicsPriority = (entry) => entry.subject !== "politics" ? 10 :
-    (entry.sourcePriority || (entry.book === "pol_xiao4" ? 1 : entry.id === "daily_onepage" || entry.module === "daily_onepage" ? 2 :
-      entry.book === "hanxiao" ? 3 : entry.id === mnemonicModule || entry.module === mnemonicModule ? 5 : 4));
+  const politicsOrder = {daily_onepage: 1, pol_xiao4_topics: 2, history: 3, meetings: 4, hanxiao: 5, pol_mnemonics: 6};
+  const politicsPriority = (entry) => entry.subject === "politics" ? politicsOrder[entry.module || entry.id] || 7 : 10;
   if (!POL || !POL.cards) {
     document.body.innerHTML = "<p style='padding:24px'>数据加载失败，请重启应用。</p>";
     return;
@@ -760,7 +759,7 @@
     if (cardOrMod.subject === "circuit") {
       return { cls: "book-tag daily", txt: "840电路" };
     }
-    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "27肖四重点" };
+    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "马原分析题" };
     if (cardOrMod.book === "hanxiao") return { cls: "book-tag daily", txt: "韩校补充" };
     if (cardOrMod.module === "daily_past_essays" || cardOrMod.id === "daily_past_essays") return { cls: "book-tag", txt: "近五年真题" };
     if (cardOrMod.book === "pol_review") return { cls: "book-tag daily", txt: "客观题辨析" };
@@ -828,12 +827,13 @@
     };
     const kickerEl = $("shelfKicker");
     if (kickerEl) kickerEl.textContent = shelfTitles[subj] || "专题背诵库";
+    $("btnXiao4ReferenceHome").classList.toggle("hidden", subj !== "politics");
 
     const segsBySubj = {
       politics: [
         { k: "all", label: "全部" },
-        { k: "pol_xiao4", label: "27肖四" },
         { k: "daily", label: "一页纸" },
+        { k: "pol_xiao4", label: "马原分析题" },
         { k: "hanxiao", label: "韩校补充" },
         { k: "pol_mnemonics", label: "口诀" },
       ],
@@ -898,7 +898,9 @@
   });
 
   $("btnXiao4Topics").addEventListener("click", () => openModuleList("pol_xiao4_topics"));
-  $("btnXiao4Papers").addEventListener("click", () => openModuleList("pol_xiao4_papers"));
+  for (const id of ["btnXiao4Papers", "btnXiao4ReferenceHome", "btnXiao4ReferenceModule"]) {
+    $(id).addEventListener("click", () => openSourcePdf("politics-english", 5));
+  }
   $("btnPoliticsMnemonics").addEventListener("click", () => openModuleList(mnemonicModule));
   $("btnRecentExams").addEventListener("click", () => openModuleList(examLibrary.trainingModule));
 
@@ -938,6 +940,7 @@
       <h2>${escapeHtml(mod.name)}</h2>
       <p>${escapeHtml(mod.desc)} · 共 ${ms.total} 张卡，已拿下 ${ms.mastered} 张，待强化 ${ms.weak + ms.fuzzy} 张</p>
     `;
+    $("btnXiao4ReferenceModule").classList.toggle("hidden", mod.id !== "pol_xiao4_topics");
 
     const subs = [];
     allModCards.forEach((c) => {
@@ -987,6 +990,7 @@
             <div class="index-item-body">
               <div class="index-item-meta">
                 <span class="badge-tag">${escapeHtml(c.badge || c.sub)}</span>
+              ${c.assessment ? `<span class="assessment-tag">评级 · ${escapeHtml(c.assessment)}</span>` : ""}
                 <span class="badge-tag">${c._blanks} 空</span>
                 ${fBadge}
               </div>
@@ -1141,6 +1145,13 @@
     $("cardBadge").textContent = card.badge || "核心考点";
     $("cardSub").textContent = card.sub;
     $("cardTitle").textContent = card.title;
+    const assessment = $("cardAssessment");
+    assessment.classList.toggle("hidden", !card.assessment);
+    assessment.textContent = card.assessment ? `评级 · ${card.assessment}` : "";
+    const materialCues = $("cardMaterialCues");
+    materialCues.open = false;
+    materialCues.classList.toggle("hidden", !card.cues?.length);
+    $("cardMaterialCueText").textContent = card.cues?.join("\n") || "";
     const sourceButton = $("cardSourcePdf");
     sourceButton.classList.toggle("hidden", !card.sourcePdf);
     if (card.sourcePdf) sourceButton.textContent = "核对原件 · 第 " + card.sourcePdf.page + " 页";
@@ -1230,7 +1241,7 @@
               const qaHidden = mode === "blind" && !ui.cardAllRevealed;
               const answerMode = mode === "blind" ? "read" : mode;
               const ansHtml = isRecall && !isMnemonic
-                ? `<ol class="recall-points">${it.a.split("\n").map((point) => `<li>${renderClozeHtml(point, answerMode)}</li>`).join("")}</ol>`
+                ? `<div class="recall-answer-lines">${it.a.split("\n").map((point) => `<p>${renderClozeHtml(point, answerMode)}</p>`).join("")}</div>`
                 : renderClozeHtml(it.a, answerMode);
               const context = !exam && isRecall && it.context && (qi === 0 || it.context !== b.items[qi - 1].context)
                 ? `<p class="recall-context">${renderRichText(it.context)}</p>` : "";
@@ -1243,11 +1254,18 @@
                   </div>` : "";
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
+              const previous = b.items[qi - 1];
+              const showTopic = (it.topic || it.assessment) &&
+                (it.topic !== previous?.topic || it.assessment !== previous?.assessment);
               const fkey = `${card.id}::qa::${bi}::${qi}`;
               const isFuz = !!progress.fuzzyItems[fkey];
               return `
                 <div class="qa-row${qaHidden ? " qa-blind-hidden" : ""}${isFuz ? " is-sub-fuzzy" : ""}" data-qa-row="${bi}-${qi}" data-fkey="${escapeHtml(fkey)}">
                   ${context}
+                  ${showTopic ? `<div class="qa-topic-row">
+                    ${it.topic ? `<span class="qa-topic">${escapeHtml(it.topic)}</span>` : ""}
+                    ${it.assessment ? `<span class="assessment-tag">评级 · ${escapeHtml(it.assessment)}</span>` : ""}
+                  </div>` : ""}
                   <div class="qa-q">
                     <span class="qa-q-num">${qi + 1}</span>
                     <span class="qa-q-body">${renderRichText(question)}</span>
@@ -3246,7 +3264,7 @@
     const starIds = practiceCards.filter((c) => !!progress.starred[c.id]).map((c) => c.id);
 
     const presets = [
-      { key: "xiao4_all", name: "🔥 27 肖四马原重点（套卷 + 板块）", count: xiao4Ids.length },
+      { key: "xiao4_all", name: "马原分析题 · 按原理背诵", count: xiao4Ids.length },
       { key: "fuzzy_sub", name: "🟠 含「模糊小点」的卡片专项", count: fuzzySubCardIds.length },
       { key: "pol_all", name: "📕 考研政治全部卡片", count: polCards.length },
       { key: "eng_all", name: "📘 英语二全部卡片", count: engCards.length },
@@ -4172,7 +4190,7 @@
     if (preset) {
       if (preset === "xiao4_all") {
         const ids = polCards.filter((c) => c.book === "pol_xiao4").map((c) => c.id);
-        startDeck(ids, `🔥 27肖四马原重点 (${ids.length})`);
+        startDeck(ids, `马原分析题 (${ids.length})`);
       } else if (preset === "fuzzy_sub") {
         const ids = fuzzyCardIds();
         if (!ids.length) { showToast("暂无标记的模糊小点卡片"); return; }

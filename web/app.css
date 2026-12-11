@@ -1595,6 +1595,31 @@ html[data-theme="dark"] .circuit-fig-bar {
   flex-shrink: 0;
 }
 .qa-q-body { flex: 1; min-width: 0; }
+.qa-topic-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px 27px;
+  flex-wrap: wrap;
+}
+.qa-topic { color: var(--text-sub); font-size: 12px; font-weight: 700; }
+.assessment-tag {
+  display: inline-block;
+  border-radius: 5px;
+  border: 1px solid var(--hairline);
+  color: var(--text-sub);
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--surface-subtle);
+}
+.material-cues { margin-top: 10px; color: var(--text-sub); font-size: 12px; }
+.material-cues summary { width: fit-content; cursor: pointer; }
+.material-cues p { margin: 5px 0 0; white-space: pre-line; }
+.module-reference { margin: 0 0 9px; }
+.recall-answer-lines p { margin: 0 0 5px; }
+.recall-answer-lines p:last-child { margin-bottom: 0; }
 .qa-a {
   font-size: var(--font-body);
   line-height: var(--line-body);
