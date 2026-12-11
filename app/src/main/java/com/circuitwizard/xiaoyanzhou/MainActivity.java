@@ -135,7 +135,8 @@ public class MainActivity extends Activity {
     public class AndroidBridge {
         @JavascriptInterface
         public void openMaterial(String material, int page) {
-            if (!("politics-english".equals(material) || "math2".equals(material) || "circuit840".equals(material))) {
+            if (!("politics-english".equals(material) || "math2".equals(material)
+                    || "circuit840".equals(material) || "circuit-handbook".equals(material))) {
                 return;
             }
             runOnUiThread(() -> startActivity(new Intent(MainActivity.this, PdfActivity.class)

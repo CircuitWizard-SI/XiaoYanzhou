@@ -1,4 +1,4 @@
-"""Import exactly the three specified source documents without modifying their bytes."""
+"""Import the specified source documents without modifying their bytes."""
 import argparse
 import hashlib
 import json
@@ -26,6 +26,9 @@ MATERIALS = [
     dict(id="circuit840", source="重庆大学840电路_状态方程_图论与均匀传输线高频公式速查表.pdf",
          subject="重大 840 电路", title="高频公式速查表", pages=3,
          sections=[("状态方程与拉氏速算", 1), ("图论与矩阵方程", 2), ("均匀传输线", 3)]),
+    dict(id="circuit-handbook", source="电路知识点系统梳理手册.pdf",
+         subject="重大 840 电路", title="电路知识点系统梳理手册", pages=82,
+         sections=[("全书目录", 2)]),
 ]
 
 
@@ -73,12 +76,15 @@ def main():
             # The politics PDF has duplicate footer links to the final sheet.
             # Its in-app chapter index uses the actual headings on the source pages.
             links = [] if entry["id"] == "politics-english" else source_links
+            sections = entry["sections"]
+            if entry["id"] == "circuit-handbook":
+                sections = sections + [(title, page) for level, title, page in document.get_toc() if level == 2]
         if src.resolve() != destination.resolve():
             shutil.copyfile(src, destination)
-        catalog.append({**entry, "asset": f"materials/{destination.name}",
+        catalog.append({**entry, "sections": sections, "asset": f"materials/{destination.name}",
                         "sha256": hashlib.sha256(src.read_bytes()).hexdigest(), "links": links})
     if {p.name for p in pdf_dir.iterdir()} != {Path(c["asset"]).name for c in catalog}:
-        raise SystemExit("The APK materials folder must contain only the three supplied PDFs")
+        raise SystemExit("The APK materials folder must contain exactly the catalogued originals")
     (ASSETS / "catalog.json").write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(catalog)} original PDFs, {sum(c['pages'] for c in catalog)} pages, "
           f"{sum(len(c['links']) for c in catalog)} internal links.")

@@ -6,6 +6,7 @@ import re
 import pymupdf
 
 from formula_cards import MATH, MATH_REVIEW, CIRCUIT, CIRCUIT_REVIEW
+from circuit_handbook import CHAPTERS as CIRCUIT_CHAPTERS, HANDBOOK, MODULES as HANDBOOK_MODULES
 from math_tiers import CALCULUS, EXISTING, LEGACY_QUESTION_SPLITS, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
@@ -43,6 +44,7 @@ MODULES = {
         "state": ("状态方程", "列写、拉氏变换、十字交叉与判稳。", "circuit840"),
         "graph": ("图论与矩阵方程", "矩阵维数、正交、互求和方程列写。", "circuit840"),
         "line": ("均匀传输线", "波动参数、稳态阻抗和暂态折反射。", "circuit840"),
+        **HANDBOOK_MODULES,
     },
 }
 
@@ -197,22 +199,27 @@ def letter_templates(lines, top, bottom):
     return items
 
 
-def next_key(deck, subject, page):
-    return f"{page:02d}-{1+sum(c['sourcePage']==page for c in deck[subject]):02d}"
+def next_key(deck, subject, page, source=None):
+    default_source = SOURCES[subject]
+    source = source or default_source
+    used = sum(card["sourcePage"] == page and card.get("sourcePdf", {}).get("id", default_source) == source
+               for card in deck[subject])
+    return f"{page:02d}-{used + 1:02d}"
 
 
-def record(deck, subject, page, module, title, items, part="", type_="point"):
+def record(deck, subject, page, module, title, items, part="", type_="point", source=None):
     if not items:
         return
-    key = f"xy-{subject}-{next_key(deck, subject, page)}"
-    source = SOURCES[subject]
+    source = source or SOURCES[subject]
+    prefix = subject if source == SOURCES[subject] else source
+    key = f"xy-{prefix}-{next_key(deck, subject, page, source)}"
     reference = {"id": source, "page": page}
     display_name = MODULES[subject][module][0]
     deck[subject].append(dict(id=key, subject=subject, module=module, book=MODULES[subject][module][2],
                               sub=part or display_name, title=title, badge=f"原件第 {page} 页",
                               sourcePage=page, sourcePdf=reference, tags=[display_name, "重中之重"],
                               blocks=[dict(type=type_, stage="recall", label="分点回背", hideAll=True,
-                                           items=[dict(reference=f"原件第 {page} 页", **item) if isinstance(item, dict)
+                                           items=[{"reference": f"原件第 {page} 页", **item} if isinstance(item, dict)
                                                   else dict(q=item[0], a=item[1], reference=f"原件第 {page} 页") for item in items])]))
 
 
@@ -434,6 +441,10 @@ def build_formula_decks(deck):
             card["assessment"] = grades.pop()
     for page, module, title, items in CIRCUIT + CIRCUIT_REVIEW:
         record(deck, "circuit", page, module, title, items, type_="formula")
+    for module, chapter, grade, rows in CIRCUIT_CHAPTERS:
+        for page, title, items in rows:
+            record(deck, "circuit", page, module, title, items, part=chapter, type_="formula", source=HANDBOOK)
+            deck["circuit"][-1]["chapterAssessment"] = grade
 
 
 def main():

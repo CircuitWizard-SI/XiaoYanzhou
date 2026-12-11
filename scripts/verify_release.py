@@ -39,9 +39,15 @@ def verify(apk, build_tools):
         raise ValueError("The offline app must not request Android permissions")
     catalog_path = ASSETS / "catalog.json"
     catalog = json.loads(catalog_path.read_bytes())
-    expected_pages = {"politics-english": 24, "math2": 41, "circuit840": 3}
-    if len(catalog) != 3 or {row["id"]: row["pages"] for row in catalog} != expected_pages:
+    expected_pages = {"politics-english": 24, "math2": 41, "circuit840": 3, "circuit-handbook": 82}
+    if len(catalog) != len(expected_pages) or {row["id"]: row["pages"] for row in catalog} != expected_pages:
         raise ValueError("Unexpected library inventory")
+    handbook = next(row for row in catalog if row["id"] == "circuit-handbook")
+    chapters = [(title.split("章 ", 1)[-1], page) for title, page in handbook["sections"][1:]]
+    if handbook["sections"][0] != ["全书目录", 2] or len(chapters) != 16:
+        raise ValueError("The circuit handbook chapter index is incomplete")
+    chapter_ranges = {title: range(start, end + 1) for (title, start), (_, end)
+                      in zip(chapters, chapters[1:] + [("", handbook["pages"])], strict=True)}
     with ZipFile(apk) as bundle:
         if bundle.testzip() is not None:
             raise ValueError("APK has a corrupt ZIP entry")
@@ -73,12 +79,22 @@ def verify(apk, build_tools):
 
         cards = []
         substantive_pages = {"politics": set(range(3, 15)), "english": set(range(15, 25)),
-                             "math": set(range(3, 42)) - {29}, "circuit": set(range(1, 4))}
+                             "math": set(range(3, 42)) - {29}}
         for subject, pages in substantive_pages.items():
             subject_cards = study_data(subject)["cards"]
             if {card["sourcePage"] for card in subject_cards} != pages:
                 raise ValueError(f"The {subject} deck does not cover every content page")
             cards.extend(subject_cards)
+        circuit_cards = study_data("circuit")["cards"]
+        quick_cards = [card for card in circuit_cards if card["sourcePdf"]["id"] == "circuit840"]
+        handbook_cards = [card for card in circuit_cards if card["sourcePdf"]["id"] == "circuit-handbook"]
+        if len(quick_cards) != 17 or {card["sourcePage"] for card in quick_cards} != {1, 2, 3}:
+            raise ValueError("Some circuit quick-reference cards are missing")
+        if len({card["module"] for card in handbook_cards}) != 5 or {card["sub"] for card in handbook_cards} != dict(chapters).keys():
+            raise ValueError("The circuit handbook deck must cover all five parts and sixteen chapters")
+        if len(quick_cards) + len(handbook_cards) != len(circuit_cards):
+            raise ValueError("A circuit card has an unexpected material")
+        cards.extend(circuit_cards)
         if len({card["id"] for card in cards}) != len(cards):
             raise ValueError("Duplicate study card IDs")
         sizes = {row["id"]: row["pages"] for row in catalog}
@@ -98,9 +114,14 @@ def verify(apk, build_tools):
             for entry in [card, *items]:
                 if entry.get("assessment") and entry["assessment"] not in assessments:
                     raise ValueError("Invalid source assessment: " + card["id"])
-                if card["subject"] in {"politics", "math"} and any(
+                if card["subject"] in {"politics", "math", "circuit"} and any(
                         assessment_text.search(entry.get(field, "")) for field in ("title", "sub", "q", "a", "topic")):
                     raise ValueError("Assessment leaked into the learning text: " + card["id"])
+            if source["id"] == "circuit-handbook" and card.get("chapterAssessment") not in assessments:
+                raise ValueError("Missing handbook chapter assessment: " + card["id"])
+            if source["id"] == "circuit-handbook" and (source["page"] not in chapter_ranges[card["sub"]]
+                    or any(item.get("sourcePage", source["page"]) not in chapter_ranges[card["sub"]] for item in items)):
+                raise ValueError("Handbook link is outside its source chapter: " + card["id"])
             if card["subject"] == "math":
                 math_cards += 1
                 math_grades.update(item["assessment"] for item in items if item.get("assessment"))
@@ -135,6 +156,7 @@ def verify(apk, build_tools):
             "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
             "studyCards": len(cards), "conferenceStations": len(meetings), "atlasRegions": len(atlas["regions"]),
             "studyQuestions": question_count, "mathCards": math_cards,
+            "circuitHandbookCards": len(handbook_cards), "circuitHandbookChapters": len(chapters),
             "englishUpgradePairs": sum(len(card["blocks"][0]["items"]) for card in upgrades),
             "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
 

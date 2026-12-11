@@ -764,7 +764,8 @@
       return { cls: "book-tag", txt: "数学二" };
     }
     if (cardOrMod.subject === "circuit") {
-      return { cls: "book-tag daily", txt: "840电路" };
+      const title = cardOrMod.book === "circuit-handbook" ? "系统手册" : "高频速查";
+      return { cls: "book-tag daily", txt: title };
     }
     if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "马原分析题" };
     if (cardOrMod.book === "hanxiao") return { cls: "book-tag daily", txt: "韩校补充" };
@@ -813,7 +814,7 @@
       politics: "2027 考研政治 · 一页纸、肖四、韩校与会议",
       english: "2027 考研英语（二）· 作文升级、设问与展开思路",
       math: "2027 考研数学（二）· 高数与线代六大专题",
-      circuit: "重庆大学 840 · 状态方程、图论、传输线",
+      circuit: "重庆大学 840 · 系统知识手册与高频公式",
     };
     $("heroEyebrow").textContent = eyebrows[subj] || eyebrows.politics;
     $("heroMasteredPct").textContent = `${pct}%`;
@@ -831,11 +832,12 @@
       politics: "政治专题背诵库",
       english: "英语二表达与主题展开",
       math: "高数与线代核心技巧",
-      circuit: "840 电路公式速查",
+      circuit: "840 电路背诵库",
     };
     const kickerEl = $("shelfKicker");
     if (kickerEl) kickerEl.textContent = shelfTitles[subj] || "专题背诵库";
     $("btnXiao4ReferenceHome").classList.toggle("hidden", subj !== "politics");
+    $("btnCircuitHandbookHome").classList.toggle("hidden", subj !== "circuit");
 
     const segsBySubj = {
       politics: [
@@ -851,7 +853,11 @@
         { k: "eng_vocab", label: "核心词汇" },
       ],
       math: [{ k: "all", label: "数学二全套公式与方法" }],
-      circuit: [{ k: "all", label: "电气工程 · 840电路原理" }],
+      circuit: [
+        { k: "all", label: "全部" },
+        { k: "circuit840", label: "高频速查" },
+        { k: "circuit-handbook", label: "系统手册" },
+      ],
     };
     const segs = segsBySubj[subj] || segsBySubj.politics;
     if (!segs.some((s) => s.k === ui.homeBook)) ui.homeBook = "all";
@@ -959,6 +965,7 @@
       if (onlineIndex > 0) subs.unshift(...subs.splice(onlineIndex, 1));
     }
     const subWrap = $("moduleSubChips");
+    const chapterRatings = new Map(allModCards.map((card) => [card.sub, card.chapterAssessment]));
     if (subs.length > 1) {
       subWrap.classList.remove("hidden");
       subWrap.innerHTML =
@@ -966,7 +973,7 @@
         subs
           .map((s) => {
             const cnt = allModCards.filter((c) => c.sub === s).length;
-            return `<button class="chip-sm ${ui.activeSubFilter === s ? "active" : ""}" data-sub="${escapeHtml(s)}">${escapeHtml(s)} (${cnt})</button>`;
+            return `<button class="chip-sm ${ui.activeSubFilter === s ? "active" : ""}" data-sub="${escapeHtml(s)}">${assessmentTag(chapterRatings.get(s))}${escapeHtml(s)} (${cnt})</button>`;
           })
           .join("");
     } else {
@@ -1150,7 +1157,7 @@
     bookTag.className = bt.cls;
 
     $("cardBadge").textContent = card.badge || "核心考点";
-    $("cardSub").textContent = card.sub;
+    $("cardSub").innerHTML = assessmentTag(card.chapterAssessment) + escapeHtml(card.sub);
     $("cardTitle").textContent = card.title;
     const assessment = $("cardAssessment");
     assessment.classList.toggle("hidden", !card.assessment);

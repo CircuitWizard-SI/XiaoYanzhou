@@ -143,7 +143,7 @@ public final class PdfActivity extends Activity {
         hero.addView(label("考前最小背诵范围", 15, GOLD, true));
         add(hero, label("小研舟", 34, WHITE, true), 5);
         int pages = materials.stream().mapToInt(Library.Material::pages).sum();
-        add(hero, label("三份重点资料 · " + pages + " 页", 14, 0xffe0ece4, false), 6);
+        add(hero, label(materials.size() + " 份重点资料 · " + pages + " 页", 14, 0xffe0ece4, false), 6);
         content.addView(hero);
 
         TextView heading = label("重中之重", 21, INK, true);
