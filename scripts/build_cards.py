@@ -6,6 +6,7 @@ import re
 import pymupdf
 
 from formula_cards import MATH, MATH_REVIEW, CIRCUIT, CIRCUIT_REVIEW
+from math_tiers import CALCULUS, EXISTING, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
@@ -34,6 +35,9 @@ MODULES = {
         "taylor": ("泰勒公式作图与分类速记", "图形定符号、分类记分母、限阶记余项。", "math2"),
         "polar": ("极坐标与隐式曲线作图", "抓住角域、半径符号和分段定限。", "math2"),
         "volume": ("旋转体体积统一法", "围绕距离函数、积分区域和跨轴处理。", "math2"),
+        "calculus_core": ("高数强记忆公式与压轴通法", "点火公式、高阶导、压缩映射、极值判定与可微逻辑。", "math2"),
+        "matrix_rank": ("矩阵的秩核心结论", "基础等式、运算不等式、矩阵拼接与齐次方程组同解。", "math2"),
+        "linear_advanced": ("不可对角化、相似与合同", "按列构造 P、瑞利商、特殊矩阵与特征值速算。", "math2"),
     },
     "circuit": {
         "state": ("状态方程", "列写、拉氏变换、十字交叉与判稳。", "circuit840"),
@@ -413,12 +417,29 @@ def json_js(path, selector, value):
                              encoding="utf-8")
 
 
+def build_formula_decks(deck):
+    for page, module, title, items in MATH + MATH_REVIEW:
+        record(deck, "math", page, module, title, items, type_="formula")
+        card = deck["math"][-1]
+        grades = EXISTING[card["id"].removeprefix("xy-math-")]
+        for item, grade in zip(card["blocks"][0]["items"], grades, strict=True):
+            if grade:
+                item["assessment"] = grade
+    for module, rows in (("calculus_core", CALCULUS), ("matrix_rank", RANK), ("linear_advanced", LINEAR)):
+        for page, title, items in rows:
+            record(deck, "math", page, module, title, items, type_="formula")
+    for card in deck["math"]:
+        grades = {item.get("assessment") for item in card["blocks"][0]["items"]}
+        if len(grades) == 1 and None not in grades:
+            card["assessment"] = grades.pop()
+    for page, module, title, items in CIRCUIT + CIRCUIT_REVIEW:
+        record(deck, "circuit", page, module, title, items, type_="formula")
+
+
 def main():
     deck = {key: [] for key in MODULES}
     meetings = build_text_decks(deck)
-    for subject, rows in [("math", MATH + MATH_REVIEW), ("circuit", CIRCUIT + CIRCUIT_REVIEW)]:
-        for page, module, title, items in rows:
-            record(deck, subject, page, module, title, items, type_="formula")
+    build_formula_decks(deck)
     add_reviewed_cards(deck, record, mask_chinese, mask_english)
     for subject, cards in deck.items():
         deck[subject] = [card for card in cards if not card.get("retiredHeading")]

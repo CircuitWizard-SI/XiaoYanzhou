@@ -1605,14 +1605,32 @@ html[data-theme="dark"] .circuit-fig-bar {
 .qa-topic { color: var(--text-sub); font-size: 12px; font-weight: 700; }
 .assessment-tag {
   display: inline-block;
-  border-radius: 5px;
-  border: 1px solid var(--hairline);
-  color: var(--text-sub);
-  padding: 1px 6px;
-  font-size: 10px;
-  font-weight: 700;
+  border-radius: 4px;
+  color: var(--assessment-ink, #fff);
+  background: var(--assessment-fill, #6d655f);
+  padding: 2px 7px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.35;
   white-space: nowrap;
-  background: var(--surface-subtle);
+  vertical-align: 0.12em;
+}
+.assessment-tag[data-assessment="夯"] { --assessment-fill: #7a312c; }
+.assessment-tag[data-assessment="顶级"] { --assessment-fill: #b47a2a; --assessment-ink: #211204; }
+.assessment-tag[data-assessment="人上人"] { --assessment-fill: #2b4c7e; }
+.assessment-tag[data-assessment="NPC"] { --assessment-fill: #6d655f; }
+.assessment-tag[data-assessment="拉完了"] { --assessment-fill: #9c9289; --assessment-ink: #201a16; }
+.card-title .assessment-tag { font-size: 12px; }
+.assessment-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 12px;
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 700;
 }
 .material-cues { margin-top: 10px; color: var(--text-sub); font-size: 12px; }
 .material-cues summary { width: fit-content; cursor: pointer; }

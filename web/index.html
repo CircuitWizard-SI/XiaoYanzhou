@@ -128,7 +128,7 @@
         <section class="xy-originals" aria-label="重中之重">
           <h2>重中之重 · 考前最小背诵范围</h2>
           <button type="button" data-source-pdf="politics-english">政治与英语二精炼提纲 <small>24 页原件 ›</small></button>
-          <button type="button" data-source-pdf="math2">数学二高数核心技巧 <small>20 页原件 ›</small></button>
+          <button type="button" data-source-pdf="math2">数学二高数与线代分级讲义 <small>41 页原件 ›</small></button>
           <button type="button" data-source-pdf="circuit840">重大 840 电路公式速查 <small>3 页原件 ›</small></button>
         </section>
         <div class="home-action-pair">
@@ -236,6 +236,15 @@
         <div class="segment-bar" id="bookSegment"></div>
 
         <!-- Bento 2-Column Editorial Module Grid -->
+        <section id="mathAssessmentLegend" class="assessment-legend hidden" aria-label="数学二考频分级">
+          <span>考频</span>
+          <span class="assessment-tag" data-assessment="夯">夯</span>
+          <span class="assessment-tag" data-assessment="顶级">顶级</span>
+          <span class="assessment-tag" data-assessment="人上人">人上人</span>
+          <span class="assessment-tag" data-assessment="NPC">NPC</span>
+          <span class="assessment-tag" data-assessment="拉完了">拉完了</span>
+          <button type="button" class="chip-sm" data-source-pdf="math2" data-source-page="29">高数考频速查表</button>
+        </section>
         <div id="moduleList" class="module-bento"></div>
       </section>
 
@@ -341,13 +350,12 @@
                 <div class="card-tags-row">
                   <span id="cardBookTag" class="book-tag">深度手册</span>
                   <span id="cardBadge" class="badge-tag">考点</span>
-                  <span id="cardAssessment" class="assessment-tag hidden"></span>
                   <span id="cardStatusDot" class="status-badge"></span>
                 </div>
                 <button id="btnStarCard" class="star-btn" aria-label="收藏">☆</button>
               </div>
               <div id="cardSub" class="card-sub"></div>
-              <h2 id="cardTitle" class="card-title"></h2>
+              <h2 class="card-title"><span id="cardAssessment" class="assessment-tag hidden"></span> <span id="cardTitle"></span></h2>
               <button id="cardSourcePdf" type="button" class="chip-sm hidden"></button>
               <details id="cardMaterialCues" class="material-cues hidden">
                 <summary>材料触发词</summary>
@@ -747,7 +755,7 @@
             <div class="about-brand">
               <img src="logo.png" alt="研舟" class="about-logo" />
               <div>
-                <strong>小研舟 v1.3.0</strong> · 四科离线背诵<br/>
+                <strong>小研舟 v1.4.0</strong> · 四科离线背诵<br/>
                 内置 KaTeX 离线公式引擎 · 840 电路原书图与示意图<br/>
                 <span id="aboutCoverage"></span>
               </div>

@@ -17,10 +17,12 @@ MATERIALS = [
                    ("政治 · 会议时间轴", 10), ("政治 · 新思想与分析题", 12),
                    ("英语二 · 升级句式", 15), ("英语二 · 考场句型", 20),
                    ("英语二 · 设问词汇", 22), ("英语二 · 主题展开思路", 23)]),
-    dict(id="math2", source="2027考研数学二_高数核心技巧讲义合集.pdf",
-         subject="数学二", title="高数核心技巧讲义合集", pages=20,
+    dict(id="math2", source="2027考研数学二_高数与线代核心技巧分级讲义合集.pdf",
+         subject="数学二", title="高数与线代核心技巧分级讲义合集", pages=41,
          sections=[("全书目录", 2), ("泰勒公式作图与分类速记", 3),
-                   ("极坐标与隐式曲线作图", 11), ("旋转体体积统一法", 15)]),
+                   ("极坐标与隐式曲线作图", 11), ("旋转体体积统一法", 15),
+                   ("高数强记忆公式与压轴通法", 21), ("高数考频速查总表", 29),
+                   ("矩阵的秩核心结论", 30), ("不可对角化、相似与合同", 36)]),
     dict(id="circuit840", source="重庆大学840电路_状态方程_图论与均匀传输线高频公式速查表.pdf",
          subject="重大 840 电路", title="高频公式速查表", pages=3,
          sections=[("状态方程与拉氏速算", 1), ("图论与矩阵方程", 2), ("均匀传输线", 3)]),
@@ -51,16 +53,19 @@ def normalized_links(document):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source_root", type=Path)
+    parser.add_argument("--only", choices=[entry["id"] for entry in MATERIALS],
+                        help="Replace one PDF and reuse the other originals already in the app.")
     args = parser.parse_args()
     pdf_dir = ASSETS / "materials"
     pdf_dir.mkdir(parents=True, exist_ok=True)
     catalog = []
     for entry in MATERIALS:
-        matches = list(args.source_root.rglob(entry["source"]))
+        destination = pdf_dir / (entry["id"] + ".pdf")
+        matches = ([destination] if args.only and entry["id"] != args.only
+                   else list(args.source_root.rglob(entry["source"])))
         if len(matches) != 1:
             raise SystemExit(f"Expected one attachment named {entry['source']}: {len(matches)} found")
         src = matches[0]
-        destination = pdf_dir / (entry["id"] + ".pdf")
         with pymupdf.open(src) as document:
             if document.is_encrypted or len(document) != entry["pages"]:
                 raise SystemExit(f"Invalid document: {src.name}")
@@ -68,7 +73,8 @@ def main():
             # The politics PDF has duplicate footer links to the final sheet.
             # Its in-app chapter index uses the actual headings on the source pages.
             links = [] if entry["id"] == "politics-english" else source_links
-        shutil.copyfile(src, destination)
+        if src.resolve() != destination.resolve():
+            shutil.copyfile(src, destination)
         catalog.append({**entry, "asset": f"materials/{destination.name}",
                         "sha256": hashlib.sha256(src.read_bytes()).hexdigest(), "links": links})
     if {p.name for p in pdf_dir.iterdir()} != {Path(c["asset"]).name for c in catalog}:

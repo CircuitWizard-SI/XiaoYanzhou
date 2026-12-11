@@ -39,7 +39,7 @@ def verify(apk, build_tools):
         raise ValueError("The offline app must not request Android permissions")
     catalog_path = ASSETS / "catalog.json"
     catalog = json.loads(catalog_path.read_bytes())
-    expected_pages = {"politics-english": 24, "math2": 20, "circuit840": 3}
+    expected_pages = {"politics-english": 24, "math2": 41, "circuit840": 3}
     if len(catalog) != 3 or {row["id"]: row["pages"] for row in catalog} != expected_pages:
         raise ValueError("Unexpected library inventory")
     with ZipFile(apk) as bundle:
@@ -72,20 +72,22 @@ def verify(apk, build_tools):
             return json.loads(source.split(" = ", 1)[1].strip().removesuffix(";"))
 
         cards = []
-        substantive_pages = {"politics": range(3, 15), "english": range(15, 25),
-                             "math": range(3, 21), "circuit": range(1, 4)}
+        substantive_pages = {"politics": set(range(3, 15)), "english": set(range(15, 25)),
+                             "math": set(range(3, 42)) - {29}, "circuit": set(range(1, 4))}
         for subject, pages in substantive_pages.items():
             subject_cards = study_data(subject)["cards"]
-            if {card["sourcePage"] for card in subject_cards} != set(pages):
+            if {card["sourcePage"] for card in subject_cards} != pages:
                 raise ValueError(f"The {subject} deck does not cover every content page")
             cards.extend(subject_cards)
         if len({card["id"] for card in cards}) != len(cards):
             raise ValueError("Duplicate study card IDs")
         sizes = {row["id"]: row["pages"] for row in catalog}
-        assessments = {"顶级", "夯", "人上人", "NPC"}
-        assessment_text = re.compile(r"顶级|人上人|NPC|夯(?!实)")
+        assessments = {"顶级", "夯", "人上人", "NPC", "拉完了"}
+        assessment_text = re.compile(r"顶级|人上人|NPC|拉完了|夯(?!实)")
         outline_prefix = re.compile(r"^\d{1,3}(?:[.．、]|\s|[—–-])|^(?:思道法|当代)\s*\d\.\d")
         question_count = 0
+        math_grades = set()
+        math_cards = 0
         for card in cards:
             source = card["sourcePdf"]
             if not card["id"].startswith("xy-") or not 1 <= source["page"] <= sizes[source["id"]]:
@@ -96,15 +98,22 @@ def verify(apk, build_tools):
             for entry in [card, *items]:
                 if entry.get("assessment") and entry["assessment"] not in assessments:
                     raise ValueError("Invalid source assessment: " + card["id"])
-                if card["subject"] == "politics" and any(assessment_text.search(entry.get(field, ""))
-                                                         for field in ("title", "sub", "q", "a", "topic")):
+                if card["subject"] in {"politics", "math"} and any(
+                        assessment_text.search(entry.get(field, "")) for field in ("title", "sub", "q", "a", "topic")):
                     raise ValueError("Assessment leaked into the learning text: " + card["id"])
+            if card["subject"] == "math":
+                math_cards += 1
+                math_grades.update(item["assessment"] for item in items if item.get("assessment"))
+                if source["page"] >= 21 and any(not item.get("assessment") or not item.get("topic") for item in items):
+                    raise ValueError("New mathematics knowledge point lacks its original assessment or topic")
             for item in items:
                 if not item["q"].strip() or not re.search(r"\{\{.+?\|[^{}\n]+\}\}", item["a"], re.S):
                     raise ValueError("Missing prompt or cloze answer: " + card["id"])
                 if not 1 <= item.get("sourcePage", source["page"]) <= sizes[source["id"]]:
                     raise ValueError("Question links to a missing source page: " + card["id"])
             question_count += len(items)
+        if math_grades != assessments or len(study_data("math")["modules"]) != 6:
+            raise ValueError("The mathematics deck lacks one of the six topics or five assessment levels")
         upgrades = [card for card in cards if card["module"] == "eng_upgrades"]
         if not any(card.get("assessment") for card in cards) or not any(
                 item.get("assessment") for card in cards for block in card["blocks"] for item in block.get("items", [])):
@@ -125,7 +134,8 @@ def verify(apk, build_tools):
     return {"applicationId": PACKAGE, "versionName": version, "versionCode": code,
             "certificateSha256": SIGNER, "apkSha256": sha256(apk.read_bytes()).hexdigest(),
             "studyCards": len(cards), "conferenceStations": len(meetings), "atlasRegions": len(atlas["regions"]),
-            "studyQuestions": question_count, "englishUpgradePairs": sum(len(card["blocks"][0]["items"]) for card in upgrades),
+            "studyQuestions": question_count, "mathCards": math_cards,
+            "englishUpgradePairs": sum(len(card["blocks"][0]["items"]) for card in upgrades),
             "materials": [{key: row[key] for key in ("source", "pages", "sha256")} for row in catalog]}
 
 

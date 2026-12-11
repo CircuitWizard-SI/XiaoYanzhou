@@ -359,6 +359,12 @@
       .replace(/"/g, "&quot;");
   }
 
+  function assessmentTag(grade) {
+    if (!grade) return "";
+    const label = escapeHtml(grade);
+    return `<span class="assessment-tag" data-assessment="${label}" aria-label="评级 ${label}">${label}</span> `;
+  }
+
   function applyThemeAndFont() {
     const tObj = THEMES.find((t) => t.id === progress.prefs.theme) || THEMES[0];
     document.documentElement.setAttribute("data-theme", tObj.id);
@@ -778,6 +784,7 @@
 
     const subj = ui.subject;
     const isEng = subj === "english";
+    $("mathAssessmentLegend").classList.toggle("hidden", subj !== "math");
     document.documentElement.setAttribute("data-subject", subj);
     document.querySelectorAll("#subjectSwitcher .subj-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.subj === subj);
@@ -804,7 +811,7 @@
     const eyebrows = {
       politics: "2027 考研政治 · 一页纸、肖四、韩校与会议",
       english: "2027 考研英语（二）· 作文升级、设问与展开思路",
-      math: "2027 考研数学（二）· 泰勒、极坐标、旋转体体积",
+      math: "2027 考研数学（二）· 高数与线代六大专题",
       circuit: "重庆大学 840 · 状态方程、图论、传输线",
     };
     $("heroEyebrow").textContent = eyebrows[subj] || eyebrows.politics;
@@ -822,7 +829,7 @@
     const shelfTitles = {
       politics: "政治专题背诵库",
       english: "英语二表达与主题展开",
-      math: "高数核心技巧",
+      math: "高数与线代核心技巧",
       circuit: "840 电路公式速查",
     };
     const kickerEl = $("shelfKicker");
@@ -890,7 +897,7 @@
   }
 
   document.querySelectorAll("[data-source-pdf]").forEach((button) => {
-    button.addEventListener("click", () => openSourcePdf(button.dataset.sourcePdf));
+    button.addEventListener("click", () => openSourcePdf(button.dataset.sourcePdf, Number(button.dataset.sourcePage || 0)));
   });
   $("cardSourcePdf").addEventListener("click", () => {
     const source = cardById.get(ui.deck[ui.deckIndex])?.sourcePdf;
@@ -990,11 +997,10 @@
             <div class="index-item-body">
               <div class="index-item-meta">
                 <span class="badge-tag">${escapeHtml(c.badge || c.sub)}</span>
-              ${c.assessment ? `<span class="assessment-tag">评级 · ${escapeHtml(c.assessment)}</span>` : ""}
                 <span class="badge-tag">${c._blanks} 空</span>
                 ${fBadge}
               </div>
-              <div class="index-item-title">${star}${escapeHtml(c.title)}</div>
+              <div class="index-item-title">${assessmentTag(c.assessment)}${star}${escapeHtml(c.title)}</div>
               <div class="index-item-preview">${renderRichText(preview)}</div>
             </div>
             <span class="index-status-dot ${st}"></span>
@@ -1147,7 +1153,9 @@
     $("cardTitle").textContent = card.title;
     const assessment = $("cardAssessment");
     assessment.classList.toggle("hidden", !card.assessment);
-    assessment.textContent = card.assessment ? `评级 · ${card.assessment}` : "";
+    assessment.dataset.assessment = card.assessment || "";
+    assessment.textContent = card.assessment || "";
+    assessment.setAttribute("aria-label", card.assessment ? `评级 ${card.assessment}` : "");
     const materialCues = $("cardMaterialCues");
     materialCues.open = false;
     materialCues.classList.toggle("hidden", !card.cues?.length);
@@ -1255,7 +1263,7 @@
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
               const previous = b.items[qi - 1];
-              const showTopic = (it.topic || it.assessment) &&
+              const showTopic = it.topic &&
                 (it.topic !== previous?.topic || it.assessment !== previous?.assessment);
               const fkey = `${card.id}::qa::${bi}::${qi}`;
               const isFuz = !!progress.fuzzyItems[fkey];
@@ -1263,12 +1271,12 @@
                 <div class="qa-row${qaHidden ? " qa-blind-hidden" : ""}${isFuz ? " is-sub-fuzzy" : ""}" data-qa-row="${bi}-${qi}" data-fkey="${escapeHtml(fkey)}">
                   ${context}
                   ${showTopic ? `<div class="qa-topic-row">
-                    ${it.topic ? `<span class="qa-topic">${escapeHtml(it.topic)}</span>` : ""}
-                    ${it.assessment ? `<span class="assessment-tag">评级 · ${escapeHtml(it.assessment)}</span>` : ""}
+                    ${assessmentTag(it.assessment)}
+                    <span class="qa-topic">${escapeHtml(it.topic)}</span>
                   </div>` : ""}
                   <div class="qa-q">
                     <span class="qa-q-num">${qi + 1}</span>
-                    <span class="qa-q-body">${renderRichText(question)}</span>
+                    <span class="qa-q-body">${it.topic ? "" : assessmentTag(it.assessment)}${renderRichText(question)}</span>
                     <button class="sub-fuzzy-btn${isFuz ? " active" : ""}" data-sfuzzy-qa="${bi}:${qi}" title="单独标此条为模糊">${isFuz ? "已标模糊" : "标模糊"}</button>
                   </div>
                   <button type="button" class="qa-veil" data-qatoggle="${bi}-${qi}">先口头作答，轻触揭晓答案</button>
@@ -2532,7 +2540,7 @@
                 ${noteBadge}
                 ${fBadge}
               </div>
-              <div class="index-item-title">${hl(c.title)}</div>
+              <div class="index-item-title">${assessmentTag(c.assessment)}${hl(c.title)}</div>
               <div class="index-item-preview">${hl(preview)}</div>
             </div>
             <span class="index-status-dot ${st}"></span>
