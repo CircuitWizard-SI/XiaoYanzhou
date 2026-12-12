@@ -1,0 +1,58 @@
+name: Publish verified APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Build signed APK run on main
+        type: string
+        required: true
+      apk_sha256:
+        description: Independently verified SHA-256 of the signed APK
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency: publish-verified-apk
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check source and publish signed assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          EXPECTED: ${{ inputs.apk_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+          run="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID")"
+          jq -e '.path == ".github/workflows/build-release.yml" and
+                 .event == "workflow_dispatch" and .head_branch == "main" and
+                 .conclusion == "success" and .head_repository.full_name == .repository.full_name' <<<"$run" >/dev/null
+          commit="$(jq -r '.head_sha' <<<"$run")"
+          gh run download "$RUN_ID" -n xiaoyanzhou-signed-apk -D dist
+          cd dist
+          echo "$EXPECTED  XiaoYanzhou-android.apk" | sha256sum -c -
+          jq -e --arg hash "$EXPECTED" '.apkSha256 == $hash and
+            .applicationId == "com.circuitwizard.xiaoyanzhou" and
+            .certificateSha256 == "5a917edb1b22e0aede6f234c93d43e22e08c65f629873fa0696a53f3dbf16739"' verification.json >/dev/null
+          tag="v$(jq -r '.versionName' verification.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s "../docs/releases/$tag.md"
+          apk="XiaoYanzhou-$tag-android.apk"
+          mv XiaoYanzhou-android.apk "$apk"
+          sha256sum "$apk" > SHA256SUMS
+          gh release create "$tag" --target "$commit" \
+            --title "小研舟 $tag · $(head -1 "../docs/releases/$tag.md" | sed 's/^#* //')" \
+            --notes-file "../docs/releases/$tag.md" --latest "$apk" verification.json SHA256SUMS
