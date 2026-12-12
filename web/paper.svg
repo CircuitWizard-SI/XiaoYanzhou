@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 380 440" fill="none" stroke="#bb7e48" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <g id="cloud" fill="#fff9e7"><path d="M1 16Q0 6 13 8C15-5 34-4 35 8Q46 5 46 17C45 28 0 28 1 16Z"/><path d="M16 13v2m12-2v2m-9 3q3 3 6 0"/></g>
+  <path id="star" d="m0-9 3 6 7 1-5 5 1 6-6-3-6 3 1-6-5-5 7-1Z" fill="#ffdd8d"/>
+  <path id="sprout" d="M0 0Q-17 1-15-14Q0-15 0 0Q1-18 15-16Q20-2 0 0L1 9" fill="#bfd9bb"/>
+  <pattern id="paper" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".9" fill="#b56b39" stroke="none"/></pattern>
+ </defs>
+ <path fill="url(#paper)" opacity=".15" stroke="none" d="M0 0h380v440H0z"/>
+ <g opacity=".35">
+  <use xlink:href="#star" transform="translate(12 66) rotate(-13)"/>
+  <use xlink:href="#star" transform="translate(268 189) scale(.8)"/>
+  <use xlink:href="#star" transform="translate(16 357)"/>
+  <use xlink:href="#star" transform="translate(368 282) rotate(12)"/>
+  <use xlink:href="#cloud" transform="translate(320 24) rotate(8)"/>
+  <use xlink:href="#cloud" transform="translate(7 192) rotate(-9)"/>
+  <use xlink:href="#sprout" transform="translate(21 115) rotate(-23)"/>
+  <use xlink:href="#sprout" transform="translate(349 370) rotate(18)"/>
+  <path d="M311 59Q280 14 243 65T156 85M42 363q50 39 85-1t82-18" stroke-dasharray="2 6"/>
+  <path d="M338 112l37-10-10 26-9-11Z" fill="#fff7db"/><path d="m356 117 19-15"/>
+ </g>
+</svg>

@@ -1,7 +1,7 @@
 (function (exports) {
   "use strict";
 
-  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews"];
+  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews", "quizResults"];
   const archivedFields = ["status", "starred", "fuzzyItems", "notes", "reviews"];
   const owns = (obj, name) => Object.prototype.hasOwnProperty.call(obj, name);
   const maxLength = 2 * 1024 * 1024;
@@ -164,7 +164,7 @@
     }
 
     const stationById = new Map(stations.map((station) => [station.id, station]));
-    const backup = { status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
+    const backup = { quizResults: {}, status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
       archivedProgress: readArchive(source.archivedProgress), markLayoutVersion: layout };
     let skipped = 0;
     let archived = 0;
@@ -174,7 +174,9 @@
       for (const [key, value] of Object.entries(source[field] || {})) {
         const knownId = cards.has(key) || stationById.has(key) || extraIds.has(key);
         const canonicalId = cards.has(key) ? key : canonicalCardId(key, cards, aliases) || (knownId ? key : "");
-        if (field === "status" && knownId && ["mastered", "fuzzy", "weak"].includes(value)) {
+        if (field === "quizResults" && cards.has(key) && typeof value === "boolean" && exports.QUICK_QUIZ?.some(([id]) => id === key)) {
+          backup.quizResults[key] = value;
+        } else if (field === "status" && knownId && ["mastered", "fuzzy", "weak"].includes(value)) {
           backup.status[key] = value;
         } else if (field === "status" && canonicalId && ["mastered", "fuzzy", "weak"].includes(value)) {
           archiveRecord(backup.archivedProgress, field, key, value);

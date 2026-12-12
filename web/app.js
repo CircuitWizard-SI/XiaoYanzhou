@@ -131,6 +131,8 @@
   function defaultProgress() {
     return {
       status: {},
+      quizResults: {},
+      lastRead: {},
       starred: {},
       fuzzyItems: {},
       notes: {},
@@ -160,6 +162,8 @@
   let progress = Object.assign(defaultProgress(), Bridge.load() || {});
   progress.prefs = Object.assign(defaultProgress().prefs, progress.prefs || {});
   progress.status = progress.status || {};
+  progress.quizResults = progress.quizResults || {};
+  progress.lastRead = progress.lastRead || {};
   progress.starred = progress.starred || {};
   progress.fuzzyItems = progress.fuzzyItems || {};
   progress.notes = progress.notes || {};
@@ -179,7 +183,6 @@
   const cardById = new Map();
   const moduleById = new Map();
   ALL_MODULES.forEach((m) => moduleById.set(m.id, m));
-  const blanksBySubject = { politics: 0, english: 0, math: 0, circuit: 0 };
   const stripClozeRaw = (text) => window.StudyText.plain(String(text || ""));
 
   ALL_CARDS.forEach((c) => {
@@ -199,7 +202,6 @@
       const answers = block.items?.length ? block.items.map((item) => item.a) : [block.text];
       return total + answers.reduce((n, answer) => n + window.StudyText.blanks(answer || "").length, 0);
     }, 0);
-    if (!examLibrary.isArchived(c)) blanksBySubject[c.subject] += c._blanks;
   });
 
   const studyMarkLayout = { ...POL.legacyProgress, splitQuestions: MATH?.legacyQuestionSplits };
@@ -267,7 +269,7 @@
       mode: "cloze",
       revealed: new Set(),
     },
-    timeline: { mode: "date", chapter: "", revealed: new Set(), returnIndex: null },
+    timeline: { mode: "read", chapter: "", revealed: new Set(), returnIndex: null },
     returnToTimeline: false,
     mapRecallMode: mapRecallModes.includes(progress.prefs.mapRecallMode) ? progress.prefs.mapRecallMode : "cloze",
     mapHeaderYearRevealed: false,
@@ -306,6 +308,7 @@
     mainView: $("mainView"),
     views: {
       home: $("viewHome"),
+      quiz: $("viewQuiz"),
       moduleList: $("viewModuleList"),
       study: $("viewStudy"),
       map: $("viewMap"),
@@ -327,7 +330,7 @@
   function showToast(msg, undoAction = null) {
     el.toast.innerHTML = "";
     const textSpan = document.createElement("span");
-    textSpan.textContent = msg;
+    textSpan.innerHTML = renderRichText(msg);
     el.toast.append(textSpan);
     el.toast.classList.toggle("toast-interactive", !!undoAction);
     if (typeof undoAction === "function") {
@@ -363,7 +366,7 @@
   function assessmentTag(grade) {
     if (!grade) return "";
     const label = escapeHtml(grade);
-    return `<span class="assessment-tag" data-assessment="${label}" aria-label="评级 ${label}">${label}</span> `;
+    return `<span class="assessment-tag" data-assessment="${label}" aria-label="评级 ${label}">${renderRichText(grade)}</span> `;
   }
 
   function applyThemeAndFont() {
@@ -374,7 +377,7 @@
 
     const fObj = FONTS.find((f) => f.id === progress.prefs.font) || FONTS[1];
     document.documentElement.setAttribute("data-font", fObj.id);
-    el.btnFontCycle.textContent = fObj.label;
+    el.btnFontCycle.innerHTML = renderRichText(fObj.label);
 
     document.querySelectorAll("#themePicker .chip-sm").forEach((b) => {
       b.classList.toggle("active", b.dataset.t === tObj.id);
@@ -386,216 +389,26 @@
     motion.setPreference(progress.prefs.motion !== false);
   }
 
-  // ---------------- ZERO-DEPENDENCY SEMANTIC LATEX MATH RENDERER ----------------
-  function readLatexGroup(str, idx) {
-    while (idx < str.length && str[idx] === " ") idx++;
-    if (idx >= str.length) return ["", idx];
-    if (str[idx] === "{") {
-      let depth = 1;
-      let j = idx + 1;
-      while (j < str.length && depth > 0) {
-        if (str[j] === "{" && str[j - 1] !== "\\") depth++;
-        else if (str[j] === "}" && str[j - 1] !== "\\") depth--;
-        j++;
-      }
-      return [str.slice(idx + 1, j - 1), j];
-    }
-    // Handle single token like \omega or single char
-    if (str[idx] === "\\") {
-      const m = str.slice(idx).match(/^\\[a-zA-Z]+/);
-      if (m) return [m[0], idx + m[0].length];
-    }
-    return [str[idx], idx + 1];
-  }
+  const renderRichText = window.Typeset.render;
+  document.querySelectorAll('#mathAssessmentLegend [data-assessment="NPC"], #btnExportProgress, #progressImport label, #progressImport > p:not([id]), .hot-chip').forEach(node => {
+    node.innerHTML = renderRichText(node.textContent);
+  });
 
-  const TEX_SYMS = {
-    "\\omega": "ω", "\\Omega": "Ω", "\\alpha": "α", "\\beta": "β", "\\gamma": "γ", "\\Gamma": "Γ",
-    "\\delta": "δ", "\\Delta": "Δ", "\\epsilon": "ε", "\\varepsilon": "ε", "\\zeta": "ζ", "\\eta": "η",
-    "\\theta": "θ", "\\Theta": "Θ", "\\lambda": "λ", "\\Lambda": "Λ", "\\mu": "μ", "\\nu": "ν",
-    "\\xi": "ξ", "\\pi": "π", "\\Pi": "Π", "\\rho": "ρ", "\\sigma": "σ", "\\Sigma": "Σ",
-    "\\tau": "τ", "\\phi": "φ", "\\varphi": "φ", "\\Phi": "Φ", "\\psi": "ψ", "\\Psi": "Ψ",
-    "\\chi": "χ", "\\infty": "∞", "\\partial": "∂", "\\nabla": "∇",
-    "\\sum": "∑", "\\prod": "∏", "\\int": "∫", "\\iint": "∬", "\\oint": "∮",
-    "\\sim": "∼", "\\approx": "≈", "\\equiv": "≡", "\\cong": "≅",
-    "\\le": "≤", "\\leq": "≤", "\\ge": "≥", "\\geq": "≥", "\\ne": "≠", "\\neq": "≠",
-    "\\pm": "±", "\\mp": "∓", "\\times": "×", "\\div": "÷", "\\cdot": "·", "\\circ": "∘",
-    "\\cdots": "⋯", "\\ldots": "…", "\\dots": "…", "\\vdots": "⋮", "\\ddots": "⋱",
-    "\\to": "→", "\\rightarrow": "→", "\\leftarrow": "←", "\\leftrightarrow": "↔",
-    "\\Rightarrow": "⇒", "\\Longrightarrow": "⟹", "\\Leftarrow": "⇐", "\\Leftrightarrow": "⟺",
-    "\\not\\Rightarrow": "⇏", "\\in": "∈", "\\notin": "∉", "\\subset": "⊂", "\\subseteq": "⊆",
-    "\\forall": "∀", "\\exists": "∃", "\\angle": "∠", "\\perp": "⊥", "\\parallel": "∥",
-    "\\sin": "sin", "\\cos": "cos", "\\tan": "tan", "\\cot": "cot", "\\sec": "sec", "\\csc": "csc",
-    "\\arcsin": "arcsin", "\\arccos": "arccos", "\\arctan": "arctan", "\\ln": "ln", "\\log": "log",
-    "\\exp": "exp", "\\lim": "lim", "\\max": "max", "\\min": "min", "\\det": "det", "\\rank": "r",
-    "\\sin ": "sin ", "\\cos ": "cos ",
-  };
-
-  function renderTexInner(rawTex) {
-    let s = String(rawTex || "").trim();
-    if (!s) return "";
-
-    // 1. Handle matrices & cases environments
-    s = s.replace(/\\begin\{(bmatrix|pmatrix|vmatrix|cases|array)\}(?:\{[^}]*\})?([\s\S]*?)\\end\{\1\}/g, (_, env, body) => {
-      const rows = body.split(/\\\\(?:\[[^\]]*\])?/).map((r) => r.trim()).filter(Boolean);
-      const cls = env === "cases" ? "m-cases" : "m-mat";
-      const rowsHtml = rows
-        .map((r) => {
-          const cells = r.split("&").map((c) => `<span class="m-mat-cell">${renderTexInner(c)}</span>`).join("");
-          return `<span class="m-mat-row">${cells}</span>`;
-        })
-        .join("");
-      return `<span class="${cls}">${rowsHtml}</span>`;
-    });
-
-    // 2. Recursive parse for \frac, \sqrt, \dot, \overline, \bar, \hat, \tilde, ^, _
-    let out = "";
-    let i = 0;
-    const n = s.length;
-    while (i < n) {
-      // Preserve already-rendered HTML tags (from matrix step)
-      if (s[i] === "<") {
-        const endTag = s.indexOf(">", i);
-        if (endTag !== -1) {
-          out += s.slice(i, endTag + 1);
-          i = endTag + 1;
-          continue;
-        }
-      }
-      if (s.startsWith("\\frac", i)) {
-        const [num, i1] = readLatexGroup(s, i + 5);
-        const [den, i2] = readLatexGroup(s, i1);
-        out += `<span class="m-frac"><span class="m-num">${renderTexInner(num)}</span><span class="m-den">${renderTexInner(den)}</span></span>`;
-        i = i2;
-        continue;
-      }
-      if (s.startsWith("\\sqrt", i)) {
-        let j = i + 5;
-        let rootIdx = "";
-        if (s[j] === "[") {
-          const endB = s.indexOf("]", j);
-          if (endB !== -1) {
-            rootIdx = `<sup>${renderTexInner(s.slice(j + 1, endB))}</sup>`;
-            j = endB + 1;
-          }
-        }
-        const [rad, i2] = readLatexGroup(s, j);
-        out += `<span class="m-sqrt">${rootIdx}√<span class="m-rad">${renderTexInner(rad)}</span></span>`;
-        i = i2;
-        continue;
-      }
-      if (s.startsWith("\\dot", i) && !/[a-zA-Z]/.test(s[i + 4] || "")) {
-        const [arg, i2] = readLatexGroup(s, i + 4);
-        out += `${renderTexInner(arg)}&#775;`;
-        i = i2;
-        continue;
-      }
-      if (s.startsWith("\\overline", i) || s.startsWith("\\bar", i)) {
-        const step = s.startsWith("\\overline", i) ? 9 : 4;
-        const [arg, i2] = readLatexGroup(s, i + step);
-        out += `<span style="text-decoration:overline">${renderTexInner(arg)}</span>`;
-        i = i2;
-        continue;
-      }
-      if (s.startsWith("\\hat", i) || s.startsWith("\\tilde", i)) {
-        const step = s.startsWith("\\tilde", i) ? 6 : 4;
-        const [arg, i2] = readLatexGroup(s, i + step);
-        out += `${renderTexInner(arg)}${step === 6 ? "&#771;" : "&#770;"}`;
-        i = i2;
-        continue;
-      }
-      if (s.startsWith("\\not\\Rightarrow", i)) {
-        out += " ⇏ ";
-        i += 15;
-        continue;
-      }
-      if (s[i] === "^") {
-        const [arg, i2] = readLatexGroup(s, i + 1);
-        out += `<sup>${renderTexInner(arg)}</sup>`;
-        i = i2;
-        continue;
-      }
-      if (s[i] === "_") {
-        const [arg, i2] = readLatexGroup(s, i + 1);
-        out += `<sub>${renderTexInner(arg)}</sub>`;
-        i = i2;
-        continue;
-      }
-      if (s[i] === "\\") {
-        const m = s.slice(i).match(/^\\[a-zA-Z]+/);
-        if (m) {
-          const cmd = m[0];
-          if (TEX_SYMS[cmd] !== undefined) {
-            const sym = TEX_SYMS[cmd];
-            out += /^[a-z]+$/.test(sym) ? `<span class="m-op">${sym}</span>` : sym;
-          } else if (cmd === "\\text" || cmd === "\\mathrm" || cmd === "\\mathbf" || cmd === "\\operatorname") {
-            const [arg, i2] = readLatexGroup(s, i + cmd.length);
-            out += renderTexInner(arg);
-            i = i2;
-            continue;
-          }
-          i += cmd.length;
-          continue;
-        }
-        // Escaped punctuation like \{ \} \, \;
-        if (s[i + 1] && "{},;:! ".includes(s[i + 1])) {
-          out += s[i + 1] === "{" || s[i + 1] === "}" ? s[i + 1] : " ";
-          i += 2;
-          continue;
-        }
-        i++;
-        continue;
-      }
-      if (s[i] === "{" || s[i] === "}") {
-        i++;
-        continue;
-      }
-      out += escapeHtml(s[i]);
-      i++;
-    }
-    return out;
-  }
-
-  const KATEX_MACROS = {
-    "\\dd": "\\,\\mathrm{d}",
-    "\\e": "\\mathrm{e}",
-    "\\jj": "\\mathrm{j}",
-    "\\R": "\\mathbb{R}",
-  };
-  const DISPLAY_TRIGGERS_RE = /\\(?:frac|dfrac|sum|int|iint|oint|lim|prod|begin\{(?:bmatrix|pmatrix|vmatrix|cases|array)\})/;
-
-  function renderLatexFormula(tex, preferDisplay = false) {
-    const clean = String(tex || "").trim();
-    if (!clean) return "";
-    if (window.katex && typeof window.katex.renderToString === "function") {
-      try {
-        const useDisp = preferDisplay && DISPLAY_TRIGGERS_RE.test(clean);
-        const src = useDisp ? `\\displaystyle ${clean}` : clean;
-        const html = window.katex.renderToString(src, {
-          displayMode: false,
-          throwOnError: false,
-          strict: false,
-          trust: false,
-          macros: KATEX_MACROS,
-        });
-        return `<span class="katex-wrap">${html}</span>`;
-      } catch (e) {
-        // Fallback below
-      }
-    }
-    return `<span class="m-tex">${renderTexInner(clean)}</span>`;
-  }
-
-  function renderRichText(raw, preferDisplay = false) {
-    return window.StudyText.math(String(raw || ""),
-      (text) => escapeHtml(text).replace(/\*\*([^*]+)\*\*/g, '<strong class="cue">$1</strong>'),
-      (formula, display) => renderLatexFormula(formula, preferDisplay || display));
+  function renderAnswerLine(line, mode, subject) {
+    if (subject !== "english") return renderClozeHtml(line, mode);
+    const heading = /^通用模板[：:]/;
+    const body = window.StudyText.template(line.replace(heading, ""), part =>
+      renderClozeHtml(part, mode, false, { english: true }));
+    return heading.test(line)
+      ? '<span class="template-heading">通用模板</span>' + body
+      : body;
   }
 
   /**
    * Render inline cloze text supporting `{{answer}}`, `{{answer|cue}}`, standard KaTeX `$...$`,
-   * and optional `dateOnly` mode (used in 山河纪年「看考点背年份」to show exam text while masking ONLY dates/years!).
+   * and optional `dateOnly` mode (used in 时光航迹「看考点背年份」to show exam text while masking ONLY dates/years!).
    */
-  function renderClozeHtml(raw, mode, forceRevealed, dateOnly = false, useCardReveal = true) {
+  function renderClozeHtml(raw, mode, forceRevealed, { dateOnly = false, useCardReveal = true, english = false } = {}) {
     const str = String(raw || "");
     let blankIdx = 0;
     let out = "";
@@ -603,7 +416,7 @@
     for (const { from, end, answer: ans, cue } of window.StudyText.blanks(str)) {
       out += renderRichText(str.slice(last, from), true);
       const isDateCue = /年份|时间|年月|日期|时期/.test(cue);
-      const ansHtml = renderRichText(ans, true);
+      const ansHtml = english ? window.StudyText.template(ans, renderRichText) : renderRichText(ans, true);
 
       if (mode === "read" || (dateOnly && !isDateCue)) {
         out += `<span class="cloze read-mode">${ansHtml}</span>`;
@@ -613,7 +426,7 @@
         const cueAttr = ` data-cue="${escapeHtml(cue || "填答案")}"`;
         const cueCls = isDateCue ? " has-cue cue-date" : " has-cue";
         const cls = isRev ? `cloze${cueCls} revealed` : `cloze${cueCls}`;
-        out += `<span class="${cls}"${cueAttr} data-bidx="${idx}" role="button" tabindex="0"><span class="blank-answer">${ansHtml}</span></span>`;
+        out += `<span class="${cls}"${cueAttr} data-bidx="${idx}" role="button" tabindex="0"><span class="blank-cue">${renderRichText(cue || "填答案")}</span><span class="blank-answer">${ansHtml}</span></span>`;
       }
       last = end;
     }
@@ -778,28 +591,132 @@
   }
 
   // ---------------- RENDER HOME ----------------
-  function renderHome() {
-    $("subjPolCnt").textContent = polCards.length;
-    $("subjEngCnt").textContent = engCards.length;
-    $("subjMathCnt").textContent = mathCards.length;
-    $("subjCirCnt").textContent = cirCards.length;
+  // Quick tests track one result per source card separately from spaced recall.
+  const quizSubjects = { politics: "政治", english: "英语二", math: "数学二", circuit: "840 电路" };
+  let quizRound = null;
 
+  function quizBank(subject) {
+    return window.QUICK_QUIZ.filter(([id]) => cardById.get(id)?.subject === subject);
+  }
+
+  function quizErrors(subject) {
+    return quizBank(subject).filter(([id]) => progress.quizResults[id] === false);
+  }
+
+  function exitQuiz() {
+    if (quizRound) quizRound = null;
+    else ui.tab = "home";
+    switchView();
+    el.mainView.scrollTop = 0;
+    return true;
+  }
+
+  function renderQuiz() {
+    const bank = quizBank(ui.subject);
+    const wrong = quizErrors(ui.subject);
+    const panel = el.views.quiz;
+    const retry = wrong.length ? `<button data-action="retry" class="quiz-alt">错题重练 · ${wrong.length} 题</button>` : "";
+    if (!quizRound) {
+      const correct = bank.filter(([id]) => progress.quizResults[id] === true).length;
+      panel.innerHTML = `<section class="quiz-paper">
+        <small>本学科记录 · 共 ${bank.length} 题</small>
+        <h2>答对 ${correct} 题，待巩固 ${wrong.length} 题</h2>
+        <div class="meter"><span style="width:${100 * correct / bank.length}%"></span></div>
+        <p>随机快测优先抽取未做过的题。答题后可查看解析、核对讲义，答对的错题会自动移出。</p>
+        <button class="quiz-main" data-action="quick">随机快测 · 5 题</button>
+        ${retry}<button class="quiz-alt" data-action="all">全部练习 · ${bank.length} 题</button>
+        </section>`;
+      return;
+    }
+    const { questions, index, score, selected } = quizRound;
+    if (index === questions.length) {
+      panel.innerHTML = `<section class="quiz-paper">
+        <small>本轮完成</small><h2>答对 ${score} / ${index} 题</h2>
+        <p>${wrong.length ? "本学科还有 " + wrong.length + " 道错题，可以再练一次。" : "本学科已没有待重练的错题。"}</p>
+        ${retry}<button class="quiz-main" data-action="finish">返回快测</button></section>`;
+      return;
+    }
+    const { id, prompt, answers, explanation, options } = questions[index];
+    const card = cardById.get(id);
+    const done = selected !== null;
+    const answer = done ? `<div class="analysis" role="status">
+      <b>${selected === 0 ? "回答正确" : "正确答案为 " + renderRichText("ABCD"[options.indexOf(0)])}</b>
+      <p>${renderRichText(explanation)}</p>
+      <button class="chip-sm" data-action="source">原件第 ${card.sourcePdf.page} 页 ↗</button>
+      <button class="chip-sm" data-action="recall">回看知识卡</button>
+      </div><button class="quiz-main" data-action="next">${index + 1 === questions.length ? "查看结果" : "下一题 →"}</button>` : "";
+    panel.innerHTML = `<section class="quiz-paper">
+      <small>第 ${index+1} / ${questions.length} 题 · 已答对 ${score} 题</small>
+      <div class="meter"><span style="width:${100 * (index + Number(done)) / questions.length}%"></span></div>
+      <h3>${renderRichText(prompt)}</h3>
+      ${options.map((key, i) => {
+        const mark = !done ? "" : key === 0 ? "correct" : selected === key ? "incorrect" : "";
+        return `<button class="choice ${mark}" data-choice="${key}" ${done ? "disabled" : ""}>
+          <strong>${renderRichText("ABCD"[i])}</strong><span>${renderRichText(answers[key])}</span>
+          ${mark === "correct" ? "✓" : mark ? "×" : ""}</button>`;
+      }).join("")}
+      ${answer}</section>`;
+  }
+
+  $("btnQuiz").addEventListener("click", () => {
+    quizRound = null;
+    ui.tab = "quiz";
+    switchView();
+    el.mainView.scrollTop = 0;
+  });
+
+  el.views.quiz.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const { action, choice } = button.dataset;
+    if (["quick", "all", "retry"].includes(action)) {
+      let bank = shuffleArray(action === "retry" ? quizErrors(ui.subject) : quizBank(ui.subject));
+      if (action === "quick") {
+        const seen = ([id]) => Number(id in progress.quizResults);
+        bank = bank.sort((a, b) => seen(a) - seen(b)).slice(0, 5);
+      }
+      const questions = bank.map(([id, prompt, answers, explanation]) =>
+        ({ id, prompt, answers, explanation, options: shuffleArray([0, 1, 2, 3]) }));
+      quizRound = { questions, index: 0, score: 0, selected: null };
+    } else if (action === "finish") return exitQuiz();
+    else if (action === "next") {
+      quizRound.index++;
+      quizRound.selected = null;
+    } else {
+      const { id } = quizRound.questions[quizRound.index];
+      const card = cardById.get(id);
+      if (action === "source") return openSourcePdf(card.sourcePdf.id, card.sourcePdf.page);
+      if (action === "recall") {
+        el.deckModalBody.innerHTML = card.blocks.map(block => (block.items || []).map(item =>
+          `<div class="recap"><b>${renderRichText(item.q)}</b><p>${renderAnswerLine(stripClozeRaw(item.a), "read", card.subject)}</p></div>`
+        ).join("")).join("");
+        return showDeckModal(card.title);
+      }
+      if (choice === undefined || quizRound.selected !== null) return;
+      quizRound.selected = Number(choice);
+      const correct = quizRound.selected === 0;
+      quizRound.score += Number(correct);
+      progress.quizResults[id] = correct;
+      const today = todayKey();
+      progress.dailyLog[today] = (progress.dailyLog[today] || 0) + 1;
+      persist();
+      Bridge.haptic();
+    }
+    renderQuiz();
+    if (choice === undefined) el.mainView.scrollTop = 0;
+    else el.views.quiz.querySelector(".analysis").scrollIntoView({ block: "nearest" });
+  });
+
+  function renderHome() {
     const subj = ui.subject;
-    const isEng = subj === "english";
     $("mathAssessmentLegend").classList.toggle("hidden", subj !== "math");
     document.documentElement.setAttribute("data-subject", subj);
     document.querySelectorAll("#subjectSwitcher .subj-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.subj === subj);
+      b.setAttribute("aria-pressed", String(b.dataset.subj === subj));
     });
     $("shanhePromoBanner").classList.toggle("hidden", subj !== "politics" || !conferenceLibrary.meetings.length);
-    $("majorScopeBanner").classList.add("hidden");
-    $("politicsExamEntries").classList.add("hidden");
-    const xiao4ProgEl = $("xiao4FocusProg");
-    if (xiao4ProgEl) {
-      const xiao4Cards = polCards.filter((c) => c.book === "pol_xiao4");
-      const xs = calcStats(xiao4Cards);
-      xiao4ProgEl.textContent = `${xs.mastered} / ${xs.total} 已拿下`;
-    }
+    $("stationCount").textContent = conferenceLibrary.meetings.length + " 站 · 航图与年表";
     updateFuzzyMiniBanner();
     renderReviewHome();
     renderStudyPlanHome();
@@ -808,34 +725,15 @@
     const st = calcStats(subjCards);
     const pct = st.total ? Math.round((st.mastered / st.total) * 100) : 0;
 
-    const heroCard = $("heroCard");
-    heroCard.classList.toggle("hero-english", isEng);
-    const eyebrows = {
-      politics: "2027 考研政治 · 一页纸、肖四、韩校与会议",
-      english: "2027 考研英语（二）· 作文升级、设问与展开思路",
-      math: "2027 考研数学（二）· 高数与线代六大专题",
-      circuit: "重庆大学 840 · 系统知识手册与高频公式",
-    };
-    $("heroEyebrow").textContent = eyebrows[subj] || eyebrows.politics;
-    $("heroMasteredPct").textContent = `${pct}%`;
-    $("statTotal").textContent = st.total;
-    $("statMastered").textContent = st.mastered;
-    $("statWeak").textContent = st.weak + st.fuzzy;
-    $("statBlanks").textContent = blanksBySubject[subj] || 0;
-
-    const todayCnt = progress.dailyLog[todayKey()] || 0;
-    $("heroTodayNum").textContent = todayCnt;
-    const ringOffset = 113.1 * (1 - Math.min(1, st.mastered / Math.max(1, st.total)));
-    $("heroRingArc").style.strokeDashoffset = ringOffset.toFixed(1);
-
-    const shelfTitles = {
-      politics: "政治专题背诵库",
-      english: "英语二表达与主题展开",
-      math: "高数与线代核心技巧",
-      circuit: "840 电路背诵库",
-    };
-    const kickerEl = $("shelfKicker");
-    if (kickerEl) kickerEl.textContent = shelfTitles[subj] || "专题背诵库";
+    $("subjectSummary").textContent = `已掌握 ${st.mastered} / ${st.total} 张`;
+    $("statMastered").textContent = `进度 ${pct}%`;
+    $("subjectFill").style.width = pct + "%";
+    $("weakBadge").textContent = subjCards.filter(needsPractice).length || "";
+    $("quizBadge").textContent = quizErrors(subj).length || "";
+    const recent = cardById.get(progress.lastRead[subj]);
+    $("resumeCard").classList.toggle("hidden", !recent);
+    $("resumeCard").querySelector("b").innerHTML = renderRichText(recent?.title || "");
+    $("shelfKicker").textContent = "专题学习";
     $("btnXiao4ReferenceHome").classList.toggle("hidden", subj !== "politics");
     $("btnCircuitHandbookHome").classList.toggle("hidden", subj !== "circuit");
 
@@ -843,8 +741,8 @@
       politics: [
         { k: "all", label: "全部" },
         { k: "daily", label: "一页纸" },
-        { k: "pol_xiao4", label: "马原分析题" },
-        { k: "hanxiao", label: "韩校补充" },
+        { k: "pol_xiao4", label: "马原分析" },
+        { k: "hanxiao", label: "韩校" },
         { k: "pol_mnemonics", label: "口诀" },
       ],
       english: [
@@ -852,7 +750,7 @@
         { k: "eng_sent", label: "表达与主题" },
         { k: "eng_vocab", label: "核心词汇" },
       ],
-      math: [{ k: "all", label: "数学二全套公式与方法" }],
+      math: [{ k: "all", label: "全部" }, { k: "calculus", label: "高等数学" }, { k: "linear", label: "线性代数" }],
       circuit: [
         { k: "all", label: "全部" },
         { k: "circuit840", label: "高频速查" },
@@ -866,37 +764,80 @@
       .map((s) => `<button class="seg-btn ${ui.homeBook === s.k ? "active" : ""}" data-book="${s.k}">${s.label}</button>`)
       .join("");
 
-    const mods = ALL_MODULES.filter(
-      (m) => m.subject === subj && (ui.homeBook === "all" ||
-        m.book === ui.homeBook)
-    );
-    const hasLeadSpan = mods.length % 2 === 1;
-    $("moduleList").innerHTML = mods
-      .map((m, idx) => {
-        const mCards = moduleCards(m.id);
-        const ms = calcStats(mCards);
-        const mpct = ms.total ? Math.round((ms.mastered / ms.total) * 100) : 0;
-        const bt = bookTagInfo(m);
-        const featuredCls = hasLeadSpan && idx === 0 ? " mod-featured" : "";
-        return `
-          <div class="module-card${featuredCls}" data-mid="${m.id}" style="--mod-color:${m.color}">
-            <div class="mod-top-meta">
-              <span class="${bt.cls}">${bt.txt}</span>
-              <span class="mod-count">${ms.total} 卡</span>
-            </div>
-            <div class="mod-title">${escapeHtml(m.name)}</div>
-            <div class="mod-desc">${escapeHtml(m.desc)}</div>
-            <div class="mod-prog-row">
-              <div class="prog-track"><div class="prog-fill" style="width:${mpct}%"></div></div>
-              <span class="mod-prog-txt">${ms.mastered}/${ms.total}</span>
-            </div>
-          </div>`;
-      })
-      .join("");
+    const mods = ALL_MODULES.filter(m => m.subject === subj && (ui.homeBook === "all" ||
+      (subj === "math" ? (["matrix_rank", "linear_advanced"].includes(m.id) ? "linear" : "calculus") : m.book) === ui.homeBook));
+    $("moduleList").innerHTML = mods.map((m, idx) => {
+      const cards = moduleCards(m.id);
+      const { total, mastered } = calcStats(cards);
+      const first = cards[0].sourcePdf;
+      return `<div class="topic">
+        <button class="module-card" data-mid="${m.id}">
+          <span class="sticker" style="--sprite:${[5,3,4,7,6,1,2,0][idx % 8]}" aria-hidden="true"></span>
+          <span><b>${renderRichText(m.name)}</b><small>${renderRichText(m.desc)}</small>
+          <span class="topic-meta"><span class="meter"><span style="width:${mastered / total * 100}%"></span></span>${mastered} / ${total} 张</span></span>
+        </button>
+        <button class="page-link" data-document="${first.id}" data-page="${first.page}" aria-label="打开${escapeHtml(m.name)}原件第${first.page}页">第 ${first.page} 页 ↗</button>
+      </div>`;
+    }).join("");
   }
 
+  function needsPractice(card) {
+    return ["weak", "fuzzy"].includes(progress.status[card.id]) || countCardFuzzyItems(card.id) > 0;
+  }
+
+  $("resumeCard").addEventListener("click", () => {
+    const card = cardById.get(progress.lastRead[ui.subject]);
+    if (!card) return;
+    const ids = moduleCards(card.module).map(c => c.id);
+    startDeck(ids, moduleById.get(card.module).name, ids.indexOf(card.id));
+  });
+
+  const books = [
+    ["politics-english", "政治与英语二精炼提纲", 24],
+    ["math2", "数学二核心技巧分级讲义", 41],
+    ["circuit-handbook", "电路知识点系统梳理手册", 82],
+    ["circuit840", "840 电路高频公式速查", 3],
+  ];
+  $("btnLibrary").addEventListener("click", () => {
+    const ids = new Set(cardsBySubj[ui.subject].map(card => card.sourcePdf.id));
+    const groups = [true, false].map(current => ({
+      label: current ? "当前科目 · 从上次阅读处打开" : "其他资料",
+      options: books.filter(([id]) => ids.has(id) === current).map(([id, label, pages]) => {
+        const saved = window.AndroidBridge?.readingPage?.(id);
+        return { label, detail: saved ? `续读 ${saved} / ${pages} 页` : `${pages} 页`, select: () => openSourcePdf(id) };
+      }),
+    }));
+    openGroupedPicker({ title: "离线资料库", groups });
+  });
+
+  // PDF page numbers are one-based at the WebView boundary, including cross-page questions.
+  window.studyFromPage = (id, page) => {
+    const matches = practiceCards.filter(card => card.sourcePdf?.id === id &&
+      (card.sourcePdf.page === page || card.blocks.some(block => block.items?.some(item => item.sourcePage === page))));
+    if (!matches.length) {
+      showToast("本页没有关联卡片");
+      return;
+    }
+    const ids = matches.map(c => c.id);
+    const label = `原件第 ${page} 页 · ${ids.length} 张`;
+    openGroupedPicker({ title: label, groups: [{ options: matches.map((card, index) => ({
+      label: card.title, detail: moduleById.get(card.module).name,
+      select: () => startDeck(ids, label, index),
+    })) }] });
+  };
+
   function openSourcePdf(id, page = 0) {
-    if (typeof window.AndroidBridge?.openMaterial === "function") {
+    if (typeof window.AndroidBridge?.readWithCards === "function") {
+      const pages = new Set();
+      for (const card of practiceCards) {
+        if (card.sourcePdf?.id !== id) continue;
+        pages.add(card.sourcePdf.page);
+        for (const block of card.blocks) {
+          for (const item of block.items || []) if (item.sourcePage) pages.add(item.sourcePage);
+        }
+      }
+      window.AndroidBridge.readWithCards(id, page, JSON.stringify([...pages]));
+    } else if (typeof window.AndroidBridge?.openMaterial === "function") {
       window.AndroidBridge.openMaterial(id, page);
     } else {
       showToast("请在 Android 应用中打开 PDF 原件");
@@ -911,12 +852,9 @@
     if (source) openSourcePdf(source.id, source.page);
   });
 
-  $("btnXiao4Topics").addEventListener("click", () => openModuleList("pol_xiao4_topics"));
-  for (const id of ["btnXiao4Papers", "btnXiao4ReferenceHome", "btnXiao4ReferenceModule"]) {
+  for (const id of ["btnXiao4ReferenceHome", "btnXiao4ReferenceModule"]) {
     $(id).addEventListener("click", () => openSourcePdf("politics-english", 5));
   }
-  $("btnPoliticsMnemonics").addEventListener("click", () => openModuleList(mnemonicModule));
-  $("btnRecentExams").addEventListener("click", () => openModuleList(examLibrary.trainingModule));
 
   // ---------------- RENDER MODULE LIST ----------------
   function openModuleList(moduleId) {
@@ -951,8 +889,8 @@
     const ms = calcStats(allModCards);
 
     $("moduleBanner").innerHTML = `
-      <h2>${escapeHtml(mod.name)}</h2>
-      <p>${escapeHtml(mod.desc)} · 共 ${ms.total} 张卡，已拿下 ${ms.mastered} 张，待强化 ${ms.weak + ms.fuzzy} 张</p>
+      <h2>${renderRichText(mod.name)}</h2>
+      <p>${renderRichText(mod.desc)} · 共 ${ms.total} 张卡，已拿下 ${ms.mastered} 张，待强化 ${ms.weak + ms.fuzzy} 张</p>
     `;
     $("btnXiao4ReferenceModule").classList.toggle("hidden", mod.id !== "pol_xiao4_topics");
 
@@ -973,7 +911,7 @@
         subs
           .map((s) => {
             const cnt = allModCards.filter((c) => c.sub === s).length;
-            return `<button class="chip-sm ${ui.activeSubFilter === s ? "active" : ""}" data-sub="${escapeHtml(s)}">${assessmentTag(chapterRatings.get(s))}${escapeHtml(s)} (${cnt})</button>`;
+            return `<button class="chip-sm ${ui.activeSubFilter === s ? "active" : ""}" data-sub="${escapeHtml(s)}">${assessmentTag(chapterRatings.get(s))}${renderRichText(s)} (${cnt})</button>`;
           })
           .join("");
     } else {
@@ -998,17 +936,16 @@
         const fCnt = countCardFuzzyItems(c.id);
         const fBadge = fCnt ? `<span class="card-fuzzy-pill">🟠 ${fCnt}模糊点</span>` : "";
         const recallQuestion = c.blocks.find((block) => block.stage === "recall")?.items[0]?.q;
-        const preview = stripClozeRaw(recallQuestion || c.blocks[0]?.cnPrompt || c.blocks[0]?.items?.[0]?.q || c.prompt || c.blocks[0]?.text || "")
-          .slice(0, 74);
+        const preview = stripClozeRaw(recallQuestion || c.blocks[0]?.cnPrompt || c.blocks[0]?.items?.[0]?.q || c.prompt || c.blocks[0]?.text || "");
         return `
           <div class="index-item" data-cid="${c.id}" data-idx="${idx}">
             <div class="index-item-body">
               <div class="index-item-meta">
-                <span class="badge-tag">${escapeHtml(c.badge || c.sub)}</span>
+                <span class="badge-tag">${renderRichText(c.badge || c.sub)}</span>
                 <span class="badge-tag">${c._blanks} 空</span>
                 ${fBadge}
               </div>
-              <div class="index-item-title">${assessmentTag(c.assessment)}${star}${escapeHtml(c.title)}</div>
+              <div class="index-item-title">${assessmentTag(c.assessment)}${star}${renderRichText(c.title)}</div>
               <div class="index-item-preview">${renderRichText(preview)}</div>
             </div>
             <span class="index-status-dot ${st}"></span>
@@ -1116,7 +1053,7 @@
     document.querySelectorAll("#maskModeBar .mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === mode);
     });
-    $("studyDeckName").textContent = ui.deckLabel;
+    $("studyDeckName").innerHTML = renderRichText(ui.deckLabel);
     renderDailyStudy();
     renderReviewSession();
     const clozeModeButton = $("maskModeBar").querySelector('[data-mode="cloze"]');
@@ -1139,6 +1076,10 @@
     if (ui.deckIndex < 0) ui.deckIndex = 0;
 
     const card = cardById.get(ui.deck[ui.deckIndex]);
+    if (ui.tab === "study" && progress.lastRead[card.subject] !== card.id) {
+      progress.lastRead[card.subject] = card.id;
+      persist();
+    }
     document.documentElement.setAttribute("data-subject", card.subject || "politics");
     $("studyCounter").textContent = `${ui.deckIndex + 1} / ${ui.deck.length}`;
     const progFill = $("studyProgressFill");
@@ -1156,18 +1097,18 @@
     bookTag.textContent = bt.txt;
     bookTag.className = bt.cls;
 
-    $("cardBadge").textContent = card.badge || "核心考点";
-    $("cardSub").innerHTML = assessmentTag(card.chapterAssessment) + escapeHtml(card.sub);
-    $("cardTitle").textContent = card.title;
+    $("cardBadge").innerHTML = renderRichText(card.badge || "核心考点");
+    $("cardSub").innerHTML = assessmentTag(card.chapterAssessment) + renderRichText(card.sub);
+    $("cardTitle").innerHTML = renderRichText(card.title);
     const assessment = $("cardAssessment");
     assessment.classList.toggle("hidden", !card.assessment);
     assessment.dataset.assessment = card.assessment || "";
-    assessment.textContent = card.assessment || "";
+    assessment.innerHTML = renderRichText(card.assessment || "");
     assessment.setAttribute("aria-label", card.assessment ? `评级 ${card.assessment}` : "");
     const materialCues = $("cardMaterialCues");
     materialCues.open = false;
     materialCues.classList.toggle("hidden", !card.cues?.length);
-    $("cardMaterialCueText").textContent = card.cues?.join("\n") || "";
+    $("cardMaterialCueText").innerHTML = renderRichText(card.cues?.join("\n") || "");
     const sourceButton = $("cardSourcePdf");
     sourceButton.classList.toggle("hidden", !card.sourcePdf);
     if (card.sourcePdf) sourceButton.textContent = "核对原件 · 第 " + card.sourcePdf.page + " 页";
@@ -1177,7 +1118,7 @@
     const hasRecall = card.blocks.some((block) => block.stage === "recall");
     clozeModeButton.textContent = hasRecall ? "按要点挖空" : "关键词挖空";
     if (card.prompt && !hasRecall) {
-      promptEl.textContent = card.prompt;
+      promptEl.innerHTML = renderRichText(card.prompt);
       promptEl.classList.remove("hidden");
     } else {
       promptEl.classList.add("hidden");
@@ -1257,16 +1198,16 @@
               const qaHidden = mode === "blind" && !ui.cardAllRevealed;
               const answerMode = mode === "blind" ? "read" : mode;
               const ansHtml = isRecall && !isMnemonic
-                ? `<div class="recall-answer-lines">${it.a.split("\n").map((point) => `<p>${renderClozeHtml(point, answerMode)}</p>`).join("")}</div>`
-                : renderClozeHtml(it.a, answerMode);
+                ? `<div class="recall-answer-lines">${it.a.split("\n").map((point) => `<p>${renderAnswerLine(point, answerMode, card.subject)}</p>`).join("")}</div>`
+                : renderAnswerLine(it.a, answerMode, card.subject);
               const context = !exam && isRecall && it.context && (qi === 0 || it.context !== b.items[qi - 1].context)
                 ? `<p class="recall-context">${renderRichText(it.context)}</p>` : "";
               const reference = (isRecall || isMnemonic) && it.reference
                 ? `<div class="recall-source" data-post-answer hidden>
                     ${it.explanation ? `<p>${renderRichText(it.explanation)}</p>` : ""}
                     ${it.sourcePage
-                      ? `<button class="chip-sm" type="button" data-item-source="${Number(it.sourcePage)}">核对${escapeHtml(it.reference)}</button>`
-                      : escapeHtml(it.reference)}
+                      ? `<button class="chip-sm" type="button" data-item-source="${Number(it.sourcePage)}">核对${renderRichText(it.reference)}</button>`
+                      : renderRichText(it.reference)}
                   </div>` : "";
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
@@ -1280,7 +1221,7 @@
                   ${context}
                   ${showTopic ? `<div class="qa-topic-row">
                     ${assessmentTag(it.assessment)}
-                    <span class="qa-topic">${escapeHtml(it.topic)}</span>
+                    <span class="qa-topic">${renderRichText(it.topic)}</span>
                   </div>` : ""}
                   <div class="qa-q">
                     <span class="qa-q-num">${qi + 1}</span>
@@ -1297,8 +1238,10 @@
           dest.push(`
             <div class="${typeClsBase}${isRecall ? " recall-block" : ""}" data-block-idx="${bi}" data-has-qa="1" data-ref="0">
               <div class="cblock-head">
-                <span class="cblock-label">${escapeHtml(b.label)}</span>
+                <span class="cblock-label">${renderRichText(b.label)}</span>
               </div>
+              ${card.subject === "english" && b.items.some(item => item.a.includes("[")) ?
+                '<div class="slot-guide"><span class="sticker" aria-hidden="true"></span>写作时可替换<span class="replace-slot">金色部分</span></div>' : ""}
               <div class="qa-list">${rowsHtml}</div>
             </div>`);
           return;
@@ -1342,12 +1285,12 @@
           ? "对照上方中文句口头汉译英，轻触揭晓完整英文"
           : b.blindPrompt
           ? "对照上方参考中文口头复述英文范文，轻触揭晓原文"
-          : `先对着上方设问自己复述，轻触揭晓【${escapeHtml(b.label)}】`;
+          : `先对着上方设问自己复述，轻触揭晓【${renderRichText(b.label)}】`;
 
         dest.push(`
           <div class="${typeCls}" data-block-idx="${bi}" data-has-qa="0" data-ref="${isRefOnly ? "1" : "0"}" data-fkey="${escapeHtml(fkey)}">
             <div class="cblock-head">
-              <span class="cblock-label">${escapeHtml(b.label)}</span>
+              <span class="cblock-label">${renderRichText(b.label)}</span>
               <div class="cblock-head-actions">${fuzzyBtn}${toggleBtn}</div>
             </div>
             ${cnBox}
@@ -1360,7 +1303,7 @@
     });
     const drill = drillBlocks.join("");
     if (hasRecall) {
-      const legacyPrompt = card.prompt && !exam ? `<p class="recall-context">${escapeHtml(card.prompt)}</p>` : "";
+      const legacyPrompt = card.prompt && !exam ? `<p class="recall-context">${renderRichText(card.prompt)}</p>` : "";
       blocksEl.innerHTML = recallBlocks.join("") + mnemonicBlocks.join("") + (drill || legacyPrompt ? `<details class="study-drill"${mode === "read" ? " open" : ""}>
         <summary>分点练习与易错辨析</summary>
         ${legacyPrompt}${drill}
@@ -1380,9 +1323,7 @@
       noteDetails.open = false;
       if (noteBadge) noteBadge.classList.toggle("hidden", !savedNote.trim());
       if (notePreview) {
-        notePreview.textContent = savedNote.trim()
-          ? savedNote.trim().replace(/\s+/g, " ").slice(0, 26) + (savedNote.trim().length > 26 ? "…" : "")
-          : "本地自动保存";
+        notePreview.innerHTML = savedNote.trim() ? renderRichText(savedNote.trim()) : "本地自动保存";
       }
     }
 
@@ -1432,7 +1373,7 @@
       const revClozes = activeStudyElements(".cloze.revealed");
       const allOpen = allClozes.length > 0 && revClozes.length === allClozes.length;
       ui.cardAllRevealed = allOpen;
-      hint.textContent = `点击色块核对 · 已揭晓 ${revClozes.length}/${allClozes.length} 处`;
+      hint.textContent = `已揭晓 ${revClozes.length}/${allClozes.length} 处`;
       btn.innerHTML = allOpen ? `${ICO_EYE_OFF}<span>重新全部遮挡</span>` : `${ICO_EYE}<span>显示本卡全部</span>`;
     }
   }
@@ -1614,6 +1555,11 @@
     svg.classList.toggle("atlas-detail", w < 620);
     $("mapInsetLayer").classList.toggle("hidden", w < 930);
     const placed = w < 930 ? [] : [[844, 595, 985, 760]];
+    const arrival = $("mapActivePinLayer").querySelector(".pin-active-core");
+    if (arrival) {
+      const cx = arrival.cx.baseVal.value, cy = arrival.cy.baseVal.value;
+      placed.push([cx - 26 * scale, cy - 69 * scale, cx + 26 * scale, cy + 8 * scale]);
+    }
     for (const {xy: [px, py], city, code, major, name, text} of atlasLabels) {
       const font = (city ? 23 : 25) * scale;
       const halfWidth = (name.length * .53 + .15) * font;
@@ -1905,7 +1851,9 @@
   function conferenceMapPath(points, className, arrow = false) {
     if (points.length < 2) return "";
     const path = points.map(([x, y], index) => `${index ? "L" : "M"}${x},${y}`).join(" ");
-    return `<path d="${path}" class="${className}" pathLength="100"${arrow ? ' marker-end="url(#mapRouteArrow)"' : ""}/>`;
+    if (!arrow) return `<path d="${path}" class="${className}"/>`;
+    return `<path d="${path}" class="${className}" pathLength="100" marker-end="url(#mapRouteArrow)"/>
+      <path d="${path}" class="atlas-spark" aria-hidden="true"/>`;
   }
 
   function renderConferenceAtlas(current, list, index, hidden, autoFocus) {
@@ -1926,10 +1874,11 @@
     $("btnMapFocus").disabled = !hasPlace;
     $("chkMapTrail").disabled = concealed;
     $("btnMapFocus").setAttribute("aria-label", concealed ? "揭晓并定位当前会址" : "定位当前会址");
-    $("mapLocationNote").textContent = current.event;
+    $("mapLocationNote").innerHTML = renderRichText(current.event);
     clearMapOverlays();
     if (concealed || !hasPlace) {
       if (autoFocus) setMapViewBox(0, 0, 1000);
+      else layoutAtlasLabels();
       return;
     }
 
@@ -1969,6 +1918,14 @@
         </g>`;
     }).join("");
     renderActiveMapPin({xy: arrival});
+    $("mapActivePinLayer").insertAdjacentHTML("beforeend", `
+      <g transform="translate(${arrival[0]} ${arrival[1]})" aria-hidden="true">
+        <g class="arrival-badge">
+          <path d="M0 -9Q-25-33-23-43a23 23 0 1 1 46 0Q25-33 0-9Z" fill="#d95137" stroke="#fff6d6" stroke-width="4"/>
+          <path d="M0-30C-27-43-8-59 0-49C8-59 27-43 0-30Z" fill="#fff3b7"/>
+        </g>
+      </g>`);
+    layoutAtlasLabels();
     if (autoFocus) {
       const context = ui.mapShowTrail ? [...leg, ...itinerary(current)] : itinerary(current);
       focusMapOnStation({xy: arrival, route: context}, 325);
@@ -2008,7 +1965,7 @@
     }
 
     conferenceLibrary.renderConference($("mapPanelConferences"), ui.conference, {
-      escape: escapeHtml,
+      escape: renderRichText,
       openPicker: openGroupedPicker,
       redact: maskMapText,
       mnemonic: mapMnemonic,
@@ -2056,7 +2013,7 @@
     if (!SHANHE) {
       $("mapPanelRecite").classList.add("hidden");
       const tab = ui.mapSubTab;
-      el.topbarTitle.textContent = {conferences: "会议山河图", timeline: "会议时间轴", quiz: "会议自测", toc: "会议目录"}[tab] || "会议";
+      el.topbarTitle.textContent = {conferences: "会议航图", timeline: "会议年表", quiz: "会议自测", toc: "会议目录"}[tab] || "会议";
       $("mapStudioCard").classList.toggle("hidden", tab !== "conferences" || !conferenceAtlas);
       $("mapSubtabs").classList.add("conference-subtabs");
       $("mapSubtabs").querySelectorAll(".msub-btn").forEach((button) => {
@@ -2070,7 +2027,7 @@
       $("mapPanelConferences").classList.toggle("hidden", tab !== "conferences");
       $("btnReturnConferenceTimeline").classList.toggle("hidden", tab !== "conferences" || !ui.returnToTimeline);
       if (tab === "timeline") {
-        $("topbarSub").textContent = "会议时间轴 · 自测";
+        $("topbarSub").textContent = "会议沿革 · 通读与互背";
         window.MapTimeline.render($("mapPanelTimeline"), meetingTimeline, ui.timeline, {
           escape: escapeHtml,
           label: mapEventLabel,
@@ -2108,7 +2065,7 @@
     $("mapPanelTimeline").classList.toggle("hidden", !timeline);
     $("mapPanelConferences").classList.toggle("hidden", !conferences);
     if (timeline) {
-      $("topbarSub").textContent = "历史时间轴 · 自测";
+      $("topbarSub").textContent = "会议年表 · 自测";
       window.MapTimeline.render($("mapPanelTimeline"), SHANHE, ui.timeline, {
         escape: escapeHtml,
         label: mapEventLabel,
@@ -2308,18 +2265,18 @@
 
   function renderMapReciteText(raw, station, dateMode, hideDate, hidePlace, isBlindContent) {
     if (dateMode) return renderRichText(maskMapText(stripClozeRaw(raw), station, hideDate, hidePlace));
-    return renderClozeHtml(raw, isBlindContent ? "read" : "cloze", false, false, false);
+    return renderClozeHtml(raw, isBlindContent ? "read" : "cloze", false, { useCardReveal: false });
   }
 
   function renderMapQuiz(st) {
     ui.quizAnswered = false;
-    $("mapQuizQ").textContent = st.quiz.q;
+    $("mapQuizQ").innerHTML = renderRichText(st.quiz.q);
     $("mapQuizFeedback").classList.add("hidden");
     $("mapQuizFeedback").textContent = "";
     $("btnQuizRetry").classList.add("hidden");
     const letters = ["A", "B", "C", "D"];
     $("mapQuizOpts").innerHTML = st.quiz.options
-      .map((opt, idx) => `<button class="quiz-opt" data-qopt="${idx}"><strong>${letters[idx]}.</strong> ${escapeHtml(opt)}</button>`)
+      .map((opt, idx) => `<button class="quiz-opt" data-qopt="${idx}"><strong>${renderRichText(letters[idx])}.</strong> ${renderRichText(opt)}</button>`)
       .join("");
   }
 
@@ -2352,7 +2309,7 @@
             <div class="toc-station-row${curCls}" data-toc-idx="${s.index - 1}">
               <span class="toc-st-date">${escapeHtml(mapStationDate(s))}</span>
               <div class="toc-st-main">
-                <div class="toc-st-title">${s.hot ? "♦ " : ""}${escapeHtml(s.event)}</div>
+                <div class="toc-st-title">${s.hot ? "♦ " : ""}${renderRichText(s.event)}</div>
                 <div class="toc-st-place">${escapeHtml(mapStationPlace(s))}</div>
               </div>
               <span class="index-status-dot ${stCls}"></span>
@@ -2381,7 +2338,7 @@
           id: st.id,
           title: st.event,
           meta: `${mapStationDate(st)} · ${mapStationPlace(st)}`,
-          tag: "山河图",
+          tag: "会议航图",
         });
       }
     });
@@ -2393,7 +2350,7 @@
           id: m.id,
           title: m.event,
           meta: `${m.date || ""} · ${m.place || ""}`,
-          tag: "会议专项",
+          tag: "会议航图",
         });
       }
     });
@@ -2462,7 +2419,7 @@
     const startBtn = $("btnSearchStartDeck");
 
     if (!q) {
-      sumEl.textContent = `实时检索 ${pool.length} 张四科卡片、笔记及山河纪年与会议`;
+      sumEl.textContent = `实时检索 ${pool.length} 张学习卡、笔记和会议记录`;
       if (startBtn) startBtn.classList.add("hidden");
       if (mapResEl) {
         mapResEl.innerHTML = "";
@@ -2483,7 +2440,7 @@
     const mapHits = searchMapMatches(terms);
 
     const summaryParts = [`找到 ${matches.length} 张卡片`];
-    if (mapHits.length) summaryParts.push(`${mapHits.length} 条山河/会议`);
+    if (mapHits.length) summaryParts.push(`${mapHits.length} 条会议记录`);
     if (matches.length > 60) summaryParts.push("展示前 60 条");
     sumEl.textContent = summaryParts.join(" · ");
 
@@ -2493,13 +2450,13 @@
     }
 
     const re = new RegExp(`(${terms.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "gi");
-    const hl = (s) => escapeHtml(s).replace(re, '<mark class="hl">$1</mark>');
+    const hl = (s) => renderRichText(s, false, re);
 
     if (mapResEl) {
       if (mapHits.length) {
         mapResEl.classList.remove("hidden");
         mapResEl.innerHTML = `
-          <div class="search-map-head">山河纪年与会议专项直达（${mapHits.length}）</div>
+          <div class="search-map-head">时光航迹 · 会议直达（${mapHits.length}）</div>
           <div class="search-map-grid">
             ${mapHits
               .slice(0, 6)
@@ -2538,13 +2495,13 @@
         const rawPreview = noteMatched
           ? `笔记：${noteText}`
           : stripClozeRaw(recallQuestion || c.blocks[0]?.cnPrompt || c.blocks[0]?.items?.[0]?.q || c.prompt || c.blocks[0]?.text || "");
-        const preview = rawPreview.replace(/\$/g, "").slice(0, 86);
+        const preview = rawPreview;
         return `
           <div class="index-item" data-search-cid="${c.id}">
             <div class="index-item-body">
               <div class="index-item-meta">
                 <span class="${bt.cls}">${bt.txt}</span>
-                <span class="badge-tag">${escapeHtml(c.badge || c.sub)}</span>
+                <span class="badge-tag">${renderRichText(c.badge || c.sub)}</span>
                 ${noteBadge}
                 ${fBadge}
               </div>
@@ -2582,10 +2539,11 @@
     const plan = spacedReview.examPlan(progress.prefs, today);
     const entries = reviewEntries("all", plan);
     const dueCount = entries.filter((entry) => entry.due <= today).length;
-    $("reviewHomeNote").textContent = plan?.phase === "exam" ? "初试期间 · 暂停到期任务"
-      : plan?.phase === "sprint" ? `距初试 ${plan.days} 天 · 今日 ${dueCount} 张`
-      : dueCount ? `四科今日待复习 ${dueCount} 张`
-      : entries.length ? `下次复习 ${reviewDateLabel(entries[0].due)}` : "给背过的卡和模糊小点安排复习";
+    $("heroTodayNum").textContent = progress.dailyLog[today] || 0;
+    $("examDate").textContent = plan ? `${Number(plan.start.slice(0, 4)) + 1} 考研 · ${reviewDateLabel(plan.start)}` : "四科备考";
+    $("examCountdown").innerHTML = !plan ? "今日学习" : plan.days > 0
+      ? `距初试还有 <strong>${plan.days}</strong> 天` : "初试加油";
+    $("reviewHomeNote").textContent = dueCount ? `待复习 ${dueCount} 张` : "记忆曲线";
   }
 
   function renderExamSchedule(plan) {
@@ -2731,7 +2689,7 @@
       const stateLabel = { weak: "薄弱", fuzzy: "模糊", mastered: "已拿下" }[entry.grade];
       return `<button type="button" class="review-list-card" data-review-card="${entry.id}">
         <span><small>${reviewSubjects[card.subject]} · ${stateLabel}${entry.due < today ? " · 逾期" : ""}</small>
-        <strong>${escapeHtml(card.title)}</strong></span><span aria-hidden="true">›</span></button>`;
+        <strong>${renderRichText(card.title)}</strong></span><span aria-hidden="true">›</span></button>`;
     }).join("") : '<p class="review-list-empty">当天没有安排卡片。</p>';
   }
 
@@ -2794,9 +2752,7 @@
 
   function renderStudyPlanHome() {
     const snapshot = studyPlanSnapshot();
-    $("studyPlanHomeTitle").textContent = snapshot.active ? "考前背诵计划" : "添加背诵计划";
-    $("studyPlanHomeNote").textContent = snapshot.active
-      ? `今日新背 ${snapshot.fresh.length} 张 · 待复习 ${snapshot.due.length} 张` : "多选模块，自动排好考前每天的任务";
+    $("studyPlanHomeTitle").textContent = snapshot.active ? `今日计划 · ${snapshot.fresh.length + snapshot.due.length} 张` : "背诵计划";
   }
 
   function openStudyPlan() {
@@ -2824,7 +2780,7 @@
       : exam?.phase === "exam" ? "确认下一届初试日期后可创建新计划。" : "同步研招网或手动填写日期后，就能生成计划。";
     if (!snapshot.active) return;
 
-    $("studyPlanModules").textContent = plan.modules.map((id) => moduleById.get(id)?.short).filter(Boolean).join("、");
+    $("studyPlanModules").innerHTML = renderRichText(plan.modules.map((id) => moduleById.get(id)?.short).filter(Boolean).join("、"));
     $("studyPlanProgress").style.width = `${(seen / cards.length) * 100}%`;
     $("planNewCount").textContent = fresh.length;
     $("planReviewCount").textContent = due.length;
@@ -2871,7 +2827,7 @@
       return;
     }
 
-    const subjNames = { politics: "政治", english: "英语二", math: "数学二", circuit: "840电路", map: "山河图" };
+    const subjNames = { politics: "政治", english: "英语二", math: "数学二", circuit: "840电路", map: "会议航图" };
     listEl.innerHTML = entries
       .map((it) => {
         const sLbl = subjNames[it.subject] || "考点";
@@ -2879,8 +2835,8 @@
           <div class="fuzzy-nb-item" data-nb-key="${escapeHtml(it.key)}">
             <div class="fuzzy-nb-meta">
               <span class="fuzzy-nb-subj fsubj-${it.subject || "politics"}">${sLbl}</span>
-              <span>${escapeHtml(it.cardTitle || "")}</span>
-              <span>· ${it.needsReview ? "旧版标记，待重新定位" : escapeHtml(it.label || "")}</span>
+              <span>${renderRichText(it.cardTitle || "")}</span>
+              <span>· ${it.needsReview ? "旧版标记，待重新定位" : renderRichText(it.label || "")}</span>
             </div>
             <div class="fuzzy-nb-q">${renderRichText(it.q || it.snippet || "")}</div>
             <div class="fuzzy-nb-actions">
@@ -2951,7 +2907,7 @@
         return `
           <div class="mstat-row" data-stat-mid="${m.id}">
             <div class="mstat-top">
-              <span class="mstat-name">${badge}${escapeHtml(m.name)}</span>
+              <span class="mstat-name">${badge}${renderRichText(m.name)}</span>
               <small>${ms.mastered}/${ms.total} · 待强 ${ms.weak + ms.fuzzy} <b class="mstat-pct">${pct}%</b></small>
             </div>
             <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${m.color}"></div></div>
@@ -2983,6 +2939,9 @@
   // ---------------- NAVIGATION ----------------
   function switchView() {
     const isSub = ui.tab === "home" && ui.subview === "moduleList";
+    const stickers = { study: 1, map: 7, stats: 0, search: 2, studyPlan: 5, quiz: 3 };
+    $("pageSticker").classList.toggle("hidden", !isSub && ui.tab === "home");
+    $("pageSticker").style.setProperty("--sprite", isSub ? 5 : stickers[ui.tab]);
     const currentView = isSub ? el.views.moduleList : el.views[ui.tab];
     Object.values(el.views).forEach((view) => view.classList.toggle("active", view === currentView));
 
@@ -2990,16 +2949,22 @@
       el.btnBack.classList.remove("hidden");
       if (el.brandLogo) el.brandLogo.classList.add("hidden");
       const mod = moduleById.get(ui.activeModuleId);
-      el.topbarTitle.textContent = mod ? (mod.short || mod.name) : "专题列表";
-      el.topbarSub.textContent = mod ? mod.name : "";
+      el.topbarTitle.innerHTML = renderRichText(mod ? (mod.short || mod.name) : "专题列表");
+      el.topbarSub.innerHTML = mod ? renderRichText(mod.name) : "";
       el.studyFooter.classList.add("hidden");
     } else {
       el.btnBack.classList.add("hidden");
       if (el.brandLogo) el.brandLogo.classList.toggle("hidden", ui.tab !== "home");
       if (ui.tab === "home") {
         el.topbarTitle.textContent = "小研舟";
-        el.topbarSub.textContent = "考前最小背诵范围";
+        const now = new Date();
+        el.topbarSub.textContent = `${now.getMonth()+1} 月 ${now.getDate()} 日  ·  星期${"日一二三四五六"[now.getDay()]}`;
         renderHome();
+      } else if (ui.tab === "quiz") {
+        el.btnBack.classList.remove("hidden");
+        el.topbarTitle.textContent = "考点快测";
+        el.topbarSub.textContent = quizSubjects[ui.subject] + " · 单选练习";
+        renderQuiz();
       } else if (ui.tab === "study") {
         if (ui.dailyScope && !currentDailyPlan(ui.dailyScope)) {
           startDailyDeck(ui.dailyScope);
@@ -3016,7 +2981,7 @@
         renderStudyPlan();
       } else if (ui.tab === "map") {
         document.documentElement.setAttribute("data-subject", "politics");
-        el.topbarTitle.textContent = "会议时间轴";
+        el.topbarTitle.textContent = "会议年表";
         renderShanheStudio(true);
       } else if (ui.tab === "search") {
         el.topbarTitle.textContent = "四科速查";
@@ -3030,7 +2995,7 @@
       el.studyFooter.classList.toggle("hidden", ui.tab !== "study" || !ui.deck.length);
     }
 
-    const navTab = ui.tab === "studyPlan" ? "home" : ui.tab;
+    const navTab = ["studyPlan", "quiz"].includes(ui.tab) ? "home" : ui.tab;
     el.tabbar.querySelectorAll(".tab-btn").forEach((button) => {
       const selected = button.dataset.tab === navTab;
       button.classList.toggle("active", selected);
@@ -3044,7 +3009,7 @@
 
   function showDeckModal(title) {
     pickerReturnFocus = document.activeElement;
-    $("deckModalTitle").textContent = title;
+    $("deckModalTitle").innerHTML = renderRichText(title);
     el.deckModal.classList.remove("hidden");
     el.deckModalBody.scrollTop = 0;
     const focusTarget = el.deckModalBody.querySelector(".deck-option[aria-current=true]") || $("btnCloseModal");
@@ -3068,8 +3033,8 @@
       return heading + options.map((option) => {
         const i = groupedPickerOptions.push(option.select) - 1;
         return `<button type="button" class="deck-option"${option.selected ? ' aria-current="true"' : ""}
-          data-grouped-pick="${i}"><span>${escapeHtml(option.label)}</span>
-          ${option.selected ? '<small class="picker-current">✓ 当前</small>' : option.detail ? `<small>${escapeHtml(option.detail)}</small>` : ""}
+          data-grouped-pick="${i}"><span>${renderRichText(option.label)}</span>
+          ${option.selected ? '<small class="picker-current">✓ 当前</small>' : option.detail ? `<small>${renderRichText(option.detail)}</small>` : ""}
         </button>`;
       }).join("");
     }).join("");
@@ -3088,7 +3053,7 @@
       groups.get(label).push(`
         <label class="daily-module-option">
           <input type="checkbox" name="module" value="${escapeHtml(module.id)}"${selected.has(module.id) ? " checked" : ""}>
-          <span>${escapeHtml(module.name)}</span><small>${counts.get(module.id)} 张</small>
+          <span>${renderRichText(module.name)}</span><small>${counts.get(module.id)} 张</small>
         </label>`);
     }
     return [...groups].map(([label, rows]) => `
@@ -3308,7 +3273,7 @@
           (g) =>
             `<div class="modal-section-label">${g.label}</div>` +
             g.mods
-              .map((m) => `<button class="deck-option" data-dmod="${m.id}"><span>${g.icon} ${escapeHtml(m.name)}</span><small>${m.count} 卡</small></button>`)
+              .map((m) => `<button class="deck-option" data-dmod="${m.id}"><span>${g.icon} ${renderRichText(m.name)}</span><small>${m.count} 卡</small></button>`)
               .join("")
         )
         .join("");
@@ -3351,8 +3316,8 @@
                 <span class="outline-left">
                   <em class="outline-num">${String(idx + 1).padStart(2, "0")}</em>
                   <span class="outline-meta-wrap">
-                    <span class="outline-title">${escapeHtml(card.title)}</span>
-                    <small class="outline-sub">${subjBadge[card.subject] || "考点"} · ${escapeHtml(card.sub || "")}${hasNote ? " · 含笔记" : ""}</small>
+                    <span class="outline-title">${renderRichText(card.title)}</span>
+                    <small class="outline-sub">${subjBadge[card.subject] || "考点"} · ${renderRichText(card.sub || "")}${hasNote ? " · 含笔记" : ""}</small>
                   </span>
                 </span>
                 <small class="outline-status${st ? ` st-${st}` : ""}">${isCur ? "当前" : stTxt}</small>
@@ -3419,6 +3384,11 @@
   // ---------------- EVENT LISTENERS ----------------
   document.querySelectorAll("#tabbar .tab-btn").forEach((b) => {
     b.addEventListener("click", () => {
+      if (b.dataset.tab === "study" && !visibleStudyCard) {
+        const cards = cardsBySubj[ui.subject] || polCards;
+        const ids = cards.map(card => card.id);
+        return startDeck(ids, quizSubjects[ui.subject] + " (" + ids.length + ")", ids.indexOf(progress.lastRead[ui.subject]));
+      }
       if (b.dataset.tab === "map" && ui.tab !== "map") selectMapStation(ui.mapIdx);
       ui.tab = b.dataset.tab;
       ui.subview = null;
@@ -3437,6 +3407,7 @@
   });
 
   el.btnBack.addEventListener("click", () => {
+    if (ui.tab === "quiz") return exitQuiz();
     if (ui.tab === "studyPlan") {
       ui.tab = "home";
       switchView();
@@ -3471,7 +3442,7 @@
     persist();
     Bridge.haptic();
     renderHome();
-    motion.play($("heroCard"), "panel");
+    motion.play($("subjectPanel"), "panel");
   });
 
   $("bookSegment").addEventListener("click", (e) => {
@@ -3482,6 +3453,8 @@
   });
 
   $("moduleList").addEventListener("click", (e) => {
+    const link = e.target.closest("[data-document]");
+    if (link) return openSourcePdf(link.dataset.document, Number(link.dataset.page));
     const card = e.target.closest(".module-card");
     if (card) openModuleList(card.dataset.mid);
   });
@@ -3569,7 +3542,7 @@
   $("btnQuickWeak").addEventListener("click", () => {
     const base = cardsBySubj[ui.subject] || polCards;
     const weakIds = base
-      .filter((c) => progress.status[c.id] === "weak" || progress.status[c.id] === "fuzzy" || countCardFuzzyItems(c.id) > 0)
+      .filter(needsPractice)
       .map((c) => c.id);
     if (!weakIds.length) {
       showToast("当前学科暂无薄弱项或模糊小点，先去抽背标几条吧！");
@@ -4086,7 +4059,7 @@
     });
 
     const fb = $("mapQuizFeedback");
-    fb.innerHTML = `<strong>${ok ? "✓ 回答正确！" : "✗ 选错了，已自动加入薄弱！"}</strong><br>${escapeHtml(st.quiz.explain)}`;
+    fb.innerHTML = `<strong>${ok ? "✓ 回答正确！" : "✗ 选错了，已自动加入薄弱！"}</strong><br>${renderRichText(st.quiz.explain)}`;
     fb.classList.remove("hidden");
     motion.play(fb);
     motion.play(btn, "confirm");
@@ -4159,9 +4132,7 @@
     const notePreview = $("cardNotePreview");
     if (noteBadge) noteBadge.classList.toggle("hidden", !val.trim());
     if (notePreview) {
-      notePreview.textContent = val.trim()
-        ? val.trim().replace(/\s+/g, " ").slice(0, 26) + (val.trim().length > 26 ? "…" : "")
-        : "本地自动保存";
+      notePreview.innerHTML = val.trim() ? renderRichText(val.trim()) : "本地自动保存";
     }
     persist();
   });
@@ -4520,7 +4491,7 @@
       const { changes, needsReview, skipped, restoreStation, restoreStudyPlan } = window.ProgressImport.merge(progress, pendingImport);
       const changed = Object.values(changes).some(Boolean) || restoreStation || restoreStudyPlan;
       const summary = changed
-        ? `将合并 ${changes.status} 条学习状态、${changes.starred} 条收藏、${changes.fuzzyItems} 条模糊小点、${changes.notes} 条笔记、${changes.dailyLog} 天的自检次数、${changes.reviews} 条复习计划。`
+        ? `将合并 ${changes.status} 条学习状态、${changes.starred} 条收藏、${changes.fuzzyItems} 条模糊小点、${changes.notes} 条笔记、${changes.dailyLog} 天的自检次数、${changes.reviews} 条复习计划、${changes.quizResults} 条快测记录。`
         : "没有新的进度可合并。";
       importStatus.textContent = summary
         + (changes.archivedProgress ? `另有 ${changes.archivedProgress} 条已退役资料的进度会归档，并随导出的 JSON 备份保留。` : "")
@@ -4569,6 +4540,9 @@
     }
     resetConfirm = false;
     progress.status = {};
+    progress.lastRead = {};
+    progress.quizResults = {};
+    quizRound = null;
     progress.starred = {};
     progress.fuzzyItems = {};
     progress.notes = {};
@@ -4667,6 +4641,7 @@
       switchView();
       return true;
     }
+    if (ui.tab === "quiz") return exitQuiz();
     if (ui.tab === "study" && ui.planQueue) {
       openStudyPlan();
       return true;

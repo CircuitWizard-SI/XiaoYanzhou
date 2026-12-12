@@ -68,5 +68,19 @@
     return result + renderText(text.slice(pos));
   }
 
-  exports.StudyText = { blanks, plain, math };
+  // Only for English answers. A slot may contain a cloze, or be inside one.
+  // Keep complete clozes intact for the caller, including their hidden answers.
+  function template(text, render) {
+    const parts = /\{\{.*?\}\}|\[([^\[\]\n]+)\]/g;
+    let result = "", pos = 0;
+    for (const match of text.matchAll(parts)) {
+      if (!match[1]) continue;
+      result += render(text.slice(pos, match.index));
+      result += '<span class="replace-slot">' + render(match[1].trim()) + '</span>';
+      pos = match.index + match[0].length;
+    }
+    return result + render(text.slice(pos));
+  }
+
+  exports.StudyText = { blanks, plain, math, template };
 })(typeof module === "object" && module.exports ? module.exports : window);

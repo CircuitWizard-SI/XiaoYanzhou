@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#F5F1E8" />
   <title>小研舟</title>
+  <link rel="icon" href="seal.svg" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="app.css" />
   <link rel="stylesheet" href="map-timeline.css" />
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="conference-map.css" />
+  <link rel="stylesheet" href="voyage.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -19,7 +21,8 @@
         <button id="btnBack" class="icon-btn hidden" aria-label="返回">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <img id="brandLogo" src="logo.png" alt="研舟" class="brand-logo" />
+        <img id="brandLogo" src="seal.svg" alt="小研舟" class="brand-logo" />
+        <span id="pageSticker" class="sticker" aria-hidden="true"></span>
         <div class="topbar-titles">
           <h1 id="topbarTitle">小研舟</h1>
           <span id="topbarSub" class="topbar-sub">考研四科 · 离线背诵</span>
@@ -35,123 +38,78 @@
     <main id="mainView" class="main-view">
       <!-- TAB 1: HOME / BOOKSHELF -->
       <section id="viewHome" class="view active">
-        <!-- Compact Single-Row 4-Subject Glass Dock with Custom SVG Icons -->
-        <div class="subject-dock" id="subjectSwitcher">
-          <button class="subj-btn active" data-subj="politics">
-            <span class="subj-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h6"/></svg>
-            </span>
-            <span class="subj-name">政治</span>
-            <small id="subjPolCnt">457</small>
-          </button>
-          <button class="subj-btn" data-subj="english">
-            <span class="subj-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
-            </span>
-            <span class="subj-name">英语二</span>
-            <small id="subjEngCnt">94</small>
-          </button>
-          <button class="subj-btn" data-subj="math">
-            <span class="subj-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l7 8-7 8h12"/></svg>
-            </span>
-            <span class="subj-name">数学二</span>
-            <small id="subjMathCnt">75</small>
-          </button>
-          <button class="subj-btn" data-subj="circuit">
-            <span class="subj-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            </span>
-            <span class="subj-name">840电路</span>
-            <small id="subjCirCnt">44</small>
-          </button>
-        </div>
-
-        <!-- Architectural Hero Cover Card with Bespoke Sail & Wave Vector Art -->
-        <div class="hero-card" id="heroCard" data-ambient>
-          <div class="hero-atmosphere" aria-hidden="true">
-            <span class="hero-bloom"></span>
-            <div class="hero-orbits">
-              <span class="hero-orbit"></span>
-              <span class="hero-orbit hero-orbit-inner"></span>
-              <span class="hero-reactor"></span>
-            </div>
-            <div class="hero-grid"></div>
-            <div class="hero-comets"><i></i><i></i><i></i><i></i><i></i></div>
+        <section class="lake" id="heroCard" data-ambient aria-label="今日学习">
+          <div class="orrery" aria-hidden="true">
+            <img class="dial" src="astrolabe.svg" alt="" />
+            <span class="orbit"></span>
+            <img class="sail" src="junk.svg" alt="" />
           </div>
-          <svg class="hero-art" viewBox="0 0 260 170" fill="none" aria-hidden="true">
-            <path d="M178 24 L212 92 L178 86 Z" fill="currentColor" opacity="0.1"/>
-            <path d="M173 36 L146 90 L173 86 Z" fill="currentColor" opacity="0.06"/>
-            <path d="M134 98 C156 106 196 106 226 96 L216 112 C188 119 160 119 142 110 Z" fill="currentColor" opacity="0.09"/>
-            <path d="M88 134 C122 120 156 146 192 132 C218 122 242 128 262 136" stroke="currentColor" stroke-width="1.5" opacity="0.16"/>
-            <path d="M62 152 C104 138 148 164 192 149 C220 139 242 144 262 152" stroke="currentColor" stroke-width="1.2" opacity="0.11"/>
-          </svg>
-          <div class="hero-top">
-            <div class="hero-copy">
-              <div class="hero-eyebrow" id="heroEyebrow">2027 考研政治 · 双核心手册 + 74 站山河地图</div>
-              <div class="hero-headline-row">
-                <div class="hero-headline"><span id="heroMasteredPct">0%</span> <small>已拿下</small></div>
-              </div>
-            </div>
-            <div class="hero-ring" id="heroRing">
-              <svg viewBox="0 0 44 44" width="60" height="60">
-                <circle class="ring-bg" cx="22" cy="22" r="18" />
-                <circle class="ring-fg" id="heroRingArc" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1" />
-              </svg>
-              <div class="ring-center">
-                <span id="heroTodayNum">0</span>
-                <em>今日</em>
-              </div>
-            </div>
+          <div id="examDate"></div>
+          <h2 id="examCountdown"></h2>
+          <div class="today-line">今日自检 <b id="heroTodayNum"></b> 次</div>
+          <div class="today-actions">
+            <button id="btnStudyPlanHome"><span id="studyPlanHomeTitle"></span> <span aria-hidden="true">→</span></button>
+            <button id="btnReviewHome"><span id="reviewHomeNote"></span></button>
           </div>
-
-          <!-- Clean Typographic Metric Rail (Replaces 4 Clunky Sub-Boxes) -->
-          <div class="hero-metric-rail">
-            <div class="metric-cell"><strong id="statTotal">0</strong><span>总卡片</span></div>
-            <div class="metric-cell"><strong id="statMastered">0</strong><span>已拿下</span></div>
-            <div class="metric-cell metric-warn"><strong id="statWeak">0</strong><span>待强化</span></div>
-            <div class="metric-cell"><strong id="statBlanks">0</strong><span>挖空点</span></div>
-          </div>
-
-          <div class="hero-cta-row">
-            <button id="btnQuickRandom" class="btn-primary" aria-haspopup="dialog">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-              <span>随机开背 · 20 张</span>
-            </button>
-            <button id="btnQuickWeak" class="btn-secondary">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
-              <span>攻克薄弱项</span>
-            </button>
-          </div>
-        </div>
-
-        <section class="xy-originals" aria-label="重中之重">
-          <h2>重中之重 · 考前最小背诵范围</h2>
-          <button type="button" data-source-pdf="politics-english">政治与英语二精炼提纲 <small>24 页原件 ›</small></button>
-          <button type="button" data-source-pdf="math2">数学二高数与线代分级讲义 <small>41 页原件 ›</small></button>
-          <button type="button" data-source-pdf="circuit840">重大 840 电路公式速查 <small>3 页原件 ›</small></button>
         </section>
-        <div class="home-action-pair">
-          <button id="btnStudyPlanHome" class="review-home-entry study-plan-home" type="button">
-            <span class="entry-top-row">
-              <span class="entry-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
-              </span>
-              <span class="entry-go" aria-hidden="true">计划 ›</span>
-            </span>
-            <span class="entry-copy"><strong id="studyPlanHomeTitle">添加背诵计划</strong><small id="studyPlanHomeNote"></small></span>
-          </button>
-          <button id="btnReviewHome" class="review-home-entry review-curve-home" type="button">
-            <span class="entry-top-row">
-              <span class="entry-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M21 7v4h-4"/></svg>
-              </span>
-              <span class="entry-go" aria-hidden="true">复习 ›</span>
-            </span>
-            <span class="entry-copy"><strong>记忆曲线</strong><small id="reviewHomeNote"></small></span>
-          </button>
+        <div class="subjects" id="subjectSwitcher" aria-label="选择科目">
+          <button class="subj-btn" data-subj="politics">政治</button>
+          <button class="subj-btn" data-subj="english">英语二</button>
+          <button class="subj-btn" data-subj="math">数学二</button>
+          <button class="subj-btn" data-subj="circuit">840 电路</button>
         </div>
-
+        <section id="subjectPanel">
+          <div class="mastery">
+            <b id="subjectSummary"></b>
+            <span id="statMastered"></span>
+          </div>
+          <div class="meter"><div id="subjectFill"></div></div>
+          <div class="tools">
+            <button id="btnQuickRandom" aria-haspopup="dialog">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <rect x="15" y="10" width="30" height="38" rx="6" fill="#f29c7a" transform="rotate(17 30 29)"/>
+                <g transform="rotate(-12 23 28)">
+                  <rect x="8" y="8" width="30" height="38" rx="6" fill="#fff3d8"/>
+                  <path fill="#ffc65c" d="m23 16 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/>
+                  <path d="M14 13h2m14 28h2"/>
+                </g><path d="M43 4v8m-4-4h8" stroke="#e5a029"/>
+              </svg>
+              随机抽背</button>
+            <button id="btnQuickWeak">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <circle cx="26" cy="30" r="21" fill="#ef806b"/>
+                <circle cx="26" cy="30" r="14" fill="#fff1d6"/>
+                <circle cx="26" cy="30" r="6.5" fill="#f58467"/>
+                <path d="m26 30 21-21M37 19l1-8 9-7v7h6l-8 8z" fill="#94cbb2"/>
+                <path d="M9 5v6M6 8h6" stroke="#dc9831"/>
+              </svg>
+              薄弱强化<em id="weakBadge"></em></button>
+            <button id="btnQuiz">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <path d="M14 16h30l-2 23H17Z" fill="#ffce64"/>
+                <path d="M25 39h7l3 8H22Z" fill="#ed9542"/>
+                <path d="M13 14H5q-1 17 15 17m23-17h8q1 17-15 17" fill="#ffd778"/>
+                <path d="M14 10h28q2 28-14 30-16-1-14-30Z" fill="#ffc555"/>
+                <rect x="12" y="7" width="32" height="7" rx="3.5" fill="#ffe79d"/>
+                <path d="M18 46h20v5H18Z" fill="#f69d74"/>
+                <path d="M20 21v4m16-4v4m-12 2q4 6 8 0"/><path d="M48 3v5m-3-2h6" stroke="#db952d"/>
+              </svg>
+              考点快测<em id="quizBadge"></em></button>
+            <button id="btnLibrary" aria-haspopup="dialog">
+              <svg viewBox="0 0 56 56" aria-hidden="true">
+                <g transform="rotate(-6 28 28)">
+                  <path d="M5 34h39v14H6a7 7 0 0 1-1-14Z" fill="#fff2d6"/>
+                  <path d="M45 33H11C1 33 1 49 11 49h34v-4H11c-5 0-5-8 0-8h34Z" fill="#90bfb4"/>
+                  <path d="M12 19h34c10 0 10 14 0 14H12Z" fill="#ffeed4"/>
+                  <path d="M12 18h34c10 0 10 15 0 15H12v-4h33c5 0 5-7 0-7H12Z" fill="#ef9381"/>
+                  <path d="M20 22v15l5-4 5 4V22Z" fill="#ffc759"/>
+                  <path d="M13 12Q30 0 43 8" stroke="#e5a029" stroke-dasharray="2 5"/>
+                </g>
+              </svg>
+              资料原件</button>
+          </div>
+        </section>
+        <button class="resume hidden" id="resumeCard"><span>接着背</span><b></b><i>›</i></button>
         <!-- Live Fuzzy Sub-Knowledge-Point Quick Banner -->
         <div id="fuzzyMiniBanner" class="fuzzy-mini-banner hidden">
           <div class="fuzzy-mini-left">
@@ -164,71 +122,10 @@
           <span class="fuzzy-mini-go">去复盘 ›</span>
         </div>
 
-        <!-- Featured Cartographic Atlas Card for Shanhe Jinian (Politics Tab) -->
-        <div id="shanhePromoBanner" class="map-promo-banner" data-ambient>
-          <div class="radar-face promo-radar" aria-hidden="true">
-            <svg class="map-promo-art" viewBox="0 0 106 106" fill="none">
-              <circle cx="53" cy="53" r="38" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.28"/>
-              <circle cx="53" cy="53" r="24" stroke="currentColor" stroke-width="1" opacity="0.2"/>
-              <path d="M53 12 L57 46 L89 53 L57 60 L53 94 L49 60 L17 53 L49 46 Z" fill="currentColor" opacity="0.21"/>
-              <circle cx="53" cy="53" r="3.5" fill="#E6B966" opacity="0.9"/>
-            </svg>
-          </div>
-          <div class="map-promo-left">
-            <div class="map-promo-tag">精炼提纲 · 会议原页</div>
-            <div class="map-promo-title">会议时间轴</div>
-            <div class="map-promo-desc">看会名背年份 · 看时间背内容</div>
-          </div>
-          <span class="map-promo-arrow">进入 ›</span>
-        </div>
-
-        <!-- Major Course Extensible Notice Banner (visible in 专业课 tab) -->
-        <div id="majorScopeBanner" class="major-scope-banner hidden">
-          <span class="major-scope-tag">当前专业课</span>
-          <span class="major-scope-txt">电气工程 · 840 电路原理 · 内置 16 幅 840 标准矢量配图</span>
-        </div>
-
-        <div id="politicsExamEntries" class="exam-entry-grid hidden" aria-label="政治专项">
-          <div id="xiao4FocusCard" class="xiao4-focus-card">
-            <div class="xiao4-focus-head">
-              <div class="xiao4-focus-title-row">
-                <span class="xiao4-focus-badge">冲刺重点 · 27 肖四</span>
-                <strong>马原分析题大牙带背</strong>
-              </div>
-              <span id="xiao4FocusProg" class="xiao4-focus-prog">0 / 16 已拿下</span>
-            </div>
-            <div class="xiao4-focus-actions">
-              <button id="btnXiao4Topics" type="button" class="xiao4-action-btn">
-                <strong>按知识板块背</strong>
-                <span>12 大原理 · 适用信号</span>
-              </button>
-              <button id="btnXiao4Papers" type="button" class="xiao4-action-btn xiao4-action-primary">
-                <strong>查肖四题目映射</strong>
-                <span>原件第 5 页</span>
-              </button>
-            </div>
-          </div>
-          <button id="btnPoliticsMnemonics" type="button" class="exam-entry mnemonic-entry">
-            <span class="mnemonic-entry-lead">
-              <span class="entry-ico entry-ico-mnem" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/></svg>
-              </span>
-              <span class="mnemonic-entry-copy">
-                <strong>背诵口诀</strong><span>手册原稿 · 网络精选</span>
-              </span>
-            </span>
-            <span class="mnemonic-entry-arrow" aria-hidden="true">抽背 ›</span>
-          </button>
-          <button id="btnRecentExams" type="button" class="exam-entry">
-            <span class="exam-entry-head">
-              <span class="entry-ico-sm" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-              </span>
-              <strong>近五年分析题精练</strong>
-            </span>
-            <span>2022–2026 · 逐问自查</span>
-          </button>
-        </div>
+        <button id="shanhePromoBanner" class="timeline-link">
+          <span class="sticker" style="--sprite:4" aria-hidden="true"></span>
+          <b>时光航迹</b><span id="stationCount"></span><i>›</i>
+        </button>
         <div class="shelf-head">
           <span class="shelf-kicker" id="shelfKicker">专题背诵库</span>
           <button id="btnXiao4ReferenceHome" class="chip-sm hidden" type="button">肖四题目映射 ↗</button>
@@ -236,7 +133,7 @@
         </div>
         <div class="segment-bar" id="bookSegment"></div>
 
-        <!-- Bento 2-Column Editorial Module Grid -->
+
         <section id="mathAssessmentLegend" class="assessment-legend hidden" aria-label="数学二考频分级">
           <span>考频</span>
           <span class="assessment-tag" data-assessment="夯">夯</span>
@@ -246,8 +143,10 @@
           <span class="assessment-tag" data-assessment="拉完了">拉完了</span>
           <button type="button" class="chip-sm" data-source-pdf="math2" data-source-page="29">高数考频速查表</button>
         </section>
-        <div id="moduleList" class="module-bento"></div>
+        <div id="moduleList" class="topics"></div>
       </section>
+
+      <section id="viewQuiz" class="view"></section>
 
       <!-- MODULE CARD LIST SUBVIEW -->
       <section id="viewModuleList" class="view">
@@ -406,21 +305,21 @@
         </div>
       </section>
 
-      <!-- TAB 3: SHANHE JINIAN INTERACTIVE CHINA MAP STUDIO -->
+      <!-- TAB 3: CONFERENCE ATLAS AND TIMELINE -->
       <section id="viewMap" class="view">
         <!-- Station Sub-Tabs: Recite / Quiz / Directory -->
         <div class="map-subtabs" id="mapSubtabs">
           <button class="msub-btn active" data-mtab="recite">时空背诵</button>
           <button class="msub-btn" data-mtab="quiz">单选自测</button>
           <button class="msub-btn" data-mtab="toc">路线目录</button>
-          <button class="msub-btn" data-mtab="timeline">历史时间轴</button>
-          <button class="msub-btn" data-mtab="conferences">会议专项</button>
+          <button class="msub-btn" data-mtab="timeline">会议年表</button>
+          <button class="msub-btn" data-mtab="conferences">会议航图</button>
         </div>
 
         <div class="map-studio-card" id="mapStudioCard">
           <div class="map-overlay-head">
             <div class="map-head-info">
-              <span id="mapChapterLbl" class="map-kicker">第1篇 · 山河初变</span>
+              <span id="mapChapterLbl" class="map-kicker">革命与建设</span>
               <div class="map-year-row">
                 <span id="mapYearBig" class="map-year-big">1839.6</span>
                 <span id="mapPlaceChip" class="map-place-chip">广东 · 虎门</span>
@@ -445,6 +344,40 @@
                 </marker>
               </defs>
               <rect width="1000" height="780" fill="url(#mapGrid)" />
+              <g id="atlasSeaArt" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" pointer-events="none">
+                <g transform="translate(92 87)" stroke="#b76b38" stroke-width="6">
+                  <g class="sun-rays" stroke="#e5a447" stroke-width="9">
+                    <path d="M0-59v-12M0 59v12M-59 0h-12M59 0h12M40 40l9 9M-40-40l-9-9M40-40l9-9M-40 40l-9 9"/>
+                  </g>
+                  <circle r="44" fill="#ffdc79"/>
+                  <path d="M-15-4v6M15-4v6M-6 9q6 9 12 0" stroke="#814131"/>
+                  <path d="M-27 9h6m42 0h6" stroke="#ff9563" stroke-width="10"/>
+                  <path d="M18 48q-4-20 14-21 11-35 41-14 26-11 33 15 25-2 22 21-3 15-56 15T18 48Z" stroke="#89bcb7" fill="#fffdf0"/>
+                </g>
+                <g transform="translate(42 530)">
+                  <g fill="none" stroke="#78b4b6" stroke-width="5">
+                    <path d="M-12 24q12 10 24 0t24 0m94 176q12 10 24 0t24 0m21-95q12 10 24 0t24 0"/>
+                    <path d="M20 158q16 12 32 0t32 0t32 0t32 0t32 0M67 177q12 8 24 0t24 0"/>
+                  </g>
+                  <g class="atlas-skiff" stroke="#753e2d" stroke-width="6">
+                    <path d="M145 13V120" stroke-width="8"/>
+                    <path d="M145 16l44 14-44 15Z" fill="#ee7051"/>
+                    <g fill="#ffc580">
+                      <circle cx="45" cy="55" r="17"/><circle cx="110" cy="55" r="17"/>
+                      <path d="M27 86C32 28 122 28 127 86Q137 129 77 129T27 86Z"/>
+                      <ellipse cx="77" cy="94" rx="18" ry="15" fill="#fff1d0" stroke="none"/>
+                      <path d="M60 78v5m34-5v5m-19 4h4m-10 7q8 11 16 0"/>
+                      <path d="M42 92h8m54 0h8" stroke="#f09178" stroke-width="9"/>
+                    </g>
+                    <path d="M10 111q74 14 170-3l-29 42H39Z" fill="#e56646"/>
+                    <path d="M26 128q66 12 137-3" stroke="#ffce62"/>
+                    <path d="M42 115q3-24 24 1m22 0q12-26 26-1" fill="#ffcf8f"/>
+                  </g>
+                </g>
+                <path d="M243 122q49-52 103-42t65-16 113 3" stroke="#699f9c" stroke-width="4" stroke-dasharray="6 13"/>
+                <path d="M481 42l87-17-28 57-12-24Z" fill="#fffcde" stroke="#b9834d" stroke-width="4"/>
+                <path d="M528 58l40-33" stroke="#b9834d" stroke-width="4"/>
+              </g>
               <g id="mapProvLayer"></g>
               <g id="mapSeaLayer"></g>
               <g id="mapInsetLayer" aria-hidden="true"></g>
@@ -480,7 +413,7 @@
         <!-- Sub-Tab 1: Station Recitation -->
         <div id="mapPanelRecite" class="map-panel-body">
           <div class="station-card">
-            <button id="btnReturnTimeline" type="button" class="chip-sm map-timeline-back hidden">‹ 返回时间轴</button>
+            <button id="btnReturnTimeline" type="button" class="chip-sm map-timeline-back hidden">‹ 返回年表</button>
             <div class="station-top-row">
               <div class="station-title-wrap">
                 <span id="stHotBadge" class="badge-tag hidden">高频必考</span>
@@ -548,7 +481,7 @@
           <div id="mapTocList" class="map-toc-list"></div>
         </div>
         <div id="mapPanelTimeline" class="map-panel-body hidden" data-ambient></div>
-        <button id="btnReturnConferenceTimeline" type="button" class="chip-sm map-timeline-back hidden">‹ 返回时间轴</button>
+        <button id="btnReturnConferenceTimeline" type="button" class="chip-sm map-timeline-back hidden">‹ 返回年表</button>
         <div id="mapPanelConferences" class="map-panel-body hidden"></div>
       </section>
 
@@ -556,7 +489,7 @@
       <section id="viewSearch" class="view">
         <div class="search-box-wrap" data-ambient>
           <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-          <input id="searchInput" type="search" placeholder="搜考点、公式、山河事件或笔记…" autocomplete="off" />
+          <input id="searchInput" type="search" placeholder="搜考点、公式、会议或笔记…" autocomplete="off" />
           <button id="btnClearSearch" class="clear-btn hidden" aria-label="清除搜索">✕</button>
         </div>
         <div class="list-filter-pills search-subj-filter" id="searchSubjFilter">
@@ -730,7 +663,7 @@
           <div class="setting-row">
             <div>
               <label for="chkMotion" class="setting-label">界面动效</label>
-              <div id="motionDescription" class="setting-desc">控制星轨、地图扫描和操作反馈</div>
+              <div id="motionDescription" class="setting-desc">控制页面过渡、地图扫描和操作反馈</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="chkMotion" aria-describedby="motionDescription" checked />
@@ -754,10 +687,10 @@
           </div>
           <div class="app-about">
             <div class="about-brand">
-              <img src="logo.png" alt="研舟" class="about-logo" />
+              <img src="seal.svg" alt="小研舟" class="about-logo" />
               <div>
-                <strong>小研舟 v1.5.0</strong> · 四科离线背诵<br/>
-                内置 KaTeX 离线公式引擎 · 840 电路原书图与示意图<br/>
+                <strong>小研舟 1.6.0</strong> · 四科离线背诵<br/>
+                48 道考点快测 · 4 份原件共 150 页<br/>
                 <span id="aboutCoverage"></span>
               </div>
             </div>
@@ -795,27 +728,27 @@
       <nav class="tabbar" id="tabbar" aria-label="主导航" data-ambient>
         <button class="tab-btn active" data-tab="home" aria-current="page">
           <span class="tab-selection" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-          <span>背诵库</span>
+          <span class="sticker" style="--sprite:0" aria-hidden="true"></span>
+          <span>学习</span>
         </button>
         <button class="tab-btn" data-tab="study">
           <span class="tab-selection" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9.5h10M7 14h6"/></svg>
+          <span class="sticker" style="--sprite:5" aria-hidden="true"></span>
           <span>抽背</span>
         </button>
         <button class="tab-btn" data-tab="map">
           <span class="tab-selection" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-          <span>会议</span>
+          <span class="sticker" style="--sprite:4" aria-hidden="true"></span>
+          <span>时光航迹</span>
         </button>
         <button class="tab-btn" data-tab="search">
           <span class="tab-selection" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span class="sticker" style="--sprite:8" aria-hidden="true"></span>
           <span>速查</span>
         </button>
         <button class="tab-btn" data-tab="stats">
           <span class="tab-selection" aria-hidden="true"></span>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span class="sticker" style="--sprite:9" aria-hidden="true"></span>
           <span>复盘</span>
         </button>
       </nav>
@@ -866,9 +799,11 @@
   <script src="motion.js"></script>
   <script src="map-timeline.js"></script>
   <script src="study-text.js"></script>
+  <script src="typeset.js"></script>
   <script src="legacy-marks.js"></script>
   <script src="spaced-review.js"></script>
   <script src="exam-study.js"></script>
+  <script src="data/quiz.js"></script>
   <script src="progress-import.js"></script>
   <script src="app.js"></script>
 </body>

@@ -20,13 +20,14 @@ if (requestedRelease && !releaseStore.isPresent) {
 android {
     namespace = "com.circuitwizard.xiaoyanzhou"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
     sourceSets.getByName("main").assets.srcDir(studyAssets)
     defaultConfig {
         applicationId = "com.circuitwizard.xiaoyanzhou"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
     }
     signingConfigs {
         if (releaseStore.isPresent) {
@@ -40,6 +41,10 @@ android {
         }
     }
     buildTypes {
+        debug {
+            applicationIdSuffix = ".preview"
+            versionNameSuffix = "-preview"
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
         }

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 740 360" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="sky" cx=".78" cy=".55" r=".9"><stop stop-color="#e58b42"/><stop offset=".38" stop-color="#bb4027"/><stop offset=".75" stop-color="#98291c"/><stop offset="1" stop-color="#742117"/></radialGradient>
+  <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#8f271c"/><stop offset="1" stop-color="#c34e28"/></linearGradient>
+  <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#ac3821"/><stop offset="1" stop-color="#641712"/></linearGradient>
+  <linearGradient id="mist"><stop stop-color="#78241c"/><stop offset=".6" stop-color="#78241c" stop-opacity="0"/></linearGradient>
+  <path id="ridge" d="M240 240q51-35 78-27l46-22 23 3 47-30 17 5 35-19 51 36 30 10 27-12 23 9 25-22 19-5 41-34 12 2 26-8v132H240Z"/>
+  <path id="cloud" d="M0 0h67c11 0 12-14 3-14a5 5 0 0 0-2 10H25m35-13c-3-18 28-21 28-6 25-10 28 17 9 17-8 0-7-10 1-9M83 0h75m-63 6h30" fill="none" stroke="#ffdb8d" stroke-width="1.5" stroke-linecap="round"/>
+  <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#ffc883" opacity=".36"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h740v360H0z"/>
+ <path d="M0 0h740v360H0z" fill="url(#dots)"/>
+ <path d="M310 200l82-69 20 11 47-40 89 61 13-10 24 8 62-46 33 19 60-63v195H310Z" fill="#fbad5a" opacity=".3"/>
+ <use xlink:href="#ridge" fill="url(#hill)" stroke="#f6be68" stroke-width="1.5"/>
+ <path d="M0 245Q149 126 343 176L416 154 440 168 453 167 508 210 531 215 560 235 642 213 680 181 701 185 740 164V271H0Z" fill="#812217" stroke="#f2b35b" stroke-width="1.6"/>
+ <path d="M306 192Q395 161 423 165T540 231M374 192Q422 164 445 187T515 229M617 243L697 199 740 183M658 241L740 204" stroke="#db8150" fill="none" opacity=".6"/>
+ <path d="M0 235h740v125H0Z" fill="url(#sea)"/>
+ <g stroke="#f4bb6a" fill="none">
+  <path d="M270 235h470M425 246l126-2m43 3 101-2M624 257h104M365 262h129m10 18h113m-137 9h54m47 1h74m-142 12h86m-68 8h26m18 0h16m-57 7h29" opacity=".75" stroke-width="1.7"/>
+  <path d="M0 317Q133 232 300 315T593 325T740 295M0 327Q133 242 300 321T593 331T740 300M0 335Q133 250 300 326T593 337T740 306M0 349Q133 264 300 333T593 346T740 312M0 357Q133 272 300 340T593 352T740 320" opacity=".44"/>
+ </g>
+ <use xlink:href="#cloud" transform="translate(293 102) scale(.74)" opacity=".7"/>
+ <use xlink:href="#cloud" transform="translate(581 89) scale(1.1)" opacity=".8"/>
+ <path fill="url(#mist)" d="M0 0h740v360H0z"/>
+</svg>

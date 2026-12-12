@@ -2,6 +2,7 @@ package com.circuitwizard.xiaoyanzhou;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
@@ -17,9 +18,13 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONException;
 
 import java.io.File;
 import java.io.IOException;
@@ -28,20 +33,22 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class PdfActivity extends Activity {
-    private static final int PAPER = 0xfff7f5ef;
-    private static final int FOREST = 0xff1b463d;
-    private static final int INK = 0xff172c26;
-    private static final int MUTED = 0xff52655e;
-    private static final int RULE = 0xffdce1d8;
+    private static final int PAPER = 0xfff5f1e8;
+    private static final int FOREST = 0xff8b4430;
+    private static final int INK = 0xff382820;
+    private static final int MUTED = 0xff776155;
+    private static final int RULE = 0xffe2d9c8;
     private static final int GOLD = 0xfff4d49c;
     private static final int WHITE = Color.WHITE;
     private static final int[] TINTS = {0xffe8eee7, 0xffebeaf3, 0xfff2e9db};
-    private static final String[] MARKS = {"政", "数", "电"};
+    private final Set<Integer> linkedPages = new HashSet<>();
 
     private final ExecutorService renderer = Executors.newSingleThreadExecutor();
     private final AtomicInteger request = new AtomicInteger();
@@ -50,7 +57,7 @@ public final class PdfActivity extends Activity {
     private Library.Material active;
     private int pageNumber;
     private PageView pageView;
-    private TextView pageStatus, previous, next, loading;
+    private TextView pageStatus, previous, next, loading, cards;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -62,6 +69,15 @@ public final class PdfActivity extends Activity {
             LinearLayout root = screen();
             root.addView(label("资料目录读取失败，请重新安装小研舟。", 17, INK, true));
             return;
+        }
+        String linked = getIntent().getStringExtra("linkedPages");
+        if (linked != null) {
+            try {
+                JSONArray pages = new JSONArray(linked);
+                for (int i = 0; i < pages.length(); i++) linkedPages.add(pages.getInt(i));
+            } catch (JSONException badIndex) {
+                android.util.Log.w("XiaoYanzhou", "Invalid study page index", badIndex);
+            }
         }
         if (state != null) {
             String materialId = state.getString("material");
@@ -124,6 +140,13 @@ public final class PdfActivity extends Activity {
         return root;
     }
 
+    private ImageView bear() {
+        ImageView sticker = new ImageView(this);
+        sticker.setImageResource(R.drawable.bear);
+        sticker.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return sticker;
+    }
+
     private void home() {
         request.incrementAndGet();
         active = null;
@@ -140,6 +163,7 @@ public final class PdfActivity extends Activity {
         LinearLayout hero = column();
         hero.setPadding(dp(19), dp(18), dp(19), dp(18));
         hero.setBackground(shape(FOREST, 19, Color.TRANSPARENT));
+        hero.addView(bear(), new LinearLayout.LayoutParams(dp(40), dp(40)));
         hero.addView(label("考前最小背诵范围", 15, GOLD, true));
         add(hero, label("小研舟", 34, WHITE, true), 5);
         int pages = materials.stream().mapToInt(Library.Material::pages).sum();
@@ -158,9 +182,9 @@ public final class PdfActivity extends Activity {
             tile.setFocusable(true);
             tile.setOnClickListener(view -> open(material, saved));
 
-            TextView mark = label(MARKS[i], 20, FOREST, true);
+            TextView mark = label(material.subject().substring(0, 1), 20, FOREST, true);
             mark.setGravity(Gravity.CENTER);
-            mark.setBackground(shape(TINTS[i], 11, Color.TRANSPARENT));
+            mark.setBackground(shape(TINTS[i % TINTS.length], 11, Color.TRANSPARENT));
             tile.addView(mark, new LinearLayout.LayoutParams(dp(43), dp(43)));
             LinearLayout names = column();
             names.setPadding(dp(12), 0, dp(7), 0);
@@ -183,11 +207,24 @@ public final class PdfActivity extends Activity {
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setPadding(dp(8), dp(5), dp(8), dp(5));
         toolbar.addView(action("返回", this::onBackPressed), new LinearLayout.LayoutParams(-2, dp(48)));
+        if (getResources().getConfiguration().screenWidthDp >= 360) {
+            toolbar.addView(bear(), new LinearLayout.LayoutParams(dp(28), dp(28)));
+        }
         LinearLayout title = column();
         title.setPadding(dp(5), 0, dp(5), 0);
         title.addView(label(material.subject(), 12, FOREST, true));
-        title.addView(label(material.title(), 16, INK, true));
+        TextView name = label(material.title(), 15, INK, true);
+        name.setMaxLines(2);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        title.addView(name);
         toolbar.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        cards = action("本页卡片", () -> {
+            setResult(RESULT_OK, new Intent().putExtra("material", material.id())
+                    .putExtra("page", pageNumber + 1));
+            finish();
+        });
+        cards.setBackground(clickable(0xfff8ece7, 10, Color.TRANSPARENT));
+        toolbar.addView(cards, new LinearLayout.LayoutParams(-2, dp(42)));
         toolbar.addView(action("目录", this::chapters), new LinearLayout.LayoutParams(-2, dp(48)));
         root.addView(toolbar);
 
@@ -248,6 +285,7 @@ public final class PdfActivity extends Activity {
         Library.Material material = active;
         if (material == null || page < 0 || page >= material.pages()) return;
         pageNumber = page;
+        cards.setVisibility(linkedPages.contains(page + 1) ? View.VISIBLE : View.GONE);
         pageStatus.setText((page + 1) + " / " + material.pages());
         pageStatus.setContentDescription("跳页，第 " + (page + 1) + " 页，共 " + material.pages() + " 页");
         enable(previous, page > 0);

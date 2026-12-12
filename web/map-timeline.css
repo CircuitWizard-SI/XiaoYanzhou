@@ -1,53 +1,66 @@
-/* Timeline recall uses the study card, map chips and deck picker palette. */
-.recall-timeline .station-top-row { align-items: center; gap: 8px; }
-.recall-timeline-picker { min-width: 0; max-width: 61%; }
+.recall-timeline {
+  --year: 64px;
+  --gold: #cc903d;
+  --track: linear-gradient(90deg, #ce9145, #f8cd76, #ce9145);
+  --line: calc(var(--year) + 16px);
+  padding: 14px 12px;
+}
+.recall-timeline .station-top-row { align-items: center; }
+.recall-timeline .station-title { display: flex; align-items: center; gap: 5px; font-size: 19px; }
+.recall-timeline-picker { min-width: 0; max-width: 51%; }
 .recall-timeline-picker span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.recall-timeline-section ol {
-  --timeline-gutter: 14px;
-  --timeline-line: 2px;
-  list-style: none;
-  padding: 0 0 0 var(--timeline-gutter);
-  margin: 0 0 10px 6px;
-  border-left: var(--timeline-line) solid var(--border);
+.recall-timeline .map-recall-bar { display: grid; grid-template-columns: repeat(3, 1fr); }
+.recall-timeline .chip-sm { padding-inline: 2px; }
+.axis-ruler {
+  display: flex; overflow-x: auto; scrollbar-width: none; padding: 3px 0 0;
+  background: repeating-linear-gradient(90deg, var(--gold) 0 1px, transparent 1px 9px) left bottom / 100% 4px no-repeat;
+  border-block-end: 1px solid var(--gold);
 }
-.recall-timeline-section h3 { margin: 13px 0 7px; }
-.recall-timeline-row { position: relative; padding-bottom: 7px; }
-.recall-timeline-row::before {
-  position: absolute;
-  left: calc(-1 * var(--timeline-gutter) - var(--timeline-line) / 2);
-  transform: translateX(-50%);
-  top: 19px;
-  width: 8px;
-  height: 8px;
-  background: var(--surface);
-  border: 2px solid var(--accent);
-  border-radius: 50%;
-  content: "";
+.axis-ruler button { flex: 1 1 0; padding-inline: 0; background: none; border: none; font-size: 14px; color: var(--accent-ink); cursor: pointer; }
+.axis-ruler button::after { content: ""; display: block; width: 2px; height: 9px; margin: 5px auto 0; background: var(--accent); }
+.recall-timeline-section { position: relative; padding: 15px 0 6px; --sprite: 4; }
+.recall-timeline-section + section { --sprite: 7; }
+.recall-timeline-section h3 { display: flex; margin: 0; align-items: center; gap: 8px; padding-left: calc(var(--line) - 16px); font-size: 17px; color: var(--accent-ink); }
+.recall-timeline-section h3 small { font-size: 12px; font-weight: 400; color: var(--text-sub); }
+.recall-timeline-section ol { padding: 0; list-style: none; margin: 0; }
+.recall-timeline-section::before {
+  position: absolute; top: 44px; bottom: -18px; left: calc(var(--line) - 2px); width: 4px;
+  border-radius: 3px; content: ""; background: var(--track);
 }
-.recall-timeline-card {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 9px 10px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface-subtle);
+.recall-timeline-section:last-child::before { bottom: 34px; }
+.recall-timeline-row {
+  display: grid; grid-template-columns: var(--year) 32px minmax(0, 1fr);
+  align-items: center; min-height: 72px; padding: 6px 0; scroll-margin-top: 60px;
 }
-.recall-timeline-body { min-width: 0; display: grid; justify-items: start; gap: 5px; }
-.recall-timeline-body strong { line-height: 1.4; font-size: 14px; }
-.recall-timeline-blank {
-  cursor: pointer;
-  padding: 3px 9px;
-  min-height: 34px;
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  color: var(--accent-ink);
-  background: var(--cloze-bg);
-  border: 1px dashed var(--cloze-border);
-  border-radius: 8px;
+.axis-node {
+  width: 14px; height: 14px; justify-self: center; position: relative;
+  border-radius: 50%; background: var(--accent); border: 3px solid var(--surface);
+  box-shadow: 0 0 0 2px var(--gold);
 }
-.recall-timeline-blank.is-revealed { border-style: solid; font-variant-numeric: tabular-nums; }
-.recall-timeline-answer { color: var(--text-sub); font-size: 12px; }
-button.recall-timeline-jump { width: auto; flex: 0 0 auto; min-height: 40px; padding: 0 7px; gap: 3px; }
+.masked .axis-node { background: var(--surface); }
+.recall-timeline-row:focus-within .axis-node, .last-visit .axis-node { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px #f4b74555; }
+.axis-time { font-variant-numeric: tabular-nums; text-align: center; color: var(--text-sub); }
+.axis-time span { display: block; }
+.axis-year { color: var(--accent-ink); font-size: 20px; font-weight: 800; }
+.axis-date { font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; text-wrap: balance; }
+.axis-year.same-year { font-size: 15px; color: var(--text-sub); }
+.axis-event { display: flex; border-radius: 14px; background: var(--surface-subtle); border: 1px solid var(--border); }
+.axis-event strong { font-size: var(--font-body); font-weight: 700; line-height: 1.35; }
+.axis-event small { display: flex; gap: 4px; align-items: center; margin-top: 3px; color: var(--text-sub); font-size: 12px; }
+.axis-event svg { width: 11px; height: 13px; color: var(--gold); flex: none; }
+.axis-arrow { font: 22px/1 serif; color: var(--accent); }
+.recall-timeline-jump, .recall-timeline-blank {
+  border: none; background: none; font: inherit; color: var(--text); cursor: pointer;
+  border-radius: 12px; min-height: 40px; padding: 8px 10px; text-align: left;
+}
+.recall-timeline-jump { display: flex; align-items: center; flex: 1; justify-content: space-between; gap: 6px; }
+.axis-event .recall-timeline-blank { flex: 1; }
+.axis-event .recall-timeline-blank + button { flex: none; width: 34px; }
+.axis-time button { width: 100%; padding: 4px 1px; text-align: center; }
+.recall-timeline-blank:not(.is-revealed) { color: var(--accent-ink); background: var(--cloze-bg); border: 1px dashed var(--cloze-border); font-size: 12px; }
+@media (max-width: 360px) {
+  .recall-timeline { --year: 54px; padding-inline: 8px; }
+  .recall-timeline .station-title { font-size: 16px; }
+  .recall-timeline .station-title .sticker { --size: 22px; }
+  .recall-timeline .chip-sm { font-size: 11px; }
+}

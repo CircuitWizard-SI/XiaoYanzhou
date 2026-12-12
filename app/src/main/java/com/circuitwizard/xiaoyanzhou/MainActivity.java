@@ -20,14 +20,16 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
-
-
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private static final String PREFS_NAME = "zhengying_recite_prefs";
     private static final String KEY_STATE = "app_state_json";
 
+    private static final int READ_PDF = 7;
     private WebView webView;
+    private boolean studyReady;
+    private Intent pendingStudy;
     private long lastBackPressMs = 0L;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -53,7 +55,12 @@ public class MainActivity extends Activity {
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setTextZoom(100);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                studyReady = true;
+                deliverPage();
+            }
+        });
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
         setContentView(webView);
@@ -132,15 +139,39 @@ public class MainActivity extends Activity {
         );
     }
 
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request == READ_PDF && result == RESULT_OK && data != null) {
+            pendingStudy = data;
+            deliverPage();
+        }
+    }
+
+    private void deliverPage() {
+        if (!studyReady || pendingStudy == null) return;
+        String material = pendingStudy.getStringExtra("material");
+        int page = pendingStudy.getIntExtra("page", 0);
+        pendingStudy = null;
+        if (material != null && page > 0) {
+            webView.evaluateJavascript("window.studyFromPage(" + JSONObject.quote(material) + "," + page + ")", null);
+        }
+    }
+
     public class AndroidBridge {
         @JavascriptInterface
-        public void openMaterial(String material, int page) {
+        public int readingPage(String material) {
+            return getSharedPreferences("reading-progress", MODE_PRIVATE).getInt(material, -1) + 1;
+        }
+
+        @JavascriptInterface
+        public void readWithCards(String material, int page, String linkedPages) {
             if (!("politics-english".equals(material) || "math2".equals(material)
                     || "circuit840".equals(material) || "circuit-handbook".equals(material))) {
                 return;
             }
-            runOnUiThread(() -> startActivity(new Intent(MainActivity.this, PdfActivity.class)
-                    .putExtra("material", material).putExtra("page", Math.max(0, page))));
+            runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, PdfActivity.class)
+                    .putExtra("material", material).putExtra("page", Math.max(0, page))
+                    .putExtra("linkedPages", linkedPages), READ_PDF));
         }
 
         @JavascriptInterface

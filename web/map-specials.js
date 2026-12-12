@@ -47,7 +47,7 @@
       const cue = off ? `核对${label}` : `重新遮挡${label}`;
       return `<button type="button" data-conference-reveal="${name}" aria-expanded="${!off}" aria-label="${cue}"
         class="cloze conference-blank has-cue${name === "year" ? " cue-date" : ""}${off ? "" : " revealed"}"
-        data-cue="${cue}">${off ? "" : cue}</button>${off ? "" : html}`;
+        data-cue="${cue}"><span class="${off ? "blank-cue" : ""}">${cue}</span></button>${off ? "" : html}`;
     };
     const answer = (value) => escape(redact(value, current, hidden.year, hidden.place));
     const review = (name, label, html) => state.mode === "blind_date" ? html : field(name, label, html);
