@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="motion.css" />
   <link rel="stylesheet" href="conference-map.css" />
   <link rel="stylesheet" href="voyage.css" />
+  <link rel="stylesheet" href="lantern.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -109,6 +110,7 @@
               资料原件</button>
           </div>
         </section>
+        <button type="button" id="lanternHome" aria-haspopup="dialog"></button>
         <button class="resume hidden" id="resumeCard"><span>接着背</span><b></b><i>›</i></button>
         <!-- Live Fuzzy Sub-Knowledge-Point Quick Banner -->
         <div id="fuzzyMiniBanner" class="fuzzy-mini-banner hidden">
@@ -220,6 +222,7 @@
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             <div class="study-right-tools">
+              <button type="button" id="lanternStudy" aria-haspopup="dialog"></button>
               <button id="btnShuffleDeck" class="mini-icon-btn" title="打乱顺序" aria-label="打乱顺序">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
               </button>
@@ -689,7 +692,7 @@
             <div class="about-brand">
               <img src="seal.svg" alt="小研舟" class="about-logo" />
               <div>
-                <strong>小研舟 1.6.1</strong> · 四科离线背诵<br/>
+                <strong>小研舟 1.7.0</strong> · 四科离线背诵<br/>
                 48 道考点快测 · 4 份原件共 150 页<br/>
                 <span id="aboutCoverage"></span>
               </div>
@@ -805,6 +808,7 @@
   <script src="exam-study.js"></script>
   <script src="data/quiz.js"></script>
   <script src="progress-import.js"></script>
+  <script src="lantern.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

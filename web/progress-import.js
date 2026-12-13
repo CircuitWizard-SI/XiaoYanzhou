@@ -1,7 +1,7 @@
 (function (exports) {
   "use strict";
 
-  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews", "quizResults"];
+  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews", "quizResults", "lanterns"];
   const archivedFields = ["status", "starred", "fuzzyItems", "notes", "reviews"];
   const owns = (obj, name) => Object.prototype.hasOwnProperty.call(obj, name);
   const maxLength = 2 * 1024 * 1024;
@@ -164,7 +164,7 @@
     }
 
     const stationById = new Map(stations.map((station) => [station.id, station]));
-    const backup = { quizResults: {}, status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
+    const backup = { lanterns: {}, quizResults: {}, status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
       archivedProgress: readArchive(source.archivedProgress), markLayoutVersion: layout };
     let skipped = 0;
     let archived = 0;
@@ -174,7 +174,12 @@
       for (const [key, value] of Object.entries(source[field] || {})) {
         const knownId = cards.has(key) || stationById.has(key) || extraIds.has(key);
         const canonicalId = cards.has(key) ? key : canonicalCardId(key, cards, aliases) || (knownId ? key : "");
-        if (field === "quizResults" && cards.has(key) && typeof value === "boolean" && exports.QUICK_QUIZ?.some(([id]) => id === key)) {
+        if (field === "lanterns") {
+          const date = key.slice(0, 10), id = key.slice(11);
+          if (key[10] === ":" && exports.SpacedReview.validDay(date) && cards.has(id) &&
+              Number.isInteger(value) && value > 0 && value <= 7) backup.lanterns[key] = value;
+          else skipped++;
+        } else if (field === "quizResults" && cards.has(key) && typeof value === "boolean" && exports.QUICK_QUIZ?.some(([id]) => id === key)) {
           backup.quizResults[key] = value;
         } else if (field === "status" && knownId && ["mastered", "fuzzy", "weak"].includes(value)) {
           backup.status[key] = value;
@@ -331,7 +336,11 @@
       const entries = { ...before };
       changes[field] = 0;
       for (const [key, value] of Object.entries(backup[field])) {
-        if (!owns(before, key) || (field === "dailyLog" && value > before[key])) {
+        if (field === "lanterns") {
+          const bits = (before[key] || 0) | value;
+          if (bits !== before[key]) changes[field]++;
+          entries[key] = bits;
+        } else if (!owns(before, key) || (field === "dailyLog" && value > before[key])) {
           entries[key] = value;
           changes[field]++;
         }

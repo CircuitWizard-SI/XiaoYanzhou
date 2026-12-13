@@ -15,6 +15,10 @@
 
 原版基线为研舟 [`df41399`](https://github.com/CircuitWizard-SI/Yanzhou-Study/tree/df41399fee5024ef40b449eab5e7f1c0018ccab7)。GitHub 的同账号 fork 请求返回了原仓库，因此这里以该提交的源码为基线，独立保存小研舟的发布记录。
 
+## 1.7.0 小熊灯会
+
+首页点「小熊灯会」按学科玩，背诵时点卡组旁的小熊按本组玩。猜词和拼句直接从知识卡出题，支持提示、重练和标模糊。自评、快测和游戏一起点亮花灯，累计解锁小熊贴纸。[玩法说明](docs/releases/v1.7.0.md)
+
 ## 1.6.1 政治一页纸勘误
 
 [校订说明](docs/releases/v1.6.1.md) · 第 008 条只背从自然界中分化出人类社会、从客观世界中分化出主观世界。校订依据见卡片揭晓后的出处，内置旧提纲保留原件。重新生成卡片时，`scripts/politics_review.py` 按原条目校订，运行 `node scripts/check_study.cjs` 核对易错项。

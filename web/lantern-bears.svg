@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 100" stroke="#653428" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#f7bb76">
+<defs>
+ <g id="panda">
+  <circle cx="21" cy="35" r="15"/><circle cx="79" cy="35" r="15"/>
+  <circle cx="21" cy="35" r="8" fill="#e98863" stroke="none"/><circle cx="79" cy="35" r="8" fill="#e98863" stroke="none"/>
+  <path d="M16 61Q17 24 50 24T84 61C94 100 6 100 16 61Z"/>
+  <path stroke="#ff8674" stroke-width="7" d="M25 66h6m38 0h6"/>
+  <ellipse cx="50" cy="67" rx="15" ry="12" fill="#fff3d5" stroke="none"/>
+  <path fill="#653428" d="M46 62q4-3 8 0l-4 4Z"/>
+  <path d="M44 68q3 4 6-2 3 6 6 2" fill="none"/>
+ </g>
+ <g id="eyes" fill="#502d27" stroke="none"><ellipse cx="34" cy="55" rx="3.6" ry="5"/><ellipse cx="66" cy="55" rx="3.6" ry="5"/></g>
+ <path id="smile" d="M29 56q5-9 10 0m22 0q5-9 10 0" fill="none" stroke-width="4"/>
+ <g id="blossom" fill="#ffaba2"><path d="M0-11C-11-26-26-7-14 1Q-29 14-9 16Q0 34 9 16C31 16 24 0 15 0Q24-22 0-11Z"/><circle r="7" fill="#ffdc69"/></g>
+ <path id="leaf" d="M50 26Q27 29 24 9Q50 4 50 26Q56 8 75 8Q69 28 50 26Z" fill="#80c19b"/>
+ <g id="star" fill="#ffd668"><path d="m0-16 6 10 12 2-9 9 2 12L0 11l-11 6 2-12-9-9 12-2Z"/></g>
+</defs>
+<use xlink:href="#panda"/><use xlink:href="#eyes"/><use xlink:href="#leaf"/>
+<g transform="translate(100)" fill="#ffdec0"><use xlink:href="#panda"/><use xlink:href="#smile"/><use xlink:href="#blossom" transform="translate(72 26) rotate(25) scale(.83)"/><use xlink:href="#blossom" transform="translate(34 87) scale(.48)"/></g>
+<g transform="translate(200)" fill="#725344"><use xlink:href="#panda"/><path fill="#fff5da" d="M16 61Q17 24 50 24T84 61C94 100 6 100 16 61Z"/><g fill="#71504a" stroke="none"><ellipse cx="32" cy="55" rx="10" ry="9"/><ellipse cx="68" cy="55" rx="10" ry="9"/></g><path d="M32 52v5m36-5v5" stroke="#fff9d9" stroke-width="4"/><path d="M45 65q5-4 10 0l-5 4Z" fill="#55362f"/><path d="m50 69v3m-5 0q5 4 10 0" fill="none"/><use xlink:href="#leaf" transform="rotate(-17 50 26)"/></g>
+<g transform="translate(300)"><use xlink:href="#panda"/><use xlink:href="#eyes"/><path d="M30 34Q19 5 51 6T71 34Z" fill="#ff913b"/><path d="M47 13q8-16 20-9Q64 16 47 13Z" fill="#64b887"/><path d="M28 34q22 7 45 0" stroke="#fd5e39" stroke-width="6"/><use xlink:href="#star" transform="translate(77 79) scale(.65)"/></g>
+<g transform="translate(400)" fill="#cf8c5b"><use xlink:href="#panda"/><use xlink:href="#smile"/><path d="M23 31Q8 14 35 13Q52-4 68 13C99 9 84 46 65 38Q47 54 36 38Q22 46 23 31Z" fill="#fff9e3"/><ellipse cx="50" cy="24" rx="13" ry="11" fill="#ffbb32"/></g>
+<g transform="translate(500)" fill="#f6c785"><use xlink:href="#panda"/><use xlink:href="#eyes"/><path d="M23 32 29 8Q50 2 71 8L77 32Q50 25 23 32Z" fill="#52677b"/><path d="M22 33Q50 26 78 33" stroke-width="7"/><path d="M49 25v7" stroke="#ffcf68" stroke-width="6"/><g fill="none"><circle cx="33" cy="55" r="12"/><circle cx="67" cy="55" r="12"/><path d="M45 55q5-4 10 0"/></g></g>
+<g transform="translate(600)" fill="#fff3db"><path d="M30 37C-4 0 29-12 42 33M58 33C78-12 102 3 70 37" fill="#ffe2d5"/><use xlink:href="#panda"/><use xlink:href="#smile"/><path d="M22 37Q49 24 78 37" stroke="#e49556" stroke-width="6"/><use xlink:href="#star" transform="translate(50 31) scale(.72)"/></g>
+<g transform="translate(700)"><use xlink:href="#panda"/><use xlink:href="#eyes"/><path d="M9 52Q0 23 20 14Q31 7 47 18Q68 4 80 14Q99 23 91 52L71 43H29Z" fill="#ea5141"/><g fill="#fff5d1"><circle cx="27" cy="29" r="14"/><circle cx="73" cy="29" r="14"/></g><path stroke-width="11" d="M30 30h1m38 0h1"/><use xlink:href="#blossom" transform="translate(50 15) scale(.59)"/><path d="M36 43q14-14 28 0l-14 6Z" fill="#ffc33f"/></g>
+</svg>

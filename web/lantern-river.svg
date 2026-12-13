@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 200" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#632638"/><stop offset=".65" stop-color="#c85c3d"/><stop offset="1" stop-color="#ffba63"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#ed9542"/><stop offset="1" stop-color="#ac3f37"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#ffd670"/><stop offset="1" stop-color="#ffc057" stop-opacity="0"/></radialGradient>
+ <linearGradient id="fade"><stop stop-color="#782530"/><stop offset=".7" stop-color="#792630" stop-opacity="0"/></linearGradient>
+ <g id="roof"><path fill="#6d2b32" d="M0 0Q34-3 42-16Q51-3 84 0L76 6H8Z"/><path d="M6 0Q32-3 42-14Q52-3 78 0" stroke="#ffc163" fill="none" stroke-width="2"/><path fill="#903530" d="M15 6h54v18H15z"/><path stroke="#ffd778" stroke-width="5" d="M24 8v11m11-11v11m13-11v11m11-11v11"/></g>
+ <g id="lamp"><circle r="31" fill="url(#halo)"/><rect x="-8" y="-12" width="16" height="21" rx="4" fill="#ffa955" stroke="#ec6641"/><path d="M-6 9H6M0 9v6" stroke="#ffce68" stroke-width="2"/></g>
+ <path id="spark" d="M0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0Q0 0 0-7" fill="#ffeaa4"/>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v200H0z"/>
+<circle cx="474" cy="74" r="106" fill="url(#halo)"/><circle cx="474" cy="74" r="48" fill="#ffdc8b"/>
+<path d="M0 143Q61 90 117 118T275 123T387 100T506 112L601 63L640 69V170H0Z" fill="#ba5541"/>
+<path d="M0 151Q74 107 135 131T278 134T401 138T548 127L640 92V177H0Z" fill="#943941"/>
+<g transform="translate(571 43)"><path d="M0 0V-23" stroke="#582431" stroke-width="4"/><use xlink:href="#roof" transform="translate(-25) scale(.6)"/><use xlink:href="#roof" transform="translate(-31 19) scale(.74)"/><use xlink:href="#roof" transform="translate(-37 42) scale(.88)"/><use xlink:href="#roof" transform="translate(-42 69)"/><use xlink:href="#roof" transform="translate(-50 98) scale(1.2)"/></g>
+<path d="M0 154Q200 168 411 152T640 149V200H0Z" fill="url(#water)"/>
+<path d="M428 160h86m-72 6h97m-133 8h91m-37 8h57m-82 9h39m-161-22h40m-88 14h85m206-7h39m-12 11h29" stroke="#ffc772" stroke-linecap="round" stroke-width="3" opacity=".85"/>
+<path d="M0 0h640v200H0z" fill="url(#fade)"/>
+<use xlink:href="#spark" x="315" y="44"/><use xlink:href="#spark" x="407" y="26"/><use xlink:href="#spark" x="535" y="62"/><use xlink:href="#spark" x="352" y="126"/><use xlink:href="#spark" x="616" y="14"/>
+<use xlink:href="#lamp" transform="translate(373 59) rotate(-11) scale(.8)"/><use xlink:href="#lamp" transform="translate(617 68) rotate(12)"/><use xlink:href="#lamp" transform="translate(523 25) scale(.47)"/>
+<path d="M0 4Q53 63 114 4Q177 51 223 0" fill="none" stroke="#f3a14e" stroke-width="1.5" opacity=".5"/>
+</svg>

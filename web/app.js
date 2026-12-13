@@ -132,6 +132,7 @@
     return {
       status: {},
       quizResults: {},
+      lanterns: {},
       lastRead: {},
       starred: {},
       fuzzyItems: {},
@@ -390,6 +391,39 @@
   }
 
   const renderRichText = window.Typeset.render;
+  const lantern = window.Lantern.create({
+    state: () => progress, day: todayKey, cards: practiceCards, save: persist,
+    shuffle: shuffleArray, haptic: Bridge.haptic, closeSheet: closeDeckModal,
+    openSheet(title) {
+      el.deckModal.classList.add("lf-open");
+      showDeckModal(title);
+    },
+    scope() {
+      if (ui.tab === "study" && ui.deck.length) {
+        return { cards:ui.deck.map(id => cardById.get(id)).filter(Boolean),
+          current:ui.deck[ui.deckIndex], label:"本组卡片 · 当前优先" };
+      }
+      return { cards:cardsBySubj[ui.subject], label:quizSubjects[ui.subject] + " · 薄弱优先" };
+    },
+    mark({card, item, key, qi}) {
+      toggleFuzzyItem({ key, cardId:card.id, subject:card.subject, cardTitle:card.title,
+        label:"第 " + (qi + 1) + " 条", q:item.q, snippet:stripClozeRaw(item.a).slice(0,60) });
+      if (ui.tab === "home") renderHome();
+      else if (ui.tab === "study") {
+        const current = ui.deck[ui.deckIndex];
+        renderReviewCardMeta(current);
+        if (current !== card.id) return;
+        const row = $("cardBlocks").querySelector('[data-fkey="' + key + '"]');
+        const button = row?.querySelector("[data-sfuzzy-qa]");
+        if (button) {
+          const marked = !!progress.fuzzyItems[key];
+          row.classList.toggle("is-sub-fuzzy", marked);
+          button.classList.toggle("active", marked);
+          button.textContent = marked ? "已标模糊" : "标模糊";
+        }
+      }
+    },
+  });
   document.querySelectorAll('#mathAssessmentLegend [data-assessment="NPC"], #btnExportProgress, #progressImport label, #progressImport > p:not([id]), .hot-chip').forEach(node => {
     node.innerHTML = renderRichText(node.textContent);
   });
@@ -640,7 +674,7 @@
     const card = cardById.get(id);
     const done = selected !== null;
     const answer = done ? `<div class="analysis" role="status">
-      <b>${selected === 0 ? "回答正确" : "正确答案为 " + renderRichText("ABCD"[options.indexOf(0)])}</b>
+      <b>${selected === 0 ? "回答正确" + (quizRound.lantern ? " · " + quizRound.lantern : "") : "正确答案为 " + renderRichText("ABCD"[options.indexOf(0)])}</b>
       <p>${renderRichText(explanation)}</p>
       <button class="chip-sm" data-action="source">原件第 ${card.sourcePdf.page} 页 ↗</button>
       <button class="chip-sm" data-action="recall">回看知识卡</button>
@@ -697,6 +731,7 @@
       const correct = quizRound.selected === 0;
       quizRound.score += Number(correct);
       progress.quizResults[id] = correct;
+      quizRound.lantern = correct ? lantern.earn(id, 2) : "";
       const today = todayKey();
       progress.dailyLog[today] = (progress.dailyLog[today] || 0) + 1;
       persist();
@@ -708,6 +743,7 @@
   });
 
   function renderHome() {
+    lantern.update();
     const subj = ui.subject;
     $("mathAssessmentLegend").classList.toggle("hidden", subj !== "math");
     document.documentElement.setAttribute("data-subject", subj);
@@ -1049,6 +1085,7 @@
   }
 
   function renderStudyCard() {
+    lantern.update();
     const mode = progress.prefs.maskMode || "cloze";
     document.querySelectorAll("#maskModeBar .mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === mode);
@@ -1382,6 +1419,7 @@
     const snap = lastGradeUndo;
     if (!snap) return;
     lastGradeUndo = null;
+    if (snap.lantern) lantern.undo(snap.cid, snap.tk);
     if (snap.prevStatus === undefined) delete progress.status[snap.cid];
     else progress.status[snap.cid] = snap.prevStatus;
     if (snap.prevReview === undefined) delete progress.reviews[snap.cid];
@@ -1435,6 +1473,7 @@
     };
 
     if (firstMark) plan.done.push(cid);
+    lastGradeUndo.lantern = lantern.earn(cid, 1, tk);
     progress.status[cid] = state;
     recordSpacedGrade(cid, state, tk);
     ui.reviewSession?.add(cid);
@@ -1448,7 +1487,7 @@
     const due = spacedReview.dueOn(progress.reviews[cid], exam);
     const nextReview = due ? due === tk ? " · 今天可重试" : ` · ${reviewDateLabel(due)}复习`
       : exam?.phase === "sprint" ? " · 考前复习已完成" : "";
-    showToast(feedback[state] + nextReview, undoLastGrade);
+    showToast(feedback[state] + nextReview + (lastGradeUndo.lantern ? " · " + lastGradeUndo.lantern : ""), undoLastGrade);
     let nextIndex = -1;
     if (progress.prefs.autoNext) {
       if (plan || ui.reviewSession) {
@@ -3018,6 +3057,7 @@
   }
 
   function closeDeckModal() {
+    el.deckModal.classList.remove("lf-open");
     el.deckModal.classList.add("hidden");
     $("deckModalFooter").classList.add("hidden");
     $("deckModalFooter").replaceChildren();
@@ -3212,6 +3252,7 @@
     const date = todayKey(now);
     if (dailyClockDate === date) return false;
     dailyClockDate = date;
+    lantern.update();
     if (prepareReviewExam(progress, date)) persist();
     checkExamCalendar();
     if (!el.deckModal.classList.contains("hidden")) {
@@ -4492,6 +4533,7 @@
       const changed = Object.values(changes).some(Boolean) || restoreStation || restoreStudyPlan;
       const summary = changed
         ? `将合并 ${changes.status} 条学习状态、${changes.starred} 条收藏、${changes.fuzzyItems} 条模糊小点、${changes.notes} 条笔记、${changes.dailyLog} 天的自检次数、${changes.reviews} 条复习计划、${changes.quizResults} 条快测记录。`
+          + (changes.lanterns ? `另有 ${changes.lanterns} 条点灯记录。` : "")
         : "没有新的进度可合并。";
       importStatus.textContent = summary
         + (changes.archivedProgress ? `另有 ${changes.archivedProgress} 条已退役资料的进度会归档，并随导出的 JSON 备份保留。` : "")
@@ -4521,6 +4563,7 @@
       return;
     }
     progress = result.progress;
+    lastGradeUndo = null;
     if (result.restoreConference) ui.conference.id = progress.prefs.conferenceId;
     syncManualExamInputs();
     if (result.restoreStation) selectMapStation(progress.prefs.mapIndex);
@@ -4542,6 +4585,9 @@
     progress.status = {};
     progress.lastRead = {};
     progress.quizResults = {};
+    progress.lanterns = {};
+    delete progress.prefs.lanternBear;
+    lastGradeUndo = null;
     quizRound = null;
     progress.starred = {};
     progress.fuzzyItems = {};

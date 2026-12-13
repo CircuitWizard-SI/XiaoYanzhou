@@ -99,3 +99,49 @@ for (const [id,, choices] of QUICK_QUIZ) if (id.startsWith("xy-politics-")) poli
 for (const text of politicsAnswers) {
   assert.doesNotMatch(text, /虚拟世界|反过来错|【误】|[✓✗❌]|一开始就坚持.*原则|一开始就明确提出|依靠中间势力|地主不分田|不再对地主分配土地|工资远小于|工资是劳动的价值|生产价格不再随|1952年左右.*工业化/);
 }
+
+// Both games must retain the exact reviewed answer and complete TeX tokens.
+// A card containing only a single formula can still participate in flower lanterns.
+require("../web/lantern.js");
+let guessCards = 0, sentenceCards = 0;
+for (const card of cards.values()) {
+  const questions = Lantern.questions(card);
+  if (questions.some(q=>q.slots.length)) guessCards++;
+  if (questions.some(q=>q.pieces.length)) sentenceCards++;
+  for (const q of questions) {
+    if (q.pieces.length) {
+      assert.equal(q.pieces.join(""),q.line);
+      assert(q.pieces.length >= 2 && q.pieces.length <= 5);
+      for (const piece of q.pieces) {
+        check(piece);
+        if (card.subject === "english") checkSlots(piece);
+      }
+    }
+    for (const {before, target, after} of q.slots) {
+      assert.equal((before+target+after).replace(/\s/g,""),q.line.replace(/\s/g,""));
+      for (const part of [before,target,after]) {
+        check(part);
+        if (card.subject === "english") checkSlots(part);
+      }
+    }
+  }
+}
+assert.equal(guessCards,cards.size);
+assert(sentenceCards >= 307);
+const sampleLog = { "2026-12-13:xy-politics-03-07":7,"2026-12-12:xy-math-03-01":1 };
+assert.deepEqual(Lantern.counts(sampleLog,"2026-12-13"), { total:4, today:3, unlocked:3 });
+assert.equal(Lantern.counts(sampleLog,"2026-12-14").today,0);
+console.log({ guessCards, sentenceCards });
+
+// A backup of a quiz on one device and a grade on another can both contribute.
+const imports = require("../web/progress-import.js");
+imports.SpacedReview = require("../web/spaced-review.js").SpacedReview;
+imports.ExamStudy = require("../web/exam-study.js").ExamStudy;
+const recordKey = "2026-12-13:xy-politics-03-07";
+const incoming = imports.ProgressImport.parse(JSON.stringify({lanterns: {
+  [recordKey]:6, "2026-02-31:xy-politics-03-07":1, "2026-12-13:invalid":1, "2026-12-12:xy-politics-03-07":8
+}}), cards, [], () => {}, 3);
+assert.equal(incoming.skipped,3);
+const combined = imports.ProgressImport.merge({prefs:{}, lanterns:{[recordKey]:1}},incoming);
+assert.deepEqual(combined.progress.lanterns,{[recordKey]:7});
+assert.equal(imports.ProgressImport.merge(combined.progress,incoming).changes.lanterns,0);
