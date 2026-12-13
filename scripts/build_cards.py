@@ -10,6 +10,7 @@ from circuit_handbook import CHAPTERS as CIRCUIT_CHAPTERS, HANDBOOK, MODULES as 
 from math_tiers import CALCULUS, EXISTING, LEGACY_QUESTION_SPLITS, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
 from politics_review import apply_reviews
+import recall_design
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,48 +119,6 @@ HEADERS = {
 }
 
 
-def mask_chinese(text):
-    """Mask whole punctuation-delimited clauses and preserve every source word."""
-    text = normalize(text).strip("• ")
-    if not text:
-        return ""
-    fragments = re.split(r"([；。])", text)
-    blanks = 0
-    result = []
-    for chunk in fragments:
-        if len(chunk) < 4 or blanks >= 5:
-            result.append(chunk)
-            continue
-        choices = list(re.finditer(r"[^：，、（【）】；。]+", chunk))
-        useful = [part for part in choices if len(part.group().strip()) >= 4]
-        if not useful:
-            result.append(chunk)
-            continue
-        start, end = next((part.span() for part in useful if part.start() and chunk[part.start()-1] == "："),
-                          max(useful, key=lambda part: len(part.group().strip())).span())
-        result.append(chunk[:start] + "{{" + chunk[start:end] + "|回忆要点}}" + chunk[end:])
-        blanks += 1
-    value = "".join(result)
-    return value if blanks else "{{" + value + "|回忆要点}}"
-
-
-def mask_english(text):
-    result = text
-    patterns = [
-        r"\b(?:practical job training|behind this shift lie|please be informed that|closely connected|"
-        r"as is (?:clearly|vividly) (?:illustrated|revealed|presented)|foremost among which are|"
-        r"look forward to|account for|rather than|compared with|may help explain)\b",
-        r"\b(?:Only by|Only when|should you|recommend|appreciate|invite|contribute|"
-        r"may have|in order to|would rather|it would be)\b",
-        r"\b[a-zA-Z]{7,}\b",
-    ]
-    for pattern in patterns:
-        if match := re.search(pattern, result, re.I):
-            start, end = match.span()
-            return result[:start] + "{{" + result[start:end] + "|升级表达}}" + result[end:]
-    return mask_chinese(result)
-
-
 def english_pairs(lines, top, bottom, page):
     """Use the vertical gaps in the original-sentence column to align the pairs."""
     base = sorted((box[1], value) for box, value in lines
@@ -181,7 +140,7 @@ def english_pairs(lines, top, bottom, page):
             raise ValueError(f"Missing English upgrade or reusable template on page {page}, y={y0}")
         answer, note_marker, explanation = upgraded.partition("（▷")
         pairs.append(dict(q=f"怎样升级这句话？{original}",
-                          a=mask_english(answer.strip()) + "\n" + "通用模板：" + mask_english(template.strip()),
+                          a=answer.strip() + "\n" + "通用模板：" + template.strip(),
                           reference=f"原件第 {page} 页", sourcePage=page,
                           **({"explanation": "提分点：" + explanation.strip().removesuffix("）")} if note_marker else {})))
     return pairs
@@ -196,7 +155,7 @@ def letter_templates(lines, top, bottom):
         answer = column_text(lines, 125, 577, y, end)
         cue, _, _ = label.partition(re.search(r"[A-Z①]", label).group())
         answer = answer.removeprefix(cue).strip()
-        items.append((f"小作文怎样写「{cue.strip()}」？", mask_english(answer)))
+        items.append((f"小作文怎样写「{cue.strip()}」？", answer))
     return items
 
 
@@ -227,10 +186,10 @@ def record(deck, subject, page, module, title, items, part="", type_="point", so
 def recall_answer(key, text):
     terms = TARGET_TERMS.get(key, ())
     if not terms:
-        return mask_chinese(text)
+        return normalize(text)
     pattern = re.compile("|".join(map(re.escape, terms)))
     result, count = pattern.subn(lambda match: "{{" + match.group() + "|关键词}}", text)
-    return result if count else mask_chinese(text)
+    return result if count else normalize(text)
 
 
 def split_numbered(text):
@@ -375,7 +334,7 @@ def build_text_decks(deck):
                             points[index] = answer
                         record(deck, "politics", number, module, event,
                                [(f"{event}在什么时候？", "{{" + date + "|纪年}}"),
-                                *((f"{event}：{q}", mask_chinese(a)) for q, a in zip(prompts, points))])
+                                *((f"{event}：{q}", normalize(a)) for q, a in zip(prompts, points))])
                         meetings.append(dict(id=f"xy-conf-{len(meetings)+1:02d}", event=event, date=date,
                                              place="", phase="革命与建设" if int(date[:4]) < 1978 else "改革与新时代",
                                              context="", points=points, contrast="", sourcePage=number))
@@ -402,14 +361,14 @@ def build_text_decks(deck):
                     elif module == "eng_templates" and re.match(r"^[1-8]\.", title):
                         items = letter_templates(lines, *bounds)
                     elif module == "eng_develop" and len(cells) == 4:
-                        items = [(f"{heading(title)}：{topic}", mask_chinese(answer)) for topic, answer in zip(
+                        items = [(f"{heading(title)}：{topic}", normalize(answer)) for topic, answer in zip(
                             ("开头怎么破题？", "中段怎样展开？", "末段怎样落地？"), cells[1:]) if answer]
                     elif module == "eng_vocab" and len(cells) == 5:
-                        items = [(f"题干中的 {title} 是什么意思？", mask_chinese(cells[1])),
+                        items = [(f"题干中的 {title} 是什么意思？", normalize(cells[1])),
                                  (f"{title} 和 {cells[2]} 在题干里怎样区分？",
-                                  mask_chinese(cells[2] + "：" + cells[3] + "。" + cells[-1]))]
+                                  normalize(cells[2] + "：" + cells[3] + "。" + cells[-1]))]
                     else:
-                        items = [(f"{heading(title)}可怎样表达或展开？", mask_english(cells[-1]))]
+                        items = [(f"{heading(title)}可怎样表达或展开？", cells[-1])]
                     record(deck, "english", number, module, title, items)
     for page, title, cue, related in mnemonics:
         record(deck, "politics", page, "pol_mnemonics", "口诀 · " + title,
@@ -452,7 +411,7 @@ def main():
     deck = {key: [] for key in MODULES}
     meetings = build_text_decks(deck)
     build_formula_decks(deck)
-    add_reviewed_cards(deck, record, mask_chinese, mask_english)
+    add_reviewed_cards(deck, record)
     for subject, cards in deck.items():
         deck[subject] = [card for card in cards if not card.get("retiredHeading")]
         if subject == "politics":
@@ -465,6 +424,7 @@ def main():
                 if suffix in SUPPLEMENT_ASSESSMENTS:
                     card["assessment"] = SUPPLEMENT_ASSESSMENTS[suffix]
         deck[subject].sort(key=lambda card: (list(MODULES[subject]).index(card["module"]), card["id"]))
+    splits = recall_design.prepare(deck)
     DATA.mkdir(parents=True, exist_ok=True)
     for subject in MODULES:
         modules = [dict(id=id_, subject=subject, name=title, short=title, desc=description,
@@ -474,7 +434,7 @@ def main():
         selector = subject.upper() + "_DATA"
         data = dict(modules=modules, cards=deck[subject])
         if subject == "politics":
-            data["legacyProgress"] = {"collectionVersion": 2, "version": 3, "fuzzyItems": {}}
+            data["legacyProgress"] = {"collectionVersion": 2, "version": 4, "fuzzyItems": {}, "splitQuestions": splits}
         if subject == "math":
             data["legacyQuestionSplits"] = LEGACY_QUESTION_SPLITS
         json_js(subject + ".js", selector, data)

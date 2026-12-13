@@ -145,3 +145,71 @@ assert.equal(incoming.skipped,3);
 const combined = imports.ProgressImport.merge({prefs:{}, lanterns:{[recordKey]:1}},incoming);
 assert.deepEqual(combined.progress.lanterns,{[recordKey]:7});
 assert.equal(imports.ProgressImport.merge(combined.progress,incoming).changes.lanterns,0);
+
+// Audit what the learner can see before the first tap, including title and topic.
+// A complete answer echoed in the prompt, a clue or the unmasked prose defeats recall.
+let rows = 0, fields = 0;
+for (const card of cards.values()) {
+  for (const item of card.blocks[0].items) {
+    const where = card.id + " " + item.q;
+    const blanks = StudyText.blanks(item.a);
+    rows++;
+    fields += blanks.length;
+    assert(blanks.length && item.q.trim(), where);
+    let visible = item.a;
+    for (const field of [...blanks].reverse()) {
+      visible = visible.slice(0, field.from) + "□" + visible.slice(field.end);
+    }
+    assert(!visible.includes("{{"), where);
+    const prompts = [card.title, item.topic, item.q, visible, ...blanks.map(f => f.cue)].filter(Boolean);
+    for (const {answer, cue} of blanks) {
+      assert(cue && !/^(回忆要点|升级表达)$/.test(cue), where);
+      assert(!answer.includes("\n"), where);
+      if (answer.length > 1) assert(!prompts.some(p => p.includes(answer)), where + " → " + answer);
+    }
+    if (card.module === "eng_upgrades") {
+      const [example, template] = item.a.split("\n通用模板：");
+      assert(StudyText.blanks(example).length && StudyText.blanks(template).length, where);
+    }
+  }
+}
+console.log({recallQuestions: rows, blanks: fields});
+
+// The entire label stays in the stem and outside the blank in the answer.
+const development = cards.get("xy-politics-11-11").blocks[0].items;
+const pairs = [
+  [["主体", "国内大循环"], ["关系", "国内国际双循环相互促进"]],
+  [["基本立足点", "满足国内需求"], ["战略基点", "扩大内需"], ["主线", "供给侧结构性改革"]],
+  [["最本质特征", "高水平自立自强"], ["关键", "经济循环畅通无阻"], ["战略支撑", "科技自立自强"]]
+];
+assert.equal(development.length, pairs.length);
+for (const [i, item] of development.entries()) {
+  const lines = item.a.split("\n");
+  assert.equal(lines.length, pairs[i].length);
+  pairs[i].forEach(([label, value], j) => {
+    assert(item.q.includes(label), item.q);
+    assert(lines[j].split("{{")[0].includes(label), lines[j]);
+    assert.deepEqual(StudyText.blanks(lines[j]).map(b => b.answer), [value]);
+  });
+}
+
+// Exercise migration, including a split followed by a renumbered question.
+const {migrateStudyMarks} = require("../web/legacy-marks.js");
+const layout = POLITICS_DATA.legacyProgress;
+const migrated = {markLayoutVersion: 3, fuzzyItems: {}};
+const targets = new Set();
+for (const [key, split] of Object.entries(layout.splitQuestions)) {
+  const cardId = key.split("::")[0];
+  for (const target of split.targets) {
+    assert(!targets.has(target), target);
+    assert(target.startsWith(cardId + "::qa::0::"), target);
+    targets.add(target);
+  }
+  migrated.fuzzyItems[key] = {cardId, key, ts: 123, q: split.question};
+}
+assert(migrateStudyMarks(migrated, cards, layout, StudyText.plain));
+assert.deepEqual(new Set(Object.keys(migrated.fuzzyItems)), targets);
+assert(!migrateStudyMarks(migrated, cards, layout, StudyText.plain));
+for (const [j, item] of development.entries()) {
+  assert.equal(migrated.fuzzyItems["xy-politics-11-11::qa::0::"+j].q, item.q);
+}

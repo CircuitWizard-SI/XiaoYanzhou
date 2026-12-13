@@ -205,7 +205,10 @@
     }, 0);
   });
 
-  const studyMarkLayout = { ...POL.legacyProgress, splitQuestions: MATH?.legacyQuestionSplits };
+  const studyMarkLayout = {
+    ...POL.legacyProgress,
+    splitQuestions: { ...MATH?.legacyQuestionSplits, ...POL.legacyProgress?.splitQuestions }
+  };
   const collectionVersion = studyMarkLayout.collectionVersion || 0;
   if ((progress.collectionVersion || 0) < collectionVersion) {
     progress = window.ProgressImport.migrateCurrent(progress, cardById, SHANHE?.stations || [],
@@ -1265,7 +1268,7 @@
                     <span class="qa-q-body">${it.topic ? "" : assessmentTag(it.assessment)}${renderRichText(question)}</span>
                     <button class="sub-fuzzy-btn${isFuz ? " active" : ""}" data-sfuzzy-qa="${bi}:${qi}" title="单独标此条为模糊">${isFuz ? "已标模糊" : "标模糊"}</button>
                   </div>
-                  <button type="button" class="qa-veil" data-qatoggle="${bi}-${qi}">先口头作答，轻触揭晓答案</button>
+                  <button type="button" class="qa-veil" data-qatoggle="${bi}-${qi}">先口答，轻触核对 ${window.StudyText.blanks(it.a).length} 处</button>
                   <div class="qa-a">${ansHtml}${guide}${reference}${isMnemonic
             ? mnemonicDecode(it.bridge || it.decode, true, "口诀展开", it.decode || "")
             : mnemonicDecode(it.decode, true, "核对原卡")}</div>

@@ -63,9 +63,9 @@ MEETING_DETAILS = {
 }
 
 
-def add_reviewed_cards(deck, record, mask, mask_english):
-    def add(subject, page, module, title, items, masking=mask):
-        record(deck, subject, page, module, title, [(q, masking(a)) for q, a in items])
+def add_reviewed_cards(deck, record):
+    def add(subject, page, module, title, items):
+        record(deck, subject, page, module, title, items)
 
     record(deck, "politics", 4, "daily_onepage", "033—034 政经计算：公式与两道例题", POL_EQUATIONS, type_="formula")
     add("politics", 6, "pol_xiao4_topics", "六大思维：辩证思维", [
@@ -99,21 +99,21 @@ def add_reviewed_cards(deck, record, mask, mask_english):
         ("如何从折线图或柱状图概括一段时间的趋势？", "As is vividly illustrated/revealed in the [bar/line] chart, [核心主体] experienced steady growth / climbed steadily / witnessed remarkable expansion from [年份1] to [年份2]."),
         ("如何用静态构成图点名领先项、突出对照？", "As is clearly presented in the [pie/bar] chart, [主题] displays marked differences in popularity/share, led by [第一项] ([数据]) and [第二项] ([数据]).\nThe most striking contrast is between [群体A] and [群体B]."),
         ("文字提示议论文怎样点出时代背景和争论？", "In the [digital/modern] age, [核心现象/工具] has made [某种行为] far easier to reach than ever before, sparking wide discussion."),
-    ], mask_english)
+    ])
     add("english", 20, "eng_templates", "大作文第二段：归因、对比与限制", [
         ("怎样用介词定语从句列出两项原因？", "Several factors account for this encouraging/noteworthy trend, foremost among which are [原因一] and [原因二]."),
         ("怎样用完全倒装指出宏观因素和现实考量？", "Behind this shift lie both [宏观因素] and [现实考量] that [群体] must weigh."),
         ("怎样写两个因素相互促进？", "Closely connected, these two leading [factors/benefits] naturally support and strengthen each other in practice.\nRather than conflicting with each other, [A] and [B] actually complement each other well."),
         ("怎样用三种句型表达底线、审慎归因或利弊并存？", "Nevertheless, the low share of [次要项] does not mean that [群体] ignore [次要项]; rather, they treat [它] as a baseline.\n[A] may help explain this gap, although the chart alone cannot establish its causes.\nWhile [A] may strengthen [好处], it also [代价/局限]."),
         ("怎样突出基础任务与高阶能力的对比？", "One can [完成基础任务] independently, yet genuine [高阶能力] demands [要素1, 2, and 3]. In this way, [主题] becomes an essential part of [目标] rather than an empty label."),
-    ], mask_english)
+    ])
     add("english", 20, "eng_templates", "大作文第三段：多主体行动", [
         ("怎样写兼顾需求的目标和可执行的对策？", "The goal is to broaden [积极选择] while fully respecting [群体需求].\n[主体], meanwhile, can help by [具体做法] instead of [低效做法].\nBy [doing A], [主体] can [改善B]."),
-    ], mask_english)
+    ])
     add("english", 21, "eng_templates", "大作文结尾：Only when / Only by", [
         ("Only when 怎样引出实现目标的条件？", "Only when [条件] can/does [主体] truly realize its value / serve [目标]."),
         ("Only by 怎样引出具体改善路径？", "Only by turning [信息/趋势] into [实际行动] can future progress truly improve [public well-being / 个人成长]."),
-    ], mask_english)
+    ])
     add("english", 22, "eng_develop", "小作文三步展开法", [
         ("小作文首、中、尾各写什么？", "首段亮明身份和写信目的；中段展开题干两点，各写是什么及理由或时间、地点等具体细节；尾段给期待、补救或联系方式，并礼貌收尾。"),
     ])
