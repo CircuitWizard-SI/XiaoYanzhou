@@ -126,7 +126,7 @@
     },
   };
 
-  const todayKey = spacedReview.dateKey;
+  const todayKey = spacedReview.studyDay;
 
   function defaultProgress() {
     return {
@@ -1080,7 +1080,7 @@
       (plan.extra.length ? ` · 补充 ${extraDone}/${plan.extra.length}` : "");
     $("dailyStudyHint").textContent = baseComplete && !hasRemaining
       ? "所选范围已全部抽出"
-      : "每天 00:00 刷新";
+      : `每天 ${spacedReview.resetLabel} 刷新`;
     $("btnDailySupplement").classList.toggle("hidden", !hasRemaining);
   }
 
@@ -2579,10 +2579,21 @@
     const entries = reviewEntries("all", plan);
     const dueCount = entries.filter((entry) => entry.due <= today).length;
     $("heroTodayNum").textContent = progress.dailyLog[today] || 0;
+    renderCalendarHeading();
+    $("reviewHomeNote").textContent = dueCount ? `待复习 ${dueCount} 张` : "记忆曲线";
+  }
+
+  function calendarExam() {
+    return spacedReview.examPlan(progress.prefs, spacedReview.dateKey());
+  }
+
+  function renderCalendarHeading() {
+    const now = new Date();
+    const plan = calendarExam();
+    if (ui.tab === "home" && !ui.subview) el.topbarSub.textContent = `${now.getMonth()+1} 月 ${now.getDate()} 日  ·  星期${"日一二三四五六"[now.getDay()]}`;
     $("examDate").textContent = plan ? `${Number(plan.start.slice(0, 4)) + 1} 考研 · ${reviewDateLabel(plan.start)}` : "四科备考";
     $("examCountdown").innerHTML = !plan ? "今日学习" : plan.days > 0
       ? `距初试还有 <strong>${plan.days}</strong> 天` : "初试加油";
-    $("reviewHomeNote").textContent = dueCount ? `待复习 ${dueCount} 张` : "记忆曲线";
   }
 
   function renderExamSchedule(plan) {
@@ -2609,11 +2620,11 @@
     checkingExamCalendar = false;
     $("btnSyncExamCalendar").disabled = false;
     const dates = spacedReview.parseExamAnnouncement(html);
-    const today = todayKey();
+    const today = spacedReview.dateKey();
     const previous = spacedReview.readExam(progress.prefs.syncedExam);
     if (dates && dates.end >= today && (!previous || dates.start.slice(0, 4) >= previous.start.slice(0, 4))) {
       progress.prefs.syncedExam = dates;
-      prepareReviewExam(progress, today);
+      prepareReviewExam(progress);
       persist();
       refreshExamView();
       if (showExamSyncResult) $("examCalendarStatus").textContent = `研招网初试日期已同步 · ${reviewDateLabel(dates.start)}`;
@@ -2626,7 +2637,7 @@
 
   function checkExamCalendar(manual = false) {
     if (checkingExamCalendar) return;
-    const today = todayKey();
+    const today = spacedReview.dateKey();
     const native = window.AndroidBridge && typeof window.AndroidBridge.fetchExamCalendar === "function";
     const last = progress.prefs.lastExamCheck;
     if (!manual && (!native ||
@@ -2667,7 +2678,7 @@
     const start = $("manualExamStart").value;
     const end = $("manualExamEnd").value || start;
     const dates = spacedReview.readExam({ start, end });
-    if (!dates || end < todayKey()) {
+    if (!dates || end < spacedReview.dateKey()) {
       $("examCalendarStatus").textContent = "请填写尚未结束的初试日期，首日和末日需相隔 0–4 天。";
       return;
     }
@@ -2690,7 +2701,7 @@
   function renderReviewDashboard() {
     const today = todayKey();
     const plan = spacedReview.examPlan(progress.prefs, today);
-    renderExamSchedule(plan);
+    renderExamSchedule(calendarExam());
     const entries = reviewEntries(ui.reviewSubject, plan);
     const due = reviewDueToday(entries, today, plan);
     const late = entries.filter((entry) => entry.due < today).length;
@@ -2802,6 +2813,13 @@
     el.mainView.scrollTop = 0;
   }
 
+  function renderPlanDeadline() {
+    const exam = calendarExam();
+    $("studyPlanDeadline").textContent = examStudy.hasUpcomingExam(exam)
+      ? `初试 ${reviewDateLabel(exam.start)} · 还有 ${exam.days} 天`
+      : exam?.phase === "exam" ? "初试期间 · 考前计划已结束" : "待确认初试日期";
+  }
+
   function renderStudyPlan() {
     const snapshot = studyPlanSnapshot();
     const { today, exam, plan, cards, fresh, due, seen } = snapshot;
@@ -2810,9 +2828,7 @@
     $("btnPlanExamDate").classList.toggle("hidden", canPlan);
     $("btnConfigurePlan").classList.toggle("hidden", !canPlan);
     $("btnConfigurePlan").textContent = snapshot.active ? "调整模块" : "选择模块";
-    $("studyPlanDeadline").textContent = canPlan
-      ? `初试 ${reviewDateLabel(exam.start)} · 还有 ${exam.days} 天`
-      : exam?.phase === "exam" ? "初试期间 · 考前计划已结束" : "待确认初试日期";
+    renderPlanDeadline();
     $("studyPlanSummary").textContent = snapshot.active
       ? `首轮已背 ${seen}/${cards.length} 张 · ${plan.modules.length} 个模块`
       : canPlan ? "选择想在考前背完的模块，自动排出每天的新背和复习。"
@@ -2996,8 +3012,6 @@
       if (el.brandLogo) el.brandLogo.classList.toggle("hidden", ui.tab !== "home");
       if (ui.tab === "home") {
         el.topbarTitle.textContent = "小研舟";
-        const now = new Date();
-        el.topbarSub.textContent = `${now.getMonth()+1} 月 ${now.getDate()} 日  ·  星期${"日一二三四五六"[now.getDay()]}`;
         renderHome();
       } else if (ui.tab === "quiz") {
         el.btnBack.classList.remove("hidden");
@@ -3130,7 +3144,7 @@
       const count = Math.min(DAILY_TARGET, dailyCards(scope).length);
       const plan = currentDailyPlan(scope);
       $("dailyModuleSummary").textContent = count
-        ? `已选 ${scope.modules.length} 个模块 · 今日 ${plan?.base.length ?? count} 张 · 00:00 刷新`
+        ? `已选 ${scope.modules.length} 个模块 · 今日 ${plan?.base.length ?? count} 张 · ${spacedReview.resetLabel} 刷新`
         : "请至少选择一个模块";
       $("btnStartDaily").disabled = !count;
       $("btnStartDaily").textContent = plan ? "继续今日抽背" : "开始今日抽背";
@@ -3243,15 +3257,28 @@
     showDeckModal("补充背诵");
   }
 
+  let calendarDate = spacedReview.dateKey();
   let dailyClockDate = todayKey();
   let dailyClockTimer;
   function refreshDailyClock() {
     const now = new Date();
     const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
     clearTimeout(dailyClockTimer);
-    dailyClockTimer = setTimeout(refreshDailyClock, nextMidnight - now);
+    const nextChange = Math.min(nextMidnight, spacedReview.nextReset(now));
+    dailyClockTimer = setTimeout(refreshDailyClock, nextChange - now);
+
+    // Midnight only changes calendar labels. Keep the current deck and check-in until reset.
+    const previousCalendarDate = calendarDate;
+    calendarDate = spacedReview.dateKey(now);
     const date = todayKey(now);
-    if (dailyClockDate === date) return false;
+    if (dailyClockDate === date) {
+      if (calendarDate !== previousCalendarDate) {
+        if (ui.tab === "home" && !ui.subview) renderCalendarHeading();
+        else if (ui.tab === "stats") renderExamSchedule(calendarExam());
+        else if (ui.tab === "studyPlan") renderPlanDeadline();
+      }
+      return false;
+    }
     dailyClockDate = date;
     lantern.update();
     if (prepareReviewExam(progress, date)) persist();

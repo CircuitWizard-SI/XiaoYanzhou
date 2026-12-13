@@ -18,6 +18,20 @@
     return dateKey(new Date(year, month - 1, date + offset, 12));
   }
 
+  // Use local calendar boundaries so changing UTC offsets never shifts the reset hour.
+  const resetHour = 2;
+  const resetLabel = String(resetHour).padStart(2, "0") + ":00";
+
+  function studyDay(now = new Date()) {
+    const day = dateKey(now);
+    return now.getHours() < resetHour ? plusDays(day, -1) : day;
+  }
+
+  function nextReset(now = new Date()) {
+    const offset = now.getHours() < resetHour ? 0 : 1;
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, resetHour);
+  }
+
   function validDay(day) {
     return typeof day === "string" && /^[1-9]\d{3}-\d{2}-\d{2}$/.test(day) && plusDays(day, 0) === day;
   }
@@ -175,6 +189,6 @@
 
   function byRisk(a, b) { return priority[a.grade] - priority[b.grade] || compare(a, b); }
 
-  exports.SpacedReview = { dateKey, plusDays, daysBetween, read, grade, seed, compare, byRisk, validDay,
+  exports.SpacedReview = { dateKey, studyDay, nextReset, resetLabel, plusDays, daysBetween, read, grade, seed, compare, byRisk, validDay,
     officialUrl, readExam, examPlan, dueOn, prepareSprint, parseExamAnnouncement };
 })(typeof module === "object" && module.exports ? module.exports : window);
