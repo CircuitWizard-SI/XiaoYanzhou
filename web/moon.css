@@ -1,0 +1,55 @@
+/* The river fits both portrait WebViews and split-screen tablets. */
+.lf .moon-ticket,.moon .moon-intro {
+  position:relative; display:block; overflow:hidden; width:100%; margin:12px 0;
+  text-align:left; padding:16px; color:#fff6d6; font-family:var(--font-serif);
+  background:linear-gradient(105deg,#281537 1%,#612342f7 35%,transparent 76%),url(lantern-river.svg) center / 100% 100%;
+  border:1px solid #f2b660; border-radius:17px; box-shadow:inset 0 0 0 3px #ffd86e1c;
+}
+.moon-ticket strong,.moon-intro b { font-size:22px; letter-spacing:2px; }
+.moon-ticket span:first-child { display:block; color:#ffd585; font-size:12px; }
+.lf .moon-ticket small { display:block; font-size:12px; color:#ffedc0; }
+.moon-ticket::after { content:""; position:absolute; right:11%; top:10%; bottom:6%; width:31%; background:url(junk.svg) no-repeat center / contain; filter:drop-shadow(1px 5px 5px #49212d85); }
+.lf .moon small { color:inherit; font-size:12.5px; line-height:1.45; font-weight:500; }
+.moon button small { display:block; margin-top:3px; }
+.moon .moon-intro p { max-width:66%; margin:6px 0 0; }
+.moon-row,.moon-hud,.moon-pad { display:flex;align-items:center;justify-content:space-between;gap:6px; }
+.moon-brief,.moon-box,.moon-options { margin:14px 0; }
+.moon-brief p,.moon-box p { font-size:15px; }
+.moon-box { padding:12px 15px; border-radius:14px; border:1px solid var(--border); background:var(--surface-prompt); }
+.moon-box h3 { font-size:18px; line-height:1.62; }
+.moon-box details { border-top:1px dashed var(--border); margin:12px 0; padding:9px 0; }
+.moon-pair { display:flex; gap:10px; margin:10px 0; }
+.moon-pair button { flex:1; min-width:0; }
+.lf .moon-go,.lf .moon-hard { background:linear-gradient(155deg,#b3452d,#872329); border-color:#9a3725; color:#fff8d8; padding:12px 8px; }
+.lf .moon-hard { background:linear-gradient(135deg,#45395b,#282547); border-color:#382445; }
+.lf .moon-sub { color:var(--accent-ink); font-size:14px; }
+.moon > .moon-go,.moon-box button { width:100%; margin:5px 0; }
+.moon-options { display:grid; gap:9px; }
+.moon-options button { text-align:left; min-width:0; line-height:1.6; }
+.moon-shop button { border-color:#e4ae63; background:linear-gradient(110deg,#fff6db,#ffdfaa); color:#672c1a; padding-left:17px; }
+.moon-shop button:nth-child(even) { border-color:#97c1af; color:#1d483d; background:linear-gradient(115deg,#ebfae5,#c7e7dc); }
+.moon-stage { border-radius:16px; overflow:hidden; background:#2e1936; color:#fff4c8; font-variant-numeric:tabular-nums; user-select:none; -webkit-user-select:none; }
+.moon-hud { padding:7px 12px; line-height:1.25; }
+.moon-hud b,.moon-hud small,.moon-hud strong { display:block; }
+.moon-hud b { color:#ff9985; letter-spacing:2px; }
+.moon-hud strong { font-size:19px; }
+.moon-stage .moon-sub { background:#593249; color:#ffdfa4; border-color:#a26861; }
+.moon-distance { height:4px; background:#724255; }
+.moon-distance i { display:block; height:100%; background:linear-gradient(90deg,#ff9a63,#fff295); transform-origin:left; }
+.moon-play { position:relative; background:#201427; }
+.moon-play canvas { display:block; width:100%; height:min(115vw,54vh,535px); height:min(115vw,54dvh,535px); touch-action:none; }
+.moon-flash { position:absolute; top:8%; left:50%; transform:translateX(-50%); white-space:nowrap; pointer-events:none; padding:5px 12px; font-size:14px; color:#fff1bf; background:#3d162bcf; border:1px solid #ffdd9d75; border-radius:22px; }
+.moon-flash:empty { display:none; }
+.moon-pad { padding:8px; touch-action:manipulation; }
+.moon-pad button { flex:1; font-size:14px; padding:10px 6px; }
+.moon-pad .moon-go { flex:1.65; background:#ffce6c; color:#682912; border-color:#ffdb8b; box-shadow:0 0 15px #ffa83475; }
+.moon-pad .moon-go:disabled { box-shadow:none; background:#492945; color:#ffdb93; border-color:#824554; opacity:1; }
+#deckModal.moon-open .modal-sheet { width:min(100%,540px); max-height:96vh; max-height:96dvh; }
+#deckModal.moon-open .modal-header { padding:6px 16px; }
+#deckModal.moon-open .modal-body { padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px)); }
+@media(max-height:540px) {
+  #deckModal.moon-open .modal-sheet { width:min(100%,415px); }
+  #deckModal.moon-open .modal-header { padding-block:0; }
+  .moon-play canvas { height:calc(92vh - 174px); height:calc(92dvh - 174px); }
+  .moon-hud,.moon-pad { padding-block:2px; }
+}

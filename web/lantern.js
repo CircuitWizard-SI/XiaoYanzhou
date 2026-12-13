@@ -89,7 +89,7 @@
     }
     function update() {
       const s = score();
-      home.innerHTML = bear(s.buddy)+'<span><b>小熊灯会</b><small>猜词 · 拼句 · 集贴纸</small></span>'+
+      home.innerHTML = bear(s.buddy)+'<span><b>小熊灯会</b><small>逐月飞舟 · 开船闯关</small></span>'+
         '<span class="lf-meter">'+lights(s.today)+'<small>今日点亮 '+s.today+' 盏</small></span><span aria-hidden="true">›</span>';
       study.innerHTML = bear(s.buddy)+'<b>'+s.today+'</b>';
       study.setAttribute("aria-label", "小熊灯会，今日点亮 "+s.today+" 盏，玩本组卡片");
@@ -120,11 +120,14 @@
     const btn = (key, label, cls = "") => '<button type="button" class="'+cls+'" data-lf="'+key+'">'+label+'</button>';
     const scene = (s, message) => '<div class="lf-scene"><span class="lf-boat">'+bear(s.buddy)+'</span><div>'+
       '<strong>'+message+'</strong>'+lights(s.today)+'<small>今日 '+s.today+' 盏　累计 '+s.total+' 盏</small></div></div>';
+    const voyage = root.MoonGame.create({body,show,menu,score,shuffle,state,save,mark,pool,earn,haptic,closeSheet});
     function menu(keepPosition = false) {
       round = null;
       const s = score();
       const message = s.today >= 5 ? "五灯齐亮，今晚真美！" : buddies[s.buddy]+"陪你点花灯";
-      show(scene(s,message)+'<div class="lf-row"><b>'+source.label+'</b><small>每轮最多 3 张</small></div>'+
+      show(btn("sail",'<span>掌舵闯关　·　四段航道</span><strong>逐月飞舟 ›</strong><small>躲礁收灯，靠岸答题改装</small>',"moon-ticket")+
+        '<div class="lf-row"><b>'+message+'</b><small>累计 '+s.total+' 盏</small></div>'+
+        '<div class="lf-row"><b>'+source.label+'</b><small>每轮最多 3 张</small></div>'+
         '<div class="lf-games">'+btn("pick",'<em class="lf-icon"></em><b>花灯猜词</b><small>选回原卡关键词</small>')+
         btn("build",'<em class="lf-icon"></em><b>拼句成舟</b><small>按原句排列碎片</small>')+'</div>'+
         '<p class="lf-note">自评一张卡、答对快测、闯关答对，各点一盏灯。每张卡每天每项只点一次。每日点亮五盏，累计的灯一直保留。</p>'+
@@ -239,6 +242,7 @@
       const b = e.target.closest("[data-lf]");
       if (!b || b.disabled || !body.contains(b)) return;
       const cmd = b.dataset.lf, i = Number(b.dataset.i);
+      if (cmd === "sail") return voyage.intro(source);
       if (cmd === "menu") return menu();
       if (cmd === "close") return closeSheet();
       if (cmd === "bear") { state().prefs.lanternBear = i; save(); update(); haptic(); return menu(true); }
@@ -276,7 +280,7 @@
       openSheet("小熊灯会");
     }
     home.onclick = study.onclick = open;
-    return {update, earn, undo};
+    return {update, earn, undo, stop: voyage.dispose};
   }
   root.Lantern = {create, counts, questions, splitLine};
 })(window);

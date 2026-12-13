@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 100" stroke="#653428" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#f7bb76">
+<svg width="800" height="100" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 100" stroke="#653428" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="#f7bb76">
 <defs>
  <g id="panda">
   <circle cx="21" cy="35" r="15"/><circle cx="79" cy="35" r="15"/>

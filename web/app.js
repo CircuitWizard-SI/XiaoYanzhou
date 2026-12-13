@@ -3057,6 +3057,7 @@
   }
 
   function closeDeckModal() {
+    if (el.deckModal.classList.contains("lf-open")) lantern.stop();
     el.deckModal.classList.remove("lf-open");
     el.deckModal.classList.add("hidden");
     $("deckModalFooter").classList.add("hidden");
@@ -4587,6 +4588,8 @@
     progress.quizResults = {};
     progress.lanterns = {};
     delete progress.prefs.lanternBear;
+    delete progress.prefs.ferryRecord;
+    delete progress.prefs.surgeRecord;
     lastGradeUndo = null;
     quizRound = null;
     progress.starred = {};
