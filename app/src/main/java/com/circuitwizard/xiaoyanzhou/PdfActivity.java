@@ -57,7 +57,7 @@ public final class PdfActivity extends Activity {
     private Library.Material active;
     private int pageNumber;
     private PageView pageView;
-    private TextView pageStatus, previous, next, loading, cards;
+    private TextView pageStatus, previous, next, loading, cards, correction;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -227,6 +227,10 @@ public final class PdfActivity extends Activity {
         toolbar.addView(cards, new LinearLayout.LayoutParams(-2, dp(42)));
         toolbar.addView(action("目录", this::chapters), new LinearLayout.LayoutParams(-2, dp(48)));
         root.addView(toolbar);
+        correction = label("", 13, FOREST, false);
+        correction.setBackgroundColor(0xfffff0d7);
+        correction.setPadding(dp(12), dp(5), dp(12), dp(5));
+        root.addView(correction);
 
         FrameLayout holder = new FrameLayout(this);
         pageView = new PageView(this, new PageView.Navigation() {
@@ -281,10 +285,24 @@ public final class PdfActivity extends Activity {
                 }).setNegativeButton("关闭", null).show();
     }
 
+    private String outlineNote(int page) {
+        switch (page) {
+            case 3: return "旧提纲勘误 · 008 只背前两项，010 普遍性寓于特殊性，014 所有权与控制权分离对应私人股份资本所有制。";
+            case 4: return "旧提纲提示 · 工资是劳动力的价值或价格。生产价格仍随价值变化，各部门利润与本部门剩余价值不一定相等。";
+            case 7: return "旧提纲提示 · 边疆危机早于甲午战败。郑观应主张君民共主。三民主义的三项名称是民族、民权、民生。";
+            case 8: return "旧提纲提示 · 抗日民族统一战线的方针是发展进步势力、争取中间势力、孤立顽固势力。";
+            case 9: return "旧提纲勘误 · 早期马克思主义者初步形成结合思想。1938 年明确提出中国化命题。“从一开始”对应改革开放的社会主义方向。";
+            default: return "";
+        }
+    }
+
     private void showPage(int page) {
         Library.Material material = active;
         if (material == null || page < 0 || page >= material.pages()) return;
         pageNumber = page;
+        String note = "politics-english".equals(material.id()) ? outlineNote(page + 1) : "";
+        correction.setText(note);
+        correction.setVisibility(note.isEmpty() ? View.GONE : View.VISIBLE);
         cards.setVisibility(linkedPages.contains(page + 1) ? View.VISIBLE : View.GONE);
         pageStatus.setText((page + 1) + " / " + material.pages());
         pageStatus.setContentDescription("跳页，第 " + (page + 1) + " 页，共 " + material.pages() + " 页");

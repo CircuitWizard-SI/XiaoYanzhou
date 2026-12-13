@@ -67,3 +67,35 @@ assert(!Typeset.render("a <img src=x>").includes("<img"));
 assert(Typeset.render("family’s").includes("tex-word"));
 assert.equal((Typeset.render("A 与 B，sin x").match(/class="katex"/g) || []).length, 3);
 console.log({ cards: cards.size, questions: QUICK_QUIZ.length, slots, expressionsChecked: expressions });
+
+// The handbook uses both red and black image crosses. Never put the marked
+// alternatives in a recall blank, even when an older PDF treats them as facts.
+const recall = (key, index = 0) => cards.get("xy-politics-" + key).blocks[0].items[index];
+const plainAnswer = item => item.a.replace(/\{\{([^|{}]+)\|[^{}]+\}\}/g, "$1").replace(/\s/g, "");
+assert.deepEqual(StudyText.blanks(recall("03-07").a).map(b => b.answer),
+  ["从自然界中分化出人类社会", "从客观世界中分化出主观世界"]);
+for (const [key, index, expected] of [
+  ["03-09", 0, /人类社会发展的一般规律寓于资本主义社会的特殊运行规律/],
+  ["03-14", 0, /私人股份资本所有制的特点是资本占有主体多元化.*所有权与控制权相分离/],
+  ["04-01", 0, /工资的本质是劳动力的价值或价格/],
+  ["04-06", 0, /自发调节社会收入的分配/],
+  ["04-09", 0, /生产价格仍随商品价值.*不一定相等/],
+  ["07-01", 1, /19世纪70至80年代.*边疆危机/],
+  ["07-02", 0, /郑观应.*君民共主/],
+  ["08-01", 3, /发展进步势力，争取中间势力，孤立顽固势力/],
+  ["08-04", 2, /1953至1957年.*重工业/],
+  ["08-05", 1, /和平赎买.*国家资本主义/],
+  ["09-01", 0, /限制富农/],
+  ["09-01", 3, /对地主也分给一份土地/],
+  ["09-04", 2, /毛泽东思想.*中国革命和建设.*中国特色社会主义理论体系.*改革开放以来/],
+  ["09-04", 3, /初步形成.*1938年.*六届六中全会.*改革开放从一开始就具有明确的社会主义方向/],
+]) {
+  const item = recall(key, index);
+  assert.match(plainAnswer(item), expected, key);
+  assert.match(item.reference, /《一页纸》/);
+}
+const politicsAnswers = POLITICS_DATA.cards.flatMap(c => c.blocks.flatMap(b => b.items || [])).map(plainAnswer);
+for (const [id,, choices] of QUICK_QUIZ) if (id.startsWith("xy-politics-")) politicsAnswers.push(choices[0]);
+for (const text of politicsAnswers) {
+  assert.doesNotMatch(text, /虚拟世界|反过来错|【误】|[✓✗❌]|一开始就坚持.*原则|一开始就明确提出|依靠中间势力|地主不分田|不再对地主分配土地|工资远小于|工资是劳动的价值|生产价格不再随|1952年左右.*工业化/);
+}

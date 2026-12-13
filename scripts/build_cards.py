@@ -9,6 +9,7 @@ from formula_cards import MATH, MATH_REVIEW, CIRCUIT, CIRCUIT_REVIEW
 from circuit_handbook import CHAPTERS as CIRCUIT_CHAPTERS, HANDBOOK, MODULES as HANDBOOK_MODULES
 from math_tiers import CALCULUS, EXISTING, LEGACY_QUESTION_SPLITS, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
+from politics_review import apply_reviews
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -454,6 +455,8 @@ def main():
     add_reviewed_cards(deck, record, mask_chinese, mask_english)
     for subject, cards in deck.items():
         deck[subject] = [card for card in cards if not card.get("retiredHeading")]
+        if subject == "politics":
+            apply_reviews(deck[subject])
         for card in deck[subject]:
             card["title"] = heading(card["title"])
             if subject == "politics":
