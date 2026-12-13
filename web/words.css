@@ -1,0 +1,89 @@
+#wordsHome,.wb-banner {
+  display:flex; gap:12px; align-items:center; text-align:left; width:100%; padding:13px 16px;
+  background:radial-gradient(circle at 90% 0%,#ffd1803b,transparent 40%),url(lantern-river.svg) center 62%/cover,#8d312c;
+  color:#fff7e3; text-shadow:0 1px 3px #57160d; border:1px solid #b46139; border-radius:20px;
+  box-shadow:inset 0 0 0 3px #ffe59b50,0 4px 10px #63200c1a;
+}
+#wordsHome { margin-top:12px; cursor:pointer; }
+#wordsHome b,.wb-banner b { font:800 19px/1.5 var(--font-serif); }
+#wordsHome strong { margin-left:auto; background:#fff1c8; color:#852f20; border-radius:25px; padding:8px 12px; font-size:14px; text-shadow:none; }
+#wordsHome small,.wb-banner small { display:block; font-size:13px; }
+.wb-open .modal-sheet { max-height:min(94vh,920px); max-height:min(94dvh,920px); max-width:720px; }
+.wb-open .modal-body { padding:14px 14px max(24px,env(safe-area-inset-bottom)); overscroll-behavior:contain; }
+.wb { flex:none; outline:none; line-height:1.6; font-size:16px; color:var(--text); }
+.wb :is(button,input,select,textarea) {
+  font:inherit; font-size:14px; color:inherit; padding:8px 12px; border-radius:14px; min-height:44px;
+  background:var(--surface-subtle); border:1px solid var(--border); cursor:pointer; min-width:0;
+}
+.wb :is(input,textarea) { font-size:16px; width:100%; cursor:text; }
+.wb :is(button,select) { font-weight:700; }
+.wb button:disabled { opacity:.55; cursor:default; }
+.wb button:active { transform:scale(.98); }
+.wb button[aria-pressed=true],.wb button.primary { background:linear-gradient(145deg,#b34f32,#892922); color:#fff6dc; border-color:#8f331f; }
+.wb :is(.wb-shelf,.wb-tools,.wb-actions,.wb-filters,.wb-grades,.wb-chips,.wb-metrics) {
+  display:flex; align-items:center; gap:7px; margin:10px 0; justify-content:space-between;
+}
+.wb .wb-shelf { margin-top:0; }
+.wb-shelf button,.wb-actions .primary,.wb-grades button,.wb-banner div { flex:1; }
+.wb .wb-banner button { background:#fff1c8; color:#852f20; line-height:1; }
+.wb small { display:block; font-size:13px; color:var(--text-sub); }
+.wb .wb-banner small { color:inherit; }
+.wb progress { width:100%; height:7px; display:block; accent-color:#d88631; margin:5px 0; border:none; border-radius:9px; overflow:hidden; }
+.wb progress::-webkit-progress-bar { background:#c4875450; }
+.wb progress::-webkit-progress-value { background:#ffbc55; }
+.wb details { margin:10px 0; color:var(--text-sub); font-size:14px; }
+.wb summary { cursor:pointer; padding:7px 0; }
+.wb-bands,.wb-years { display:grid; grid-template-columns:repeat(auto-fit,minmax(124px,1fr)); gap:7px; margin:10px 0; }
+.wb-years span { padding:6px 10px; background:var(--surface-subtle); border-radius:10px; }
+.wb-years b { display:block; color:var(--accent); }
+.wb-filters input { flex:1; }
+.wb .wb-chips { flex-wrap:wrap; gap:4px; justify-content:flex-start; }
+.wb-chips button { padding:5px 9px; min-height:36px; }
+.wb .assessment-tag { font-size:13px; }
+.wb p { margin:12px 0; }
+.wb p small { display:inline; }
+.wb .wb-row { display:flex; align-items:center; justify-content:space-between; text-align:left; width:100%; margin-top:7px; }
+.wb-row strong { font-size:clamp(14px,4vw,18px); }
+.wb-row span+span { text-align:right; }
+.wb-row small { font-size:12px; }
+.wb-card,.wb-end {
+  margin:15px 0; background:radial-gradient(ellipse at 50% 5%,#eebd6030,transparent 55%),var(--surface-subtle);
+  padding:16px; border-radius:24px; text-align:center; border:1px solid var(--border);
+  box-shadow:inset 0 0 0 4px var(--surface),0 6px 14px #8e4a1312;
+}
+.wb .wb-metrics { font-size:15px; justify-content:center; font-weight:700; margin-top:3px; }
+.wb-face,.wb-answer { display:grid; min-height:clamp(96px,20vh,186px); place-items:center; }
+.wb .wb-answer,.wb .wb-reveal { min-height:92px; border-top:1px dashed var(--border); }
+.wb .wb-reveal { width:100%; font-size:16px; color:var(--accent); background:var(--surface); }
+.wb-reveal .lf-bear { --size:41px; vertical-align:middle; margin-right:9px; }
+.wb-cn { font:700 23px/1.6 var(--font-serif); }
+.wb-en { font-size:min(8vw,var(--word-size)); color:var(--accent); }
+.wb-en .katex { font-size:1em; }
+.wb-grades button { font-size:16px; border:0; }
+.wb-grades small { color:inherit; }
+.wb-grades [data-word=weak] { color:#94292e; background:#ffe0e2; }
+.wb-grades [data-word=fuzzy] { color:#864211; background:#ffebbe; }
+.wb-grades [data-word=mastered] { color:#125842; background:#cef3df; }
+.wb-end button { display:block; margin:10px auto; width:min(100%,320px); }
+.wb-end .lf-bear { --size:94px; }
+.wb-import label,.wb-import a { display:block; padding:10px 0; color:var(--accent); }
+.wb-import textarea { height:150px; }
+.wb-import [hidden] { display:none; }
+@media (max-width:390px) {
+  .wb-open .modal-body { padding-inline:9px; }
+  #wordsHome,.wb-banner { padding:10px; gap:6px; }
+  #wordsHome small { font-size:12px; }
+  #wordsHome .lf-bear,.wb-banner .lf-bear { --size:40px; }
+  .wb :is(button,select) { padding-inline:7px; }
+  .wb-chips button { font-size:13px; }
+  .wb-row strong { font-size:13px; }
+  .wb-row small { font-size:12px; }
+  .wb-card { padding-inline:8px; }
+}
+@media (min-width:720px) {
+  .wb-open { align-items:center; }
+  .wb-open .modal-sheet { border-radius:24px; }
+  .wb-open .modal-body { padding:22px 28px 30px; }
+  .wb-chips button { flex:1; }
+  .wb .wb-row { padding:12px 18px; }
+}

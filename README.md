@@ -15,6 +15,10 @@
 
 原版基线为研舟 [`df41399`](https://github.com/CircuitWizard-SI/Yanzhou-Study/tree/df41399fee5024ef40b449eab5e7f1c0018ccab7)。GitHub 的同账号 fork 请求返回了原仓库，因此这里以该提交的源码为基线，独立保存小研舟的发布记录。
 
+## 1.9.0 英语刷词
+
+[更新说明](docs/releases/v1.9.0.md) · [统计口径](docs/wordbook.md) · 英语二新增 319 个真题翻译词，按年份查看整卷和翻译考频，双向抽背后单独安排复习。运行 `node scripts/check_words.cjs` 检查词表、评级和备份合并。
+
 ## 1.8.2 分点回背
 
 [更新说明](docs/releases/v1.8.2.md) · 在题干中列清要答的内容，保留对应关系的名称，分开揭晓答案。题库由 `scripts/build_cards.py` 和 `scripts/recall/` 下的逐题校订共同生成，运行 `node scripts/check_study.cjs` 检查遮挡、公式、题目拆分及旧标记迁移。

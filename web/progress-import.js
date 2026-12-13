@@ -1,7 +1,7 @@
 (function (exports) {
   "use strict";
 
-  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews", "quizResults", "lanterns"];
+  const fields = ["status", "starred", "fuzzyItems", "notes", "dailyLog", "reviews", "quizResults", "lanterns", "wordPages", "wordStars", "wordReviews"];
   const archivedFields = ["status", "starred", "fuzzyItems", "notes", "reviews"];
   const owns = (obj, name) => Object.prototype.hasOwnProperty.call(obj, name);
   const maxLength = 2 * 1024 * 1024;
@@ -164,7 +164,7 @@
     }
 
     const stationById = new Map(stations.map((station) => [station.id, station]));
-    const backup = { lanterns: {}, quizResults: {}, status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
+    const backup = { wordReviews: {}, wordStars: {}, wordPages: {}, lanterns: {}, quizResults: {}, status: {}, starred: {}, fuzzyItems: {}, notes: {}, dailyLog: {}, reviews: {},
       archivedProgress: readArchive(source.archivedProgress), markLayoutVersion: layout };
     let skipped = 0;
     let archived = 0;
@@ -174,7 +174,13 @@
       for (const [key, value] of Object.entries(source[field] || {})) {
         const knownId = cards.has(key) || stationById.has(key) || extraIds.has(key);
         const canonicalId = cards.has(key) ? key : canonicalCardId(key, cards, aliases) || (knownId ? key : "");
-        if (field === "lanterns") {
+        if (field === "wordPages" || field === "wordStars" || field === "wordReviews") {
+          if (!exports.WordStudy?.valid(key)) { skipped++; continue; }
+          if (field === "wordPages" && Number.isInteger(value) && value > 0 && value <= 10000) backup.wordPages[key] = value;
+          else if (field === "wordStars" && value === true) backup.wordStars[key] = true;
+          else if (field === "wordReviews" && exports.SpacedReview.read(value)) backup.wordReviews[key] = exports.SpacedReview.read(value);
+          else skipped++;
+        } else if (field === "lanterns") {
           const date = key.slice(0, 10), id = key.slice(11);
           if (key[10] === ":" && exports.SpacedReview.validDay(date) && cards.has(id) &&
               Number.isInteger(value) && value > 0 && value <= 7) backup.lanterns[key] = value;

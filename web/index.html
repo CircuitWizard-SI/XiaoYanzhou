@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="voyage.css" />
   <link rel="stylesheet" href="lantern.css" />
   <link rel="stylesheet" href="moon.css" />
+  <link rel="stylesheet" href="words.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -111,6 +112,7 @@
               资料原件</button>
           </div>
         </section>
+        <button type="button" id="wordsHome" class="hidden" aria-haspopup="dialog"></button>
         <button type="button" id="lanternHome" aria-haspopup="dialog"></button>
         <button class="resume hidden" id="resumeCard"><span>接着背</span><b></b><i>›</i></button>
         <!-- Live Fuzzy Sub-Knowledge-Point Quick Banner -->
@@ -693,7 +695,7 @@
             <div class="about-brand">
               <img src="seal.svg" alt="小研舟" class="about-logo" />
               <div>
-                <strong>小研舟 1.8.2</strong> · 四科离线背诵<br/>
+                <strong>小研舟 1.9.0</strong> · 四科离线背诵<br/>
                 48 道考点快测 · 4 份原件共 150 页<br/>
                 <span id="aboutCoverage"></span>
               </div>
@@ -813,6 +815,8 @@
   <script src="moon-art.js"></script>
   <script src="moon-game.js"></script>
   <script src="lantern.js"></script>
+  <script src="data/wordbook.js"></script>
+  <script src="words.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

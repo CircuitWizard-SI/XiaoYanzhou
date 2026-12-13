@@ -133,6 +133,7 @@
       status: {},
       quizResults: {},
       lanterns: {},
+      wordReviews: {}, wordStars: {}, wordPages: {},
       lastRead: {},
       starred: {},
       fuzzyItems: {},
@@ -745,7 +746,14 @@
     else el.views.quiz.querySelector(".analysis").scrollIntoView({ block: "nearest" });
   });
 
+  const wordStudy = window.WordStudy.create({
+    state: () => progress, day: todayKey, show: showDeckModal,
+    save() { lastGradeUndo = null; persist(); renderReviewHome(); },
+    tag: assessmentTag, shuffle: shuffleArray, haptic: Bridge.haptic,
+  });
+
   function renderHome() {
+    wordStudy.updateHome();
     lantern.update();
     const subj = ui.subject;
     $("mathAssessmentLegend").classList.toggle("hidden", subj !== "math");
@@ -3074,6 +3082,7 @@
   }
 
   function closeDeckModal() {
+    wordStudy.stop();
     if (el.deckModal.classList.contains("lf-open")) lantern.stop();
     el.deckModal.classList.remove("lf-open");
     el.deckModal.classList.add("hidden");
@@ -3283,6 +3292,7 @@
       return false;
     }
     dailyClockDate = date;
+    wordStudy.refresh();
     lantern.update();
     if (prepareReviewExam(progress, date)) persist();
     checkExamCalendar();
@@ -4564,6 +4574,8 @@
       const changed = Object.values(changes).some(Boolean) || restoreStation || restoreStudyPlan;
       const summary = changed
         ? `将合并 ${changes.status} 条学习状态、${changes.starred} 条收藏、${changes.fuzzyItems} 条模糊小点、${changes.notes} 条笔记、${changes.dailyLog} 天的自检次数、${changes.reviews} 条复习计划、${changes.quizResults} 条快测记录。`
+          + (changes.wordReviews || changes.wordStars || changes.wordPages ?
+            `刷词另有 ${changes.wordReviews} 条评级、${changes.wordStars} 条收藏、${changes.wordPages} 个导入词。` : "")
           + (changes.lanterns ? `另有 ${changes.lanterns} 条点灯记录。` : "")
         : "没有新的进度可合并。";
       importStatus.textContent = summary
@@ -4617,6 +4629,7 @@
     progress.lastRead = {};
     progress.quizResults = {};
     progress.lanterns = {};
+    progress.wordReviews = {}; progress.wordStars = {}; progress.wordPages = {};
     delete progress.prefs.lanternBear;
     delete progress.prefs.ferryRecord;
     delete progress.prefs.surgeRecord;
@@ -4738,6 +4751,10 @@
   switchView();
   refreshDailyClock();
   window.refreshDailyStudyClock = refreshDailyClock;
+  if (location.hash === "#words") {
+    document.querySelector('#subjectSwitcher [data-subj="english"]').click();
+    $("wordsHome").click();
+  }
   window.receiveExamCalendar = finishExamCalendar;
   checkExamCalendar();
   window.addEventListener("focus", refreshDailyClock);
