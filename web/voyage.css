@@ -261,3 +261,27 @@ html[data-theme="dark"] .replace-slot { background: #604020; color: #ffe39e; bor
 .recall-answer-lines + .recall-source { white-space: normal; }
 .recall-answer-lines + .recall-source p { margin: 6px 0; }
 #cardNotePreview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Politics sprint shares the existing study modes and review history. */
+#sprintHome {
+  margin-top: 12px; padding: 12px 13px 3px; border-radius: 18px;
+  border: 1px solid #c48c474d; box-shadow: var(--shadow-xs);
+  background: linear-gradient(122deg, var(--surface), var(--surface-prompt));
+}
+#sprintHome button { font: inherit; cursor: pointer; border: 0; color: var(--accent-ink); min-height: 40px; border-radius: 12px; }
+.sprint-heading, .sprint-extra { display: flex; gap: 9px; align-items: center; }
+.sprint-heading .sticker { width: 38px; height: 38px; flex: none; }
+.sprint-heading b { font-size: 17px; color: var(--accent-ink); }
+.sprint-heading small { display: block; font-size: 12px; color: var(--text-sub); margin-top: 2px; }
+#sprintHome #sprintNext { margin-left: auto; background: var(--accent); color: var(--surface); font-size: 14px; font-weight: 700; padding: 0 13px; }
+.sprint-steps { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 10px; }
+#sprintHome .sprint-steps button { font-size: 14px; font-weight: 600; background: var(--accent-soft); padding: 3px; }
+#sprintHome .sprint-extra { color: var(--text-sub); font-size: 13px; justify-content: space-between; }
+#sprintHome .sprint-extra button { color: var(--text); background: transparent; padding: 0 5px; }
+#sprintHome button:active { transform: translateY(1px); }
+@media (max-width: 370px) {
+  #sprintHome { padding-inline: 9px; }
+  #sprintHome .sprint-steps button, #sprintHome .sprint-extra { font-size: 12px; }
+  #sprintHome #sprintNext { padding-inline: 9px; }
+  .sprint-heading .sticker { width: 30px; height: 30px; }
+}

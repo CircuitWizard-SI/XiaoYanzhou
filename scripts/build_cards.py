@@ -11,6 +11,7 @@ from math_tiers import CALCULUS, EXISTING, LEGACY_QUESTION_SPLITS, LINEAR, RANK
 from politics_questions import CARD_TITLES, ITEM_TOPICS, LABELLED_PROMPTS, NUMBERED_PROMPTS, QUESTIONS, TARGET_TERMS
 from politics_review import apply_reviews
 import recall_design
+import politics_sprint
 from reviewed_content import MEETING_QUESTIONS, MEETING_DETAILS, add_reviewed_cards
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +23,7 @@ COLORS = {"politics": "#B42323", "english": "#2150A0", "math": "#7350A0", "circu
 MODULES = {
     "politics": {
         "daily_onepage": ("一页纸 · 马原与政经", "先背对应关系，再做判断和公式自测。", "daily"),
-        "pol_xiao4_topics": ("马原分析题", "按原理背踩分点、材料线索和方法论。", "pol_xiao4"),
+        "pol_xiao4_topics": ("肖四马原 · 原理 40 问", "12 组原理、六种思维与两套答题方法。", "pol_xiao4"),
         "history": ("史纲与毛中特", "按时期核对事件、文件与易混结论。", "daily"),
         "meetings": ("会议时间轴", "看会议背日期、文件、结论和相邻会议区别。", "daily"),
         "hanxiao": ("新思想、史纲周年、思道法与当代", "按原件专题背概念、原因和措施。", "hanxiao"),
@@ -425,6 +426,8 @@ def main():
                     card["assessment"] = SUPPLEMENT_ASSESSMENTS[suffix]
         deck[subject].sort(key=lambda card: (list(MODULES[subject]).index(card["module"]), card["id"]))
     splits = recall_design.prepare(deck)
+    politics_sprint.extend(deck["politics"])
+    MODULES["politics"].update(politics_sprint.MODULES)
     DATA.mkdir(parents=True, exist_ok=True)
     for subject in MODULES:
         modules = [dict(id=id_, subject=subject, name=title, short=title, desc=description,

@@ -14,7 +14,8 @@
   const spacedReview = window.SpacedReview;
   const examStudy = window.ExamStudy;
   const mnemonicModule = "pol_mnemonics";
-  const politicsOrder = {daily_onepage: 1, pol_xiao4_topics: 2, history: 3, meetings: 4, hanxiao: 5, pol_mnemonics: 6};
+  const politicsOrder = {pol_xiao4_cases: 1, pol_xiao4_topics: 2, pol_sprint_essays: 3, pol_sprint_choices: 4,
+    daily_onepage: 5, history: 6, meetings: 7, hanxiao: 8, pol_mnemonics: 9};
   const politicsPriority = (entry) => entry.subject === "politics" ? politicsOrder[entry.module || entry.id] || 7 : 10;
   if (!POL || !POL.cards) {
     document.body.innerHTML = "<p style='padding:24px'>数据加载失败，请重启应用。</p>";
@@ -232,6 +233,15 @@
       ? list.sort((a, b) => b.sub.localeCompare(a.sub) || a.id.localeCompare(b.id))
       : list;
   }
+  // Grade at the same card granularity as the review plan. A flagged sub-question
+  // keeps its card in the catch-up queue even after the whole card is graded.
+  const sprintCases = moduleCards("pol_xiao4_cases");
+  const sprintTopics = moduleCards("pol_xiao4_topics");
+  const sprintRequired = [...sprintCases, ...sprintTopics];
+  const sprintPending = card => progress.status[card.id] !== "mastered" || needsPractice(card);
+
+  const sprintDeck = [...sprintRequired, ...polCards.filter(card => card.book === "pol_sprint")];
+
   const engCards = ALL_CARDS.filter((c) => c.subject === "english");
   const mathCards = ALL_CARDS.filter((c) => c.subject === "math");
   const cirCards = ALL_CARDS.filter((c) => c.subject === "circuit");
@@ -250,8 +260,8 @@
     activeModuleId: null,
     activeSubFilter: "all",
     activeStatusFilter: "all",
-    deck: polCards.map((c) => c.id),
-    deckLabel: `考研政治 (${polCards.length})`,
+    deck: sprintDeck.map((c) => c.id),
+    deckLabel: "政治 · 考前精简",
     deckIndex: 0,
     dailyScope: null,
     reviewSession: null,
@@ -592,7 +602,8 @@
   function calcStats(cardList) {
     let mastered = 0, fuzzy = 0, weak = 0, starred = 0;
     for (const c of cardList) {
-      const st = progress.status[c.id];
+      const st = c.book === "pol_xiao4" && progress.status[c.id] !== "weak" && countCardFuzzyItems(c.id)
+        ? "fuzzy" : progress.status[c.id];
       if (st === "mastered") mastered++;
       else if (st === "fuzzy") fuzzy++;
       else if (st === "weak") weak++;
@@ -618,7 +629,8 @@
       const title = cardOrMod.book === "circuit-handbook" ? "系统手册" : "高频速查";
       return { cls: "book-tag daily", txt: title };
     }
-    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "马原分析题" };
+    if (cardOrMod.book === "pol_sprint") return { cls: "book-tag daily", txt: "考前加练" };
+    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "肖四马原" };
     if (cardOrMod.book === "hanxiao") return { cls: "book-tag daily", txt: "韩校补充" };
     if (cardOrMod.module === "daily_past_essays" || cardOrMod.id === "daily_past_essays") return { cls: "book-tag", txt: "近五年真题" };
     if (cardOrMod.book === "pol_review") return { cls: "book-tag daily", txt: "客观题辨析" };
@@ -752,7 +764,34 @@
     tag: assessmentTag, shuffle: shuffleArray, haptic: Bridge.haptic,
   });
 
+  function renderSprintHome() {
+    $("sprintHome").classList.toggle("hidden", ui.subject !== "politics");
+    if (ui.subject !== "politics") return;
+    const pending = sprintRequired.filter(sprintPending);
+    const weak = pending.filter(needsPractice);
+    $("sprintCount").textContent = `48 问 · 已拿下 ${sprintRequired.length - pending.length}/${sprintRequired.length} 张`;
+    $("sprintNext").textContent = pending.length ? (pending.length === sprintRequired.length ? "开始背" : "背剩余") : "再背一轮";
+    $("sprintWeak").textContent = "查漏 " + weak.length + " 张";
+  }
+
+  $("sprintHome").addEventListener("click", event => {
+    const button = event.target.closest("[data-sprint]");
+    if (!button) return;
+    const pending = sprintRequired.filter(sprintPending);
+    const [label, cards] = {
+      cases: ["肖四马原 · 四套八问", sprintCases],
+      topics: ["肖四马原 · 原理", sprintTopics],
+      todo: ["肖四马原 · 必背", pending.length ? pending : sprintRequired],
+      weak: ["肖四马原 · 查漏", sprintRequired.filter(needsPractice)],
+      essays: ["分析题 · 自拟预测", moduleCards("pol_sprint_essays")],
+      choices: ["选择题 · 易混辨析", moduleCards("pol_sprint_choices")],
+    }[button.dataset.sprint];
+    if (!cards.length) return showToast("标为没背出、模糊或含模糊小点的必背卡会留在这里");
+    startDeck(cards.map(card => card.id), label);
+  });
+
   function renderHome() {
+    renderSprintHome();
     wordStudy.updateHome();
     lantern.update();
     const subj = ui.subject;
@@ -772,7 +811,7 @@
     const st = calcStats(subjCards);
     const pct = st.total ? Math.round((st.mastered / st.total) * 100) : 0;
 
-    $("subjectSummary").textContent = `已掌握 ${st.mastered} / ${st.total} 张`;
+    $("subjectSummary").textContent = (subj === "politics" ? "全库 · " : "") + `已掌握 ${st.mastered} / ${st.total} 张`;
     $("statMastered").textContent = `进度 ${pct}%`;
     $("subjectFill").style.width = pct + "%";
     $("weakBadge").textContent = subjCards.filter(needsPractice).length || "";
@@ -787,8 +826,9 @@
     const segsBySubj = {
       politics: [
         { k: "all", label: "全部" },
+        { k: "pol_xiao4", label: "肖四必背" },
+        { k: "pol_sprint", label: "考前加练" },
         { k: "daily", label: "一页纸" },
-        { k: "pol_xiao4", label: "马原分析" },
         { k: "hanxiao", label: "韩校" },
         { k: "pol_mnemonics", label: "口诀" },
       ],
@@ -920,9 +960,9 @@
       list = list.filter((c) => c.sub === ui.activeSubFilter);
     }
     if (ui.activeStatusFilter === "unmastered") {
-      list = list.filter((c) => progress.status[c.id] !== "mastered");
+      list = list.filter((c) => c.book === "pol_xiao4" ? sprintPending(c) : progress.status[c.id] !== "mastered");
     } else if (ui.activeStatusFilter === "weak") {
-      list = list.filter((c) => progress.status[c.id] === "weak" || progress.status[c.id] === "fuzzy");
+      list = list.filter(needsPractice);
     } else if (ui.activeStatusFilter === "star") {
       list = list.filter((c) => !!progress.starred[c.id]);
     }
@@ -939,7 +979,7 @@
       <h2>${renderRichText(mod.name)}</h2>
       <p>${renderRichText(mod.desc)} · 共 ${ms.total} 张卡，已拿下 ${ms.mastered} 张，待强化 ${ms.weak + ms.fuzzy} 张</p>
     `;
-    $("btnXiao4ReferenceModule").classList.toggle("hidden", mod.id !== "pol_xiao4_topics");
+    $("btnXiao4ReferenceModule").classList.toggle("hidden", mod.book !== "pol_xiao4");
 
     const subs = [];
     allModCards.forEach((c) => {
@@ -1159,7 +1199,7 @@
     $("cardMaterialCueText").innerHTML = renderRichText(card.cues?.join("\n") || "");
     const sourceButton = $("cardSourcePdf");
     sourceButton.classList.toggle("hidden", !card.sourcePdf);
-    if (card.sourcePdf) sourceButton.textContent = "核对原件 · 第 " + card.sourcePdf.page + " 页";
+    if (card.sourcePdf) sourceButton.textContent = (card.book === "pol_sprint" ? "相关提纲 · 第 " : "核对原件 · 第 ") + card.sourcePdf.page + " 页";
     renderReviewCardMeta(card.id);
 
     const promptEl = $("cardPrompt");
@@ -3320,14 +3360,14 @@
 
   // ---------------- DECK PICKER MODAL ----------------
   function openDeckModal() {
-    const xiao4Ids = polCards.filter((c) => c.book === "pol_xiao4").map((c) => c.id);
     const weakIds = practiceCards.filter((c) => progress.status[c.id] === "weak" || progress.status[c.id] === "fuzzy").map((c) => c.id);
     const fuzzySubCardIds = fuzzyCardIds();
     const unmIds = practiceCards.filter((c) => progress.status[c.id] !== "mastered").map((c) => c.id);
     const starIds = practiceCards.filter((c) => !!progress.starred[c.id]).map((c) => c.id);
 
     const presets = [
-      { key: "xiao4_all", name: "马原分析题 · 按原理背诵", count: xiao4Ids.length },
+      { key: "sprint_all", name: "政治 · 考前精简", count: sprintDeck.length },
+      { key: "xiao4_all", name: "肖四马原 · 四套八问与原理", count: sprintRequired.length },
       { key: "fuzzy_sub", name: "🟠 含「模糊小点」的卡片专项", count: fuzzySubCardIds.length },
       { key: "pol_all", name: "📕 考研政治全部卡片", count: polCards.length },
       { key: "eng_all", name: "📘 英语二全部卡片", count: engCards.length },
@@ -3467,9 +3507,10 @@
   document.querySelectorAll("#tabbar .tab-btn").forEach((b) => {
     b.addEventListener("click", () => {
       if (b.dataset.tab === "study" && !visibleStudyCard) {
-        const cards = cardsBySubj[ui.subject] || polCards;
+        const cards = ui.subject === "politics" ? sprintDeck : cardsBySubj[ui.subject] || polCards;
         const ids = cards.map(card => card.id);
-        return startDeck(ids, quizSubjects[ui.subject] + " (" + ids.length + ")", ids.indexOf(progress.lastRead[ui.subject]));
+        const label = ui.subject === "politics" ? "政治 · 考前精简" : quizSubjects[ui.subject] + " (" + ids.length + ")";
+        return startDeck(ids, label, ids.indexOf(progress.lastRead[ui.subject]));
       }
       if (b.dataset.tab === "map" && ui.tab !== "map") selectMapStation(ui.mapIdx);
       ui.tab = b.dataset.tab;
@@ -4257,9 +4298,11 @@
     const preset = btn.dataset.dpreset;
     const mid = btn.dataset.dmod;
     if (preset) {
-      if (preset === "xiao4_all") {
-        const ids = polCards.filter((c) => c.book === "pol_xiao4").map((c) => c.id);
-        startDeck(ids, `马原分析题 (${ids.length})`);
+      if (preset === "sprint_all") {
+        startDeck(sprintDeck.map(c => c.id), "政治 · 考前精简");
+      } else if (preset === "xiao4_all") {
+        const ids = sprintRequired.map((c) => c.id);
+        startDeck(ids, `肖四马原必背 (${ids.length})`);
       } else if (preset === "fuzzy_sub") {
         const ids = fuzzyCardIds();
         if (!ids.length) { showToast("暂无标记的模糊小点卡片"); return; }

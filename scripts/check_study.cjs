@@ -213,3 +213,23 @@ assert(!migrateStudyMarks(migrated, cards, layout, StudyText.plain));
 for (const [j, item] of development.entries()) {
   assert.equal(migrated.fuzzyItems["xy-politics-11-11::qa::0::"+j].q, item.q);
 }
+
+// The sprint reuses the original principle cards, including their mark keys.
+const sprint = POLITICS_DATA.cards.filter(c => ["pol_xiao4","pol_sprint"].includes(c.book));
+assert.equal(sprint.length,33);
+for (const [module,book,size,questions] of [
+  ["pol_xiao4_cases","pol_xiao4",4,8], ["pol_xiao4_topics","pol_xiao4",15,40],
+  ["pol_sprint_essays","pol_sprint",5,10], ["pol_sprint_choices","pol_sprint",9,42]
+]) {
+  const group = sprint.filter(c=>c.module===module);
+  assert.equal(group.length,size);
+  assert(group.every(c=>c.book===book && c.blocks[0].stage==="recall"));
+  assert.equal(group.flatMap(c=>c.blocks[0].items).length,questions);
+}
+const cases = sprint.filter(c=>c.module==="pol_xiao4_cases").flatMap(c=>c.blocks[0].items);
+for(const [i,terms] of [
+  ["普遍性与特殊性","具体问题具体分析"],["系统思维","社会变革的决定力量"],
+  ["尊重客观规律","认识和利用规律"],["实践创新","理论创新","检验认识真理性的唯一标准"],
+  ["人与自然关系失衡","物质变换"],["普遍性","条件性","突破常规"],
+  ["双刃剑","真理尺度","价值尺度"],["斗争性","同一性","联系、发展、全面"]
+].entries()) for(const term of terms) assert(plainAnswer(cases[i]).includes(term),term);

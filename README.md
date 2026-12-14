@@ -15,6 +15,10 @@
 
 原版基线为研舟 [`df41399`](https://github.com/CircuitWizard-SI/Yanzhou-Study/tree/df41399fee5024ef40b449eab5e7f1c0018ccab7)。GitHub 的同账号 fork 请求返回了原仓库，因此这里以该提交的源码为基线，独立保存小研舟的发布记录。
 
+## 1.10.0 政治考前精简
+
+[更新说明](docs/releases/v1.10.0.md) · 肖四马原四套八问和原理 40 问列为必背。另设 10 问自拟预测及 42 问选择题辨析。政治首页可背剩余和查漏。新增内容在 `scripts/recall/sprint.txt`，随 `scripts/build_cards.py` 生成，运行 `node scripts/check_study.cjs` 核对题量、原理和挖空。
+
 ## 1.9.0 英语刷词
 
 [更新说明](docs/releases/v1.9.0.md) · [统计口径](docs/wordbook.md) · 英语二新增 319 个真题翻译词，按年份查看整卷和翻译考频，双向抽背后单独安排复习。运行 `node scripts/check_words.cjs` 检查词表、评级和备份合并。

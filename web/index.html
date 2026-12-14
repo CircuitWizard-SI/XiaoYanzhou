@@ -112,6 +112,23 @@
               资料原件</button>
           </div>
         </section>
+        <section id="sprintHome" class="hidden" aria-label="政治考前精简">
+          <div class="sprint-heading">
+            <span class="sticker" style="--sprite:5" aria-hidden="true"></span>
+            <div><b>肖四马原 · 必背</b><small id="sprintCount"></small></div>
+            <button type="button" data-sprint="todo" id="sprintNext"></button>
+          </div>
+          <div class="sprint-steps">
+            <button type="button" data-sprint="cases">四套八问</button>
+            <button type="button" data-sprint="topics">原理 40 问</button>
+            <button type="button" data-sprint="weak" id="sprintWeak">查漏</button>
+          </div>
+          <div class="sprint-extra">
+            <span>考前加练</span>
+            <button type="button" data-sprint="essays">预测 10 问</button>
+            <button type="button" data-sprint="choices">辨析 42 问</button>
+          </div>
+        </section>
         <button type="button" id="wordsHome" class="hidden" aria-haspopup="dialog"></button>
         <button type="button" id="lanternHome" aria-haspopup="dialog"></button>
         <button class="resume hidden" id="resumeCard"><span>接着背</span><b></b><i>›</i></button>
@@ -695,7 +712,7 @@
             <div class="about-brand">
               <img src="seal.svg" alt="小研舟" class="about-logo" />
               <div>
-                <strong>小研舟 1.9.0</strong> · 四科离线背诵<br/>
+                <strong>小研舟 1.10.0</strong> · 四科离线背诵<br/>
                 48 道考点快测 · 4 份原件共 150 页<br/>
                 <span id="aboutCoverage"></span>
               </div>
