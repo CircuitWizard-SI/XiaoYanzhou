@@ -62,6 +62,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Static,di
             snap('tiers')
             click('#btnCloseModal')
             click('[data-subj="english"]')
+            expect(page.locator('#btnEssayUpgrade .assessment-tag')).to_have_attribute('data-assessment','夯')
+            click('#btnEssayUpgrade')
+            expect(page.locator('#deckModalTitle')).to_have_text('大作文升级句')
+            assert all(page.locator('#deckModalBody button[data-grouped-pick]').evaluate_all(
+                'els => els.map(el => el.scrollWidth <= el.clientWidth+2)')), case
+            snap('essay-upgrade')
+            click('#btnCloseModal')
             expect(page.locator('#btnAdvancedWriting .assessment-tag')).to_have_attribute('data-assessment','夯')
             click('#btnAdvancedWriting')
             expect(page.locator('#cardTitle')).to_contain_text('高级三段式')
@@ -80,7 +87,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Static,di
             page.locator('#searchInput').fill('观察')
             expect(page.locator('#searchDiscover')).not_to_be_visible()
             click('[data-tab="stats"]')
-            expect(page.locator('.app-about')).to_contain_text('1.0.3')
+            expect(page.locator('.app-about')).to_contain_text('1.0.4')
             assert not errors and not missing,(case,errors,missing)
             print(case,'art, palette, contrast mode and study layout passed',flush=True)
             context.close()

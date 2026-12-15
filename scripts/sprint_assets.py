@@ -65,6 +65,9 @@ def main():
         'shortcuts':shortcuts,'asset':relative,'sha256':digest,'links':native_links,
         'templatePage':int(m['templatePage']),
         'ratings':[{k:row[k] for k in ('title','grade','page')} for row in m['ratings']]}
+    if "essayUpgradePage" in m:
+        assert 1 <= m["essayUpgradePage"] <= pages
+        book["essayUpgradePage"] = m["essayUpgradePage"]
     edition=[book]
     (NATIVE/'catalog.json').write_text(json.dumps(edition,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     (WEB/'data/library.js').write_text('window.SPRINT_LIBRARY = '+json.dumps(edition,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')

@@ -76,6 +76,10 @@
     [
       "英语二完整讲义",
       23
+    ],
+    [
+      "大作文升级句",
+      36
     ]
   ],
   "shortcuts": [
@@ -114,6 +118,10 @@
     [
       "顶级 · 英译汉先保逻辑",
       17
+    ],
+    [
+      "夯 · 大作文升级句",
+      36
     ]
   ],
   "templatePage": 16,
@@ -923,20 +931,176 @@
       "page": 35
     },
     {
-      "key": "e18",
-      "title": "讲义｜最后核对：按题面作答，不靠赌题",
-      "grade": "拉完了",
-      "page": 35
+      "key": "xy-english-27-upgrade-eng27-upgrade-survey-responses",
+      "title": "写作升级｜多选调查｜写清谁选了什么",
+      "grade": "夯",
+      "page": 36
     },
     {
-      "key": "e18-0",
-      "title": "翻译试写：同一种逻辑换不同的话题",
-      "grade": "拉完了",
-      "page": 35
+      "key": "xy-english-27-upgrade-eng27-upgrade-ranked-nearest",
+      "title": "写作升级｜两项接近｜写名次，不夸大差距",
+      "grade": "顶级",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-percentage-point-gap",
+      "title": "写作升级｜跨组对照｜比较同一选项",
+      "grade": "顶级",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-rate-from-to",
+      "title": "写作升级｜趋势变化｜起止比例与百分点",
+      "grade": "夯",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-opposite-trends",
+      "title": "写作升级｜两条走势｜一升一降",
+      "grade": "顶级",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-relative-growth",
+      "title": "写作升级｜两组增速｜各除各的起点",
+      "grade": "顶级",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-dip-and-rebound",
+      "title": "写作升级｜中途下滑｜最后超过起点",
+      "grade": "顶级",
+      "page": 36
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-convenience-access",
+      "title": "写作升级｜便利机制｜少一道门槛",
+      "grade": "夯",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-barriers-not-interest",
+      "title": "写作升级｜低参与率｜有门槛，不等于没兴趣",
+      "grade": "夯",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-two-step-mechanism",
+      "title": "写作升级｜两步机制｜举措如何导向结果",
+      "grade": "夯",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-light-and-deep",
+      "title": "写作升级｜分任务｜轻量用途与深度用途",
+      "grade": "顶级",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-individual-and-team",
+      "title": "写作升级｜分条件｜一种收获不自动带来另一种",
+      "grade": "顶级",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-complementarity",
+      "title": "写作升级｜互补｜说明两种做法各自解决什么",
+      "grade": "顶级",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-condition-for-effect",
+      "title": "写作升级｜有条件才有效｜资源可得≠能力形成",
+      "grade": "顶级",
+      "page": 37
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-perception-not-measurement",
+      "title": "写作升级｜调查边界｜受访感受不等于实测",
+      "grade": "夯",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-correlation-not-causation",
+      "title": "写作升级｜因果边界｜跟着变，不等于是因果",
+      "grade": "顶级",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-improvement-and-gap",
+      "title": "写作升级｜保留让步｜进步明显但覆盖有限",
+      "grade": "顶级",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-only-when-inversion",
+      "title": "写作升级｜倒装收束｜工具要服务真实目标",
+      "grade": "顶级",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-widen-and-respect",
+      "title": "写作升级｜双重目标｜增加选择，同时尊重需求",
+      "grade": "顶级",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-practical-trial",
+      "title": "写作升级｜行动落点｜先给真实尝试机会",
+      "grade": "顶级",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-action-instead-of",
+      "title": "写作升级｜行动替代｜做什么，而不是什么",
+      "grade": "夯",
+      "page": 38
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-pilot-and-expand",
+      "title": "写作升级｜大作文｜先试点，再根据反馈扩展",
+      "grade": "顶级",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-track-outcomes",
+      "title": "写作升级｜大作文｜看实际效果，不只看投入",
+      "grade": "顶级",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-shared-resource",
+      "title": "写作升级｜大作文｜同一公共条件服务两群人",
+      "grade": "顶级",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-invite-details",
+      "title": "写作升级｜小作文｜邀请并交代时间地点",
+      "grade": "夯",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-respond-with-plan",
+      "title": "写作升级｜小作文｜回应请求并提出方案",
+      "grade": "顶级",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-request-feedback",
+      "title": "写作升级｜小作文｜提交草案并征求意见",
+      "grade": "顶级",
+      "page": 39
+    },
+    {
+      "key": "xy-english-27-upgrade-eng27-upgrade-reschedule",
+      "title": "写作升级｜小作文｜道歉并给替代时间",
+      "grade": "顶级",
+      "page": 39
     }
   ],
-  "pages": 35,
-  "sha256": "75ff7b47556f9f0ca9c6ede2a0d5d4ebb3006595d9a169461cc13d08b29eb935",
+  "pages": 39,
+  "sha256": "ed2c5e1d9281b62ae34b64883ea62d3882b5084014f3704d5c7144db5be36d1c",
   "filename": "2027考研政治与英语二_五档评级_经典排版.pdf",
   "title": "政治与英语二 · 五档评级经典合订",
   "cardOverrides": {
@@ -1104,5 +1268,7 @@
       "page": 15,
       "grade": "拉完了"
     }
-  }
+  },
+  "essayUpgradePage": 36,
+  "essayUpgradeCount": 28
 }

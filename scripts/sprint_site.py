@@ -19,7 +19,13 @@ if len(sys.argv)>1:
   assign(DATA/'quiz.js','QUICK_QUIZ',quiz)
 else:quiz=parse(DATA/'quiz.js')
 a=parse(DATA/'politics.js');b=parse(DATA/'english.js')
-assert len(a['cards'])==47 and len(b['cards'])==404
+assert len(a['cards']) == 47
+upgrade = [card for card in b['cards'] if card['module'] == 'eng27_upgrade']
+assert len(upgrade) == MAPPING.get('essayUpgradeCount', 0)
+assert len(b['cards']) == 404 + len(upgrade)
+if upgrade:
+  assert {card['assessment'] for card in upgrade} == {'夯', '顶级'}
+  assert {card['sourcePage'] for card in upgrade} == set(range(MAPPING['essayUpgradePage'], MAPPING['pages']+1))
 assert any(c['id']=='xy-english-27-advanced-chart' and c['sourcePdf']['page']==MAPPING['templatePage'] for c in b['cards'])
 assert sum(c['module']=='pol_xiao4_cases' for c in a['cards'])==20
 assert sum(len(block['items']) for c in a['cards'] if c['module']=='pol_xiao4_topics' for block in c['blocks'])==40
@@ -70,7 +76,7 @@ for d in catalog:
   assert all(1<=p<=d['pages'] for _,p in d['sections']+d['shortcuts'])
   assert {r['grade'] for r in d['ratings']}=={'夯','顶级','人上人','NPC','拉完了'}
   assert all(1<=r['page']<=d['pages'] and r['title'] for r in d['ratings'])
-  assert d['templatePage']==MAPPING['templatePage']
+  assert d['templatePage']==MAPPING['templatePage'] and d.get('essayUpgradePage')==MAPPING.get('essayUpgradePage')
 class Resources(HTMLParser):
  def handle_starttag(self,tag,attrs):
    for k,v in attrs:

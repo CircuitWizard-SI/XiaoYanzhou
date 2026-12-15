@@ -6,6 +6,8 @@ app=Path(__file__).resolve().parents[1]
 mapping=json.loads((app/'data-build/rated-map.json').read_text(encoding='utf-8'))
 page_count=mapping['pages']
 essay_page=mapping['templatePage']
+upgrade_page=mapping.get('essayUpgradePage')
+upgrade_count=mapping.get('essayUpgradeCount',0)
 parser=argparse.ArgumentParser()
 parser.add_argument('--smoke-input',action='store_true')
 options=parser.parse_args()
@@ -34,6 +36,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
   click=lambda s:page.locator(s).first.click()
   expect(page.locator('#topbarTitle')).to_have_text('小研舟·临考版')
   expect(page.locator('#sprintCount')).to_contain_text('80 问')
+  expect(page.locator('#btnEssayUpgrade')).not_to_be_visible()
   assert page.locator('#subjectSwitcher button').count()==2
   click('[data-sprint=cases]')
   expect(page.locator('#cardTitle')).to_be_visible()
@@ -83,6 +86,25 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
   expect(page.locator('#cardTitle')).to_contain_text('高级三段式')
   expect(page.locator('body')).to_contain_text('静态图')
   click('[data-tab=home]')
+  if upgrade_page:
+   click('#btnEssayUpgrade')
+   expect(page.locator('#deckModalTitle')).to_have_text('大作文升级句')
+   expect(page.locator('#deckModalBody .assessment-tag')).to_have_count(2)
+   click('#deckModalBody button:has-text("优先背")')
+   expect(page.locator('#cardAssessment')).to_have_attribute('data-assessment','夯')
+   expect(page.locator('#cardBlocks')).to_contain_text('示例句回背')
+   click('#cardBlocks .cloze')
+   expect(page.locator('#cardBlocks .recall-source').filter(has_text='换题用')).to_be_visible()
+   click('[data-tab=home]')
+   click('#btnEssayUpgrade')
+   click('#deckModalBody button:has-text("小作文")')
+   expect(page.locator('#studyCounter')).to_have_text('1 / 4')
+   click('[data-tab=home]')
+   click('#btnEssayUpgrade')
+   click('#deckModalBody button:has-text("阅读讲义")')
+   expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {upgrade_page} 页 / 共 {page_count} 页')
+   page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
+   click('#sprintReader button:has-text("返回")')
   click('#wordsHome')
   expect(page.locator('#wordQuery')).to_be_visible()
   page.locator('#wordQuery').fill('observation')
@@ -128,11 +150,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
    click('#deckModalBody button:has-text("大作文三段式")')
    expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {essay_page} 页 / 共 {page_count} 页')
    page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
+   if upgrade_page:
+    page.locator('#sprintReader select[aria-label="跳转章节"]').select_option(str(upgrade_page))
+    expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {upgrade_page} 页 / 共 {page_count} 页')
+    page.wait_for_function(f'document.querySelector("#sprintReader img")?.src.endsWith("/{upgrade_page:03}.jpg") && document.querySelector("#sprintReader img")?.naturalWidth>0')
    b.set_offline(False)
    click('#sprintReader button:has-text("返回")')
   if not options.smoke_input:
    # Every visible card row, not just the underlying JSON, must have its
-   # own label. Exercise all 11 real module routes through the home screen.
+   # own label. Exercise all real module routes through the home screen.
    seen=set()
    expected=page.evaluate('''() => Object.fromEntries(
      [POLITICS_DATA, ENGLISH_DATA].flatMap(d => d.modules.map(m =>
@@ -142,7 +168,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
     click('[data-tab=home]')
     click(f'[data-subj={subject}]')
     modules=page.locator('#moduleList [data-mid]').evaluate_all('(els) => els.map(e=>e.dataset.mid)')
-    assert len(modules)==(4 if subject=='politics' else 7), modules
+    assert len(modules)==(4 if subject=='politics' else 7+bool(upgrade_count)), modules
     for module in modules:
      click(f'#moduleList [data-mid="{module}"]')
      expect(page.locator('#cardIndexList')).to_be_visible()
@@ -153,7 +179,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
      assert not seen.intersection(actual), module
      seen.update(actual)
      click('#btnBack')
-   assert len(seen)==451
+   assert len(seen)==451+upgrade_count
    click('[data-tab=search]')
    page.locator('#searchInput').fill('相关与因果')
    click('[data-search-cid="xy-english-27-s02-23"]')

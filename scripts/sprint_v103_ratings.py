@@ -89,13 +89,17 @@ def main():
         if args.baseline:
             prior_prefix, prior = parse(args.baseline / filename)
             assert prefix == prior_prefix
-            assert {k: v for k, v in data.items() if k != "cards"} == {
-                k: v for k, v in prior.items() if k != "cards"
+            assert {k: v for k, v in data.items() if k not in ("cards", "modules")} == {
+                k: v for k, v in prior.items() if k not in ("cards", "modules")
             }
-            assert [c["id"] for c in prior["cards"]] == [c["id"] for c in data["cards"]]
+            assert [m for m in data["modules"] if m["id"] != "eng27_upgrade"] == prior["modules"]
+            assert [c["id"] for c in prior["cards"]] == [c["id"] for c in data["cards"] if c["module"] != "eng27_upgrade"]
             prev = {c["id"]: c for c in prior["cards"]}
         report[filename] = Counter()
         for card in data["cards"]:
+            if card["module"] == "eng27_upgrade":
+                assert not args.write, "Do not use a pre-1.0.4 writer on the expanded deck"
+                continue
             key = card["id"]
             assert key not in ids, key
             ids.add(key)

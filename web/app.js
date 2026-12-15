@@ -776,6 +776,7 @@
     renderSprintHome();
     wordStudy.updateHome();
     $("btnAdvancedWriting").classList.toggle("hidden", ui.subject !== "english");
+    $("btnEssayUpgrade").classList.toggle("hidden", ui.subject !== "english" || !sprintBook.essayUpgradePage);
     lantern.update();
     const subj = ui.subject;
     document.documentElement.setAttribute("data-subject", subj);
@@ -883,6 +884,27 @@
     if (cardById.has(id)) startDeck([id], "图表大作文进阶模板");
   });
 
+  $("btnEssayUpgrade").addEventListener("click", () => {
+    const cards = moduleCards("eng27_upgrade");
+    if (!cards.length || !sprintBook.essayUpgradePage) return;
+    const group = (label, cards, grade) => ({
+      label, grade, detail: cards.length + " 张", select: () => startDeck(cards.map(c => c.id), label),
+    });
+    const big = cards.filter(c => c.sub === "图表大作文");
+    const small = cards.filter(c => c.sub === "小作文补充");
+    openGroupedPicker({ title: "大作文升级句", groups: [
+      {label: "按优先级抽背", options: [
+        group("大作文 · 优先背", big.filter(c => c.assessment === "夯"), "夯"),
+        group("大作文 · 进阶句", big.filter(c => c.assessment === "顶级"), "顶级"),
+        group("小作文 · 功能句", small),
+      ].filter(g => !g.detail.startsWith("0 "))},
+      {label: "整组练习与讲义", options: [
+        group("全部升级句", cards),
+        {label: "阅读讲义", detail: "写作升级附录", select: () => openSourcePdf(sprintBook.id, sprintBook.essayUpgradePage)},
+      ]},
+    ] });
+  });
+
   // PDF page numbers are one-based at the WebView boundary, including cross-page questions.
   window.studyFromPage = (id, page) => {
     const matches = practiceCards.filter(card => card.sourcePdf?.id === id &&
@@ -894,7 +916,7 @@
     const ids = matches.map(c => c.id);
     const label = `本页相关练习 · ${ids.length} 张`;
     openGroupedPicker({ title: label, groups: [{ options: matches.map((card, index) => ({
-      label: card.title, detail: moduleById.get(card.module).name,
+      label: card.title, grade: card.assessment, detail: moduleById.get(card.module).name,
       select: () => startDeck(ids, label, index),
     })) }] });
   };
@@ -1272,6 +1294,8 @@
               const context = !exam && isRecall && it.context && (qi === 0 || it.context !== b.items[qi - 1].context)
                 ? `<p class="recall-context">${renderRichText(it.context)}</p>` : "";
               const reference = it.explanation ? '<p class="recall-source" data-post-answer hidden>' + renderRichText(it.explanation) + '</p>' : "";
+              const transfer = it.template ? '<p class="recall-source" data-post-answer hidden><b>换题用：</b>' +
+                renderAnswerLine(it.template, "read", card.subject) + '</p>' : "";
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
               const previous = b.items[qi - 1];
@@ -1292,7 +1316,7 @@
                     <button class="sub-fuzzy-btn${isFuz ? " active" : ""}" data-sfuzzy-qa="${bi}:${qi}" title="单独标此条为模糊">${isFuz ? "已标模糊" : "标模糊"}</button>
                   </div>
                   <button type="button" class="qa-veil" data-qatoggle="${bi}-${qi}">先口答，轻触核对 ${window.StudyText.blanks(it.a).length} 处</button>
-                  <div class="qa-a">${ansHtml}${guide}${reference}${isMnemonic
+                  <div class="qa-a">${ansHtml}${guide}${transfer}${reference}${isMnemonic
             ? mnemonicDecode(it.bridge || it.decode, true, "口诀展开", it.decode || "")
             : mnemonicDecode(it.decode, true, "核对原卡")}</div>
                 </div>`;
@@ -1303,7 +1327,7 @@
               <div class="cblock-head">
                 <span class="cblock-label">${renderRichText(b.label)}</span>
               </div>
-              ${card.subject === "english" && b.items.some(item => item.a.includes("[")) ?
+              ${card.subject === "english" && b.items.some(item => item.a.includes("[") || item.template?.includes("[")) ?
                 '<div class="slot-guide"><span class="sticker" aria-hidden="true"></span>写作时可替换<span class="replace-slot">金色部分</span></div>' : ""}
               <div class="qa-list">${rowsHtml}</div>
             </div>`);

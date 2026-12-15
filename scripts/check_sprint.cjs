@@ -23,6 +23,12 @@ for(const [subject,d] of [["politics",POLITICS_DATA],["english",ENGLISH_DATA]]){
   assert(["夯", "顶级", "人上人", "NPC", "拉完了"].includes(c.assessment), c.id);
   assert.equal(c.subject,subject);assert(!ids.has(c.id));ids.set(c.id,c);
   format(c.title);format(c.prompt);
+  if (c.module==="eng27_upgrade") {
+   assert(["夯","顶级"].includes(c.assessment),c.id);
+   const row=c.blocks[0].items[0];
+   format(row.template);
+   assert(row.template?.includes("[") && row.template?.includes("]"),c.id);
+  }
   const book=SPRINT_LIBRARY.find(x=>x.id===c.sourcePdf.id);
   assert(book&&c.sourcePdf.page>0&&c.sourcePdf.page<=book.pages,c.id);
   for(const b of c.blocks)for(const q of b.items){
