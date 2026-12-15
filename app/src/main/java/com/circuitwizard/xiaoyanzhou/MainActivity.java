@@ -23,7 +23,7 @@ import android.widget.Toast;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final String PREFS_NAME = "zhengying_recite_prefs";
+    private static final String PREFS_NAME = "xiaoyanzhou_sprint_prefs";
     private static final String KEY_STATE = "app_state_json";
 
     private static final int READ_PDF = 7;
@@ -165,8 +165,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void readWithCards(String material, int page, String linkedPages) {
-            if (!("politics-english".equals(material) || "math2".equals(material)
-                    || "circuit840".equals(material) || "circuit-handbook".equals(material))) {
+            if (!("politics-sprint".equals(material) || "english-lecture".equals(material)
+                    || "english-selected".equals(material))) {
                 return;
             }
             runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, PdfActivity.class)

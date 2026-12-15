@@ -44,7 +44,7 @@ engine.upgrade(s,1);assert.equal(s.life,5);
 engine.upgrade(s,3);engine.upgrade(s,0);s.rows=[{kind:"light",at:.1,drift:0,lane:1}];
 engine.tick(s,.05,()=>{});assert.equal(s.score,90);
 let count=0,quiz=0;
-for(const sub of ["politics","math","english","circuit"]) {
+for(const sub of ["politics","english"]) {
   require("../web/data/"+sub+".js");
   const cards=window[sub.toUpperCase()+"_DATA"].cards;
   const state={fuzzyItems:{},status:{},quizResults:{}};
@@ -61,5 +61,5 @@ for(const sub of ["politics","math","english","circuit"]) {
   const [first]=deal({cards});
   assert.equal(first.id||first.card.id,weak.id);
 }
-assert.equal(quiz,48);
+assert.equal(quiz,QUICK_QUIZ.length);
 console.log({courses:runs,eligible:count,quiz});

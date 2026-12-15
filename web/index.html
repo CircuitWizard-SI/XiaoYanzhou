@@ -2,9 +2,14 @@
 <html lang="zh-CN" data-theme="paper" data-font="md" data-subject="politics">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#F5F1E8" />
-  <title>小研舟</title>
+  <title>小研舟·临考版</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="小研舟·临考版" />
+  <link rel="apple-touch-icon" href="icons/sprint-180.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="reader.css" />
   <link rel="icon" href="seal.svg" />
   <link rel="stylesheet" href="vendor/katex/katex.min.css" />
   <link rel="stylesheet" href="app.css" />
@@ -24,11 +29,11 @@
         <button id="btnBack" class="icon-btn hidden" aria-label="返回">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
-        <img id="brandLogo" src="seal.svg" alt="小研舟" class="brand-logo" />
+        <img id="brandLogo" src="seal.svg" alt="小研舟·临考版" class="brand-logo" />
         <span id="pageSticker" class="sticker" aria-hidden="true"></span>
         <div class="topbar-titles">
-          <h1 id="topbarTitle">小研舟</h1>
-          <span id="topbarSub" class="topbar-sub">考研四科 · 离线背诵</span>
+          <h1 id="topbarTitle">小研舟·临考版</h1>
+          <span id="topbarSub" class="topbar-sub">政治与英语二 · 离线背诵</span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -58,8 +63,6 @@
         <div class="subjects" id="subjectSwitcher" aria-label="选择科目">
           <button class="subj-btn" data-subj="politics">政治</button>
           <button class="subj-btn" data-subj="english">英语二</button>
-          <button class="subj-btn" data-subj="math">数学二</button>
-          <button class="subj-btn" data-subj="circuit">840 电路</button>
         </div>
         <section id="subjectPanel">
           <div class="mastery">
@@ -109,24 +112,24 @@
                   <path d="M13 12Q30 0 43 8" stroke="#e5a029" stroke-dasharray="2 5"/>
                 </g>
               </svg>
-              资料原件</button>
+              离线资料</button>
           </div>
         </section>
         <section id="sprintHome" class="hidden" aria-label="政治考前精简">
           <div class="sprint-heading">
             <span class="sticker" style="--sprite:5" aria-hidden="true"></span>
-            <div><b>肖四马原 · 必背</b><small id="sprintCount"></small></div>
+            <div><b>肖四五科 · 必背</b><small id="sprintCount"></small></div>
             <button type="button" data-sprint="todo" id="sprintNext"></button>
           </div>
           <div class="sprint-steps">
-            <button type="button" data-sprint="cases">四套八问</button>
+            <button type="button" data-sprint="cases">四套 20 题</button>
             <button type="button" data-sprint="topics">原理 40 问</button>
             <button type="button" data-sprint="weak" id="sprintWeak">查漏</button>
           </div>
           <div class="sprint-extra">
             <span>考前加练</span>
-            <button type="button" data-sprint="essays">预测 10 问</button>
-            <button type="button" data-sprint="choices">辨析 42 问</button>
+            <button type="button" data-sprint="essays">原创 10 题</button>
+            <button type="button" data-sprint="analysis">五科回背</button>
           </div>
         </section>
         <button type="button" id="wordsHome" class="hidden" aria-haspopup="dialog"></button>
@@ -150,21 +153,10 @@
         </button>
         <div class="shelf-head">
           <span class="shelf-kicker" id="shelfKicker">专题背诵库</span>
-          <button id="btnXiao4ReferenceHome" class="chip-sm hidden" type="button">肖四题目映射 ↗</button>
-          <button id="btnCircuitHandbookHome" class="chip-sm hidden" type="button" data-source-pdf="circuit-handbook" data-source-page="2">手册原件 · 82 页 ↗</button>
         </div>
         <div class="segment-bar" id="bookSegment"></div>
 
 
-        <section id="mathAssessmentLegend" class="assessment-legend hidden" aria-label="数学二考频分级">
-          <span>考频</span>
-          <span class="assessment-tag" data-assessment="夯">夯</span>
-          <span class="assessment-tag" data-assessment="顶级">顶级</span>
-          <span class="assessment-tag" data-assessment="人上人">人上人</span>
-          <span class="assessment-tag" data-assessment="NPC">NPC</span>
-          <span class="assessment-tag" data-assessment="拉完了">拉完了</span>
-          <button type="button" class="chip-sm" data-source-pdf="math2" data-source-page="29">高数考频速查表</button>
-        </section>
         <div id="moduleList" class="topics"></div>
       </section>
 
@@ -173,7 +165,6 @@
       <!-- MODULE CARD LIST SUBVIEW -->
       <section id="viewModuleList" class="view">
         <div class="module-banner" id="moduleBanner"></div>
-        <button id="btnXiao4ReferenceModule" class="chip-sm module-reference hidden" type="button">肖四题目映射 · 原件第 5 页 ↗</button>
         <div class="filter-chips" id="moduleSubChips"></div>
         <div class="list-toolbar">
           <div class="list-filter-pills" id="statusFilterPills">
@@ -290,7 +281,7 @@
               </div>
               <div id="cardPrompt" class="card-prompt"></div>
 
-              <!-- Standard CQU-840 Vector Circuit Diagrams (tap to fullscreen zoom) -->
+              <!-- Optional card illustrations -->
               <div id="cardDiagrams" class="card-diagrams hidden"></div>
 
               <section id="cardExamOriginal" class="exam-original hidden"></section>
@@ -516,24 +507,22 @@
           <button id="btnClearSearch" class="clear-btn hidden" aria-label="清除搜索">✕</button>
         </div>
         <div class="list-filter-pills search-subj-filter" id="searchSubjFilter">
-          <button class="chip-sm active" data-ssubj="all">全部四科</button>
+          <button class="chip-sm active" data-ssubj="all">全部</button>
           <button class="chip-sm" data-ssubj="politics">政治</button>
           <button class="chip-sm" data-ssubj="english">英语二</button>
-          <button class="chip-sm" data-ssubj="math">数学二</button>
-          <button class="chip-sm" data-ssubj="circuit">840电路</button>
         </div>
         <div class="hot-tags" id="hotTags">
-          <button class="hot-chip">马原分析题</button>
-          <button class="hot-chip">泰勒</button>
-          <button class="hot-chip">映射阻抗</button>
-          <button class="hot-chip">等价无穷小</button>
-          <button class="hot-chip">拉普拉斯</button>
-          <button class="hot-chip">遵义会议</button>
-          <button class="hot-chip">墓碑词</button>
-          <button class="hot-chip">compared with</button>
-          <button class="hot-chip">特征值</button>
-          <button class="hot-chip">传输线</button>
-          <button class="hot-chip">十五五</button>
+
+
+
+
+
+
+
+
+
+
+
         </div>
         <div class="search-summary-row">
           <div id="searchSummary" class="search-summary"></div>
@@ -591,7 +580,7 @@
 
         <div class="stats-overview-card" id="statsOverviewCard" data-ambient>
           <div class="stats-atmosphere" aria-hidden="true"><span></span></div>
-          <h3 class="section-heading" id="statsTotalHeading">四科背诵掌控度</h3>
+          <h3 class="section-heading" id="statsTotalHeading">两科背诵掌控度</h3>
           <div class="progress-stacked" id="stackedBar">
             <div class="bar-seg seg-mastered" id="barMastered"></div>
             <div class="bar-seg seg-fuzzy" id="barFuzzy"></div>
@@ -640,11 +629,9 @@
             <h3 class="section-heading" style="margin-bottom:0">各专题进度（点击直接补弱）</h3>
           </div>
           <div class="list-filter-pills module-stats-filter" id="statsSubjFilter">
-            <button type="button" class="chip-sm active" data-stsubj="all">全部四科</button>
+            <button type="button" class="chip-sm active" data-stsubj="all">全部</button>
             <button type="button" class="chip-sm" data-stsubj="politics">政治</button>
             <button type="button" class="chip-sm" data-stsubj="english">英语二</button>
-            <button type="button" class="chip-sm" data-stsubj="math">数学二</button>
-            <button type="button" class="chip-sm" data-stsubj="circuit">840电路</button>
           </div>
           <div id="moduleStatsList" class="module-stats-list"></div>
         </div>
@@ -694,13 +681,14 @@
             </label>
           </div>
           <div class="setting-actions setting-actions-3">
-            <button id="btnExportProgress" class="btn-outline">备份进度 JSON</button>
+            <button id="btnExportProgress" class="btn-outline">导出进度 JSON</button>
             <button id="btnImportProgress" class="btn-outline" aria-expanded="false" aria-controls="progressImport">导入备份</button>
             <button id="btnResetProgress" class="btn-danger-outline setting-reset-btn">清空学习记录</button>
           </div>
           <div class="progress-import hidden" id="progressImport">
+            <label for="sprintImportFile" id="sprintImportLabel">从文件导入</label><input type="file" accept=".json,application/json" id="sprintImportFile" />
             <label for="progressImportText">粘贴备份的 JSON</label>
-            <p>在旧安装里点「备份进度 JSON」，再把复制的整段内容粘贴到这里。遇到同一条记录时保留本机记录，按天统计取较大值。</p>
+            <p>仅导入临考版的进度。可选取本机 JSON 文件，或从另一台设备粘贴临考版导出的进度。原版进度请留在原版。</p>
             <textarea id="progressImportText" rows="4" spellcheck="false" autocapitalize="off" aria-describedby="progressImportStatus"></textarea>
             <div class="setting-actions">
               <button id="btnPreviewImport" class="btn-outline">检查备份</button>
@@ -710,10 +698,10 @@
           </div>
           <div class="app-about">
             <div class="about-brand">
-              <img src="seal.svg" alt="小研舟" class="about-logo" />
+              <img src="seal.svg" alt="小研舟·临考版" class="about-logo" />
               <div>
-                <strong>小研舟 1.10.0</strong> · 四科离线背诵<br/>
-                48 道考点快测 · 4 份原件共 150 页<br/>
+                <strong>小研舟·临考版 1.0.0</strong> · 政治与英语二<br/>
+                <span id="sprintLibraryCoverage"></span><br/>
                 <span id="aboutCoverage"></span>
               </div>
             </div>
@@ -790,9 +778,9 @@
     </div>
 
     <!-- Fullscreen Circuit Diagram Lightbox -->
-    <div id="imgZoomModal" class="img-zoom-backdrop hidden" role="dialog" aria-modal="true" aria-label="电路配图放大查看">
+    <div id="imgZoomModal" class="img-zoom-backdrop hidden" role="dialog" aria-modal="true" aria-label="配图放大查看">
       <div class="img-zoom-bar">
-        <div class="img-zoom-title" id="imgZoomCaption">840 标准电路配图</div>
+        <div class="img-zoom-title" id="imgZoomCaption">标准配图</div>
         <div class="img-zoom-actions">
           <button id="btnZoomScale" class="img-zoom-pill" type="button">1.6×</button>
           <button id="btnCloseZoom" class="img-zoom-close" type="button" aria-label="关闭">✕</button>
@@ -800,7 +788,7 @@
       </div>
       <div class="img-zoom-stage" id="imgZoomStage">
         <div class="img-zoom-sheet" id="imgZoomSheet">
-          <img id="imgZoomEl" src="" alt="标准电路配图" />
+          <img id="imgZoomEl" src="" alt="标准配图" />
         </div>
       </div>
       <div class="img-zoom-hint">双指或点击「1.6×」切换倍率 · 点击空白处关闭</div>
@@ -813,8 +801,6 @@
   <script src="vendor/katex/katex.min.js"></script>
   <script src="data/politics.js"></script>
   <script src="data/english.js"></script>
-  <script src="data/math.js"></script>
-  <script src="data/circuit.js"></script>
   <script src="data/shanhe_conferences.js"></script>
   <script src="data/conference_atlas.js"></script>
   <script src="exam-library.js"></script>
@@ -834,6 +820,9 @@
   <script src="lantern.js"></script>
   <script src="data/wordbook.js"></script>
   <script src="words.js"></script>
+  <script src="data/library.js"></script>
+  <script src="reader.js"></script>
   <script src="app.js"></script>
+  <script src="pwa.js"></script>
 </body>
 </html>

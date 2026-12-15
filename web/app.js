@@ -3,10 +3,8 @@
 
   const POL = window.POLITICS_DATA;
   const ENG = window.ENGLISH_DATA;
-  const MATH = window.MATH_DATA;
-  const CIR = window.CIRCUIT_DATA;
   const supplement = window.STUDY_SUPPLEMENT;
-  const SHANHE = window.SHANHE_DATA;
+  const SHANHE = undefined; // Geographical conference view uses MapSpecials and its current deck.
   const conferenceAtlas = window.CONFERENCE_ATLAS;
   const examLibrary = window.ExamLibrary;
   const conferenceLibrary = window.MapSpecials;
@@ -14,7 +12,7 @@
   const spacedReview = window.SpacedReview;
   const examStudy = window.ExamStudy;
   const mnemonicModule = "pol_mnemonics";
-  const politicsOrder = {pol_xiao4_cases: 1, pol_xiao4_topics: 2, pol_sprint_essays: 3, pol_sprint_choices: 4,
+  const politicsOrder = {pol_xiao4_cases: 1, pol_xiao4_topics: 2, pol_sprint_essays: 3, pol_sprint_analysis: 4,
     daily_onepage: 5, history: 6, meetings: 7, hanxiao: 8, pol_mnemonics: 9};
   const politicsPriority = (entry) => entry.subject === "politics" ? politicsOrder[entry.module || entry.id] || 7 : 10;
   if (!POL || !POL.cards) {
@@ -25,15 +23,11 @@
   const ALL_MODULES = [
     ...POL.modules.map((m) => Object.assign({ subject: "politics" }, m)),
     ...((ENG && ENG.modules) || []).map((m) => Object.assign({ subject: "english" }, m)),
-    ...((MATH && MATH.modules) || []).map((m) => Object.assign({ subject: "math" }, m)),
-    ...((CIR && CIR.modules) || []).map((m) => Object.assign({ subject: "circuit" }, m)),
     ...(supplement?.modules || []),
   ].sort((a, b) => politicsPriority(a) - politicsPriority(b));
   const ALL_CARDS = [
     ...POL.cards.map((c) => Object.assign({ subject: "politics" }, c)),
     ...((ENG && ENG.cards) || []).map((c) => Object.assign({ subject: "english" }, c)),
-    ...((MATH && MATH.cards) || []).map((c) => Object.assign({ subject: "math" }, c)),
-    ...((CIR && CIR.cards) || []).map((c) => Object.assign({ subject: "circuit" }, c)),
     ...(supplement?.cards || []),
   ].sort((a, b) => politicsPriority(a) - politicsPriority(b));
   const mnemonicsByCard = new Map();
@@ -52,7 +46,7 @@
     }
   }
 
-  const STORAGE_KEY = "zhengying_recite_state_v1";
+  const STORAGE_KEY = "xiaoyanzhou_sprint_state_v1";
   const DAILY_TARGET = 20;
   const THEMES = [
     { id: "paper", label: "纸墨", barColor: "#F5F1E8", darkIcons: true },
@@ -131,6 +125,7 @@
 
   function defaultProgress() {
     return {
+      edition: "xiaoyanzhou-sprint-v1",
       status: {},
       quizResults: {},
       lanterns: {},
@@ -207,10 +202,7 @@
     }, 0);
   });
 
-  const studyMarkLayout = {
-    ...POL.legacyProgress,
-    splitQuestions: { ...MATH?.legacyQuestionSplits, ...POL.legacyProgress?.splitQuestions }
-  };
+  const studyMarkLayout = POL.legacyProgress || {};
   const collectionVersion = studyMarkLayout.collectionVersion || 0;
   if ((progress.collectionVersion || 0) < collectionVersion) {
     progress = window.ProgressImport.migrateCurrent(progress, cardById, SHANHE?.stations || [],
@@ -243,9 +235,7 @@
   const sprintDeck = [...sprintRequired, ...polCards.filter(card => card.book === "pol_sprint")];
 
   const engCards = ALL_CARDS.filter((c) => c.subject === "english");
-  const mathCards = ALL_CARDS.filter((c) => c.subject === "math");
-  const cirCards = ALL_CARDS.filter((c) => c.subject === "circuit");
-  const cardsBySubj = { politics: polCards, english: engCards, math: mathCards, circuit: cirCards };
+  const cardsBySubj = { politics: polCards, english: engCards };
   const mapStations = SHANHE?.stations || [];
   const savedMapIndex = mapStations.findIndex((station) => station.id === progress.prefs.mapStationId);
   const legacyMapIndex = Number(progress.prefs.mapIndex) || 0;
@@ -255,7 +245,7 @@
   const ui = {
     tab: "home",
     subview: null,
-    subject: progress.prefs.subject || "politics",
+    subject: progress.prefs.subject === "english" ? "english" : "politics",
     homeBook: "all",
     activeModuleId: null,
     activeSubFilter: "all",
@@ -295,7 +285,7 @@
     quizAnswered: false,
   };
 
-  const RECENT_SEARCH_KEY = "yanzhou_recent_searches_v1";
+  const RECENT_SEARCH_KEY = "xiaoyanzhou_sprint_search_v1";
   function loadRecentSearches() {
     try {
       const parsed = JSON.parse(localStorage.getItem(RECENT_SEARCH_KEY) || "[]");
@@ -438,7 +428,7 @@
       }
     },
   });
-  document.querySelectorAll('#mathAssessmentLegend [data-assessment="NPC"], #btnExportProgress, #progressImport label, #progressImport > p:not([id]), .hot-chip').forEach(node => {
+  document.querySelectorAll("#btnExportProgress, #progressImport label, #progressImport > p:not([id])").forEach(node => {
     node.innerHTML = renderRichText(node.textContent);
   });
 
@@ -622,15 +612,8 @@
       if (cardOrMod.book === "eng_deep") return { cls: "book-tag eng", txt: "核心28篇" };
       return { cls: "book-tag eng", txt: "英语二" };
     }
-    if (cardOrMod.subject === "math") {
-      return { cls: "book-tag", txt: "数学二" };
-    }
-    if (cardOrMod.subject === "circuit") {
-      const title = cardOrMod.book === "circuit-handbook" ? "系统手册" : "高频速查";
-      return { cls: "book-tag daily", txt: title };
-    }
     if (cardOrMod.book === "pol_sprint") return { cls: "book-tag daily", txt: "考前加练" };
-    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "肖四马原" };
+    if (cardOrMod.book === "pol_xiao4") return { cls: "book-tag xiao4-tag", txt: "肖四五科" };
     if (cardOrMod.book === "hanxiao") return { cls: "book-tag daily", txt: "韩校补充" };
     if (cardOrMod.module === "daily_past_essays" || cardOrMod.id === "daily_past_essays") return { cls: "book-tag", txt: "近五年真题" };
     if (cardOrMod.book === "pol_review") return { cls: "book-tag daily", txt: "客观题辨析" };
@@ -642,7 +625,7 @@
 
   // ---------------- RENDER HOME ----------------
   // Quick tests track one result per source card separately from spaced recall.
-  const quizSubjects = { politics: "政治", english: "英语二", math: "数学二", circuit: "840 电路" };
+  const quizSubjects = { politics: "政治", english: "英语二" };
   let quizRound = null;
 
   function quizBank(subject) {
@@ -692,7 +675,6 @@
     const answer = done ? `<div class="analysis" role="status">
       <b>${selected === 0 ? "回答正确" + (quizRound.lantern ? " · " + quizRound.lantern : "") : "正确答案为 " + renderRichText("ABCD"[options.indexOf(0)])}</b>
       <p>${renderRichText(explanation)}</p>
-      <button class="chip-sm" data-action="source">原件第 ${card.sourcePdf.page} 页 ↗</button>
       <button class="chip-sm" data-action="recall">回看知识卡</button>
       </div><button class="quiz-main" data-action="next">${index + 1 === questions.length ? "查看结果" : "下一题 →"}</button>` : "";
     panel.innerHTML = `<section class="quiz-paper">
@@ -726,7 +708,7 @@
         bank = bank.sort((a, b) => seen(a) - seen(b)).slice(0, 5);
       }
       const questions = bank.map(([id, prompt, answers, explanation]) =>
-        ({ id, prompt, answers, explanation, options: shuffleArray([0, 1, 2, 3]) }));
+        ({ id, prompt, answers, explanation, options: shuffleArray(answers.map((_,i) => i)) }));
       quizRound = { questions, index: 0, score: 0, selected: null };
     } else if (action === "finish") return exitQuiz();
     else if (action === "next") {
@@ -769,7 +751,7 @@
     if (ui.subject !== "politics") return;
     const pending = sprintRequired.filter(sprintPending);
     const weak = pending.filter(needsPractice);
-    $("sprintCount").textContent = `48 问 · 已拿下 ${sprintRequired.length - pending.length}/${sprintRequired.length} 张`;
+    $("sprintCount").textContent = `${sprintRequired.reduce((n, c) => n + c.blocks.reduce((a, b) => a + (b.items?.length || 0), 0), 0)} 问 · 已拿下 ${sprintRequired.length - pending.length}/${sprintRequired.length} 张`;
     $("sprintNext").textContent = pending.length ? (pending.length === sprintRequired.length ? "开始背" : "背剩余") : "再背一轮";
     $("sprintWeak").textContent = "查漏 " + weak.length + " 张";
   }
@@ -779,12 +761,12 @@
     if (!button) return;
     const pending = sprintRequired.filter(sprintPending);
     const [label, cards] = {
-      cases: ["肖四马原 · 四套八问", sprintCases],
-      topics: ["肖四马原 · 原理", sprintTopics],
-      todo: ["肖四马原 · 必背", pending.length ? pending : sprintRequired],
-      weak: ["肖四马原 · 查漏", sprintRequired.filter(needsPractice)],
+      cases: ["肖四五科 · 四套 20 题", sprintCases],
+      topics: ["肖四五科 · 原理", sprintTopics],
+      todo: ["肖四五科 · 必背", pending.length ? pending : sprintRequired],
+      weak: ["肖四五科 · 查漏", sprintRequired.filter(needsPractice)],
       essays: ["分析题 · 自拟预测", moduleCards("pol_sprint_essays")],
-      choices: ["选择题 · 易混辨析", moduleCards("pol_sprint_choices")],
+      analysis: ["五科 · 对比回背", moduleCards("pol_sprint_analysis")],
     }[button.dataset.sprint];
     if (!cards.length) return showToast("标为没背出、模糊或含模糊小点的必背卡会留在这里");
     startDeck(cards.map(card => card.id), label);
@@ -795,7 +777,6 @@
     wordStudy.updateHome();
     lantern.update();
     const subj = ui.subject;
-    $("mathAssessmentLegend").classList.toggle("hidden", subj !== "math");
     document.documentElement.setAttribute("data-subject", subj);
     document.querySelectorAll("#subjectSwitcher .subj-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.subj === subj);
@@ -820,28 +801,19 @@
     $("resumeCard").classList.toggle("hidden", !recent);
     $("resumeCard").querySelector("b").innerHTML = renderRichText(recent?.title || "");
     $("shelfKicker").textContent = "专题学习";
-    $("btnXiao4ReferenceHome").classList.toggle("hidden", subj !== "politics");
-    $("btnCircuitHandbookHome").classList.toggle("hidden", subj !== "circuit");
 
     const segsBySubj = {
       politics: [
         { k: "all", label: "全部" },
         { k: "pol_xiao4", label: "肖四必背" },
         { k: "pol_sprint", label: "考前加练" },
-        { k: "daily", label: "一页纸" },
-        { k: "hanxiao", label: "韩校" },
-        { k: "pol_mnemonics", label: "口诀" },
+        { k: "daily", label: "会议" },
       ],
       english: [
         { k: "all", label: "全部英语二" },
-        { k: "eng_sent", label: "表达与主题" },
-        { k: "eng_vocab", label: "核心词汇" },
-      ],
-      math: [{ k: "all", label: "全部" }, { k: "calculus", label: "高等数学" }, { k: "linear", label: "线性代数" }],
-      circuit: [
-        { k: "all", label: "全部" },
-        { k: "circuit840", label: "高频速查" },
-        { k: "circuit-handbook", label: "系统手册" },
+        { k: "eng_vocab", label: "翻译词汇" },
+        { k: "eng_sent", label: "写作词汇" },
+        { k: "eng_review", label: "审题" },
       ],
     };
     const segs = segsBySubj[subj] || segsBySubj.politics;
@@ -852,18 +824,16 @@
       .join("");
 
     const mods = ALL_MODULES.filter(m => m.subject === subj && (ui.homeBook === "all" ||
-      (subj === "math" ? (["matrix_rank", "linear_advanced"].includes(m.id) ? "linear" : "calculus") : m.book) === ui.homeBook));
+      m.book === ui.homeBook));
     $("moduleList").innerHTML = mods.map((m, idx) => {
       const cards = moduleCards(m.id);
       const { total, mastered } = calcStats(cards);
-      const first = cards[0].sourcePdf;
       return `<div class="topic">
         <button class="module-card" data-mid="${m.id}">
           <span class="sticker" style="--sprite:${[5,3,4,7,6,1,2,0][idx % 8]}" aria-hidden="true"></span>
           <span><b>${renderRichText(m.name)}</b><small>${renderRichText(m.desc)}</small>
           <span class="topic-meta"><span class="meter"><span style="width:${mastered / total * 100}%"></span></span>${mastered} / ${total} 张</span></span>
         </button>
-        <button class="page-link" data-document="${first.id}" data-page="${first.page}" aria-label="打开${escapeHtml(m.name)}原件第${first.page}页">第 ${first.page} 页 ↗</button>
       </div>`;
     }).join("");
   }
@@ -879,18 +849,14 @@
     startDeck(ids, moduleById.get(card.module).name, ids.indexOf(card.id));
   });
 
-  const books = [
-    ["politics-english", "政治与英语二精炼提纲", 24],
-    ["math2", "数学二核心技巧分级讲义", 41],
-    ["circuit-handbook", "电路知识点系统梳理手册", 82],
-    ["circuit840", "840 电路高频公式速查", 3],
-  ];
+  const reader = window.SprintReader;
+  const books = window.SPRINT_LIBRARY.map(row => [row.id, row.title, row.pages]);
   $("btnLibrary").addEventListener("click", () => {
-    const ids = new Set(cardsBySubj[ui.subject].map(card => card.sourcePdf.id));
+    const ids = new Set((cardsBySubj[ui.subject] || []).map(card => card.sourcePdf?.id).filter(Boolean));
     const groups = [true, false].map(current => ({
       label: current ? "当前科目 · 从上次阅读处打开" : "其他资料",
       options: books.filter(([id]) => ids.has(id) === current).map(([id, label, pages]) => {
-        const saved = window.AndroidBridge?.readingPage?.(id);
+        const saved = window.AndroidBridge?.readingPage?.(id) || reader.lastPage(id);
         return { label, detail: saved ? `续读 ${saved} / ${pages} 页` : `${pages} 页`, select: () => openSourcePdf(id) };
       }),
     }));
@@ -906,7 +872,7 @@
       return;
     }
     const ids = matches.map(c => c.id);
-    const label = `原件第 ${page} 页 · ${ids.length} 张`;
+    const label = `本页相关练习 · ${ids.length} 张`;
     openGroupedPicker({ title: label, groups: [{ options: matches.map((card, index) => ({
       label: card.title, detail: moduleById.get(card.module).name,
       select: () => startDeck(ids, label, index),
@@ -927,7 +893,7 @@
     } else if (typeof window.AndroidBridge?.openMaterial === "function") {
       window.AndroidBridge.openMaterial(id, page);
     } else {
-      showToast("请在 Android 应用中打开 PDF 原件");
+      reader.open(id, page);
     }
   }
 
@@ -939,9 +905,6 @@
     if (source) openSourcePdf(source.id, source.page);
   });
 
-  for (const id of ["btnXiao4ReferenceHome", "btnXiao4ReferenceModule"]) {
-    $(id).addEventListener("click", () => openSourcePdf("politics-english", 5));
-  }
 
   // ---------------- RENDER MODULE LIST ----------------
   function openModuleList(moduleId) {
@@ -979,7 +942,6 @@
       <h2>${renderRichText(mod.name)}</h2>
       <p>${renderRichText(mod.desc)} · 共 ${ms.total} 张卡，已拿下 ${ms.mastered} 张，待强化 ${ms.weak + ms.fuzzy} 张</p>
     `;
-    $("btnXiao4ReferenceModule").classList.toggle("hidden", mod.book !== "pol_xiao4");
 
     const subs = [];
     allModCards.forEach((c) => {
@@ -1198,8 +1160,7 @@
     materialCues.classList.toggle("hidden", !card.cues?.length);
     $("cardMaterialCueText").innerHTML = renderRichText(card.cues?.join("\n") || "");
     const sourceButton = $("cardSourcePdf");
-    sourceButton.classList.toggle("hidden", !card.sourcePdf);
-    if (card.sourcePdf) sourceButton.textContent = (card.book === "pol_sprint" ? "相关提纲 · 第 " : "核对原件 · 第 ") + card.sourcePdf.page + " 页";
+    sourceButton.classList.add("hidden");
     renderReviewCardMeta(card.id);
 
     const promptEl = $("cardPrompt");
@@ -1218,12 +1179,12 @@
         diagramsEl.innerHTML = card.diagrams
           .map(
             (fig, idx) => `
-              <figure class="circuit-fig" data-zoom-src="${escapeHtml(fig.src)}" data-zoom-cap="${escapeHtml(fig.caption || card.title)}" tabindex="0" role="button" aria-label="点击放大查看${escapeHtml(fig.caption || "电路图")}">
+              <figure class="circuit-fig" data-zoom-src="${escapeHtml(fig.src)}" data-zoom-cap="${escapeHtml(fig.caption || card.title)}" tabindex="0" role="button" aria-label="点击放大查看${escapeHtml(fig.caption || "插图")}">
                 <div class="circuit-fig-canvas">
                   <img src="${escapeHtml(fig.src)}" alt="${escapeHtml(fig.caption || card.title)}" loading="eager" />
                 </div>
                 <figcaption class="circuit-fig-bar">
-                  <span class="circuit-fig-badge">${escapeHtml(fig.badge || "840 标准图")}${card.diagrams.length > 1 ? ` ${idx + 1}/${card.diagrams.length}` : ""}</span>
+                  <span class="circuit-fig-badge">${escapeHtml(fig.badge || "标准图")}${card.diagrams.length > 1 ? ` ${idx + 1}/${card.diagrams.length}` : ""}</span>
                   <span class="circuit-fig-cap">${escapeHtml(fig.caption || "")}</span>
                   <span class="circuit-fig-zoom">放大 ⤢</span>
                 </figcaption>
@@ -1290,13 +1251,7 @@
                 : renderAnswerLine(it.a, answerMode, card.subject);
               const context = !exam && isRecall && it.context && (qi === 0 || it.context !== b.items[qi - 1].context)
                 ? `<p class="recall-context">${renderRichText(it.context)}</p>` : "";
-              const reference = (isRecall || isMnemonic) && it.reference
-                ? `<div class="recall-source" data-post-answer hidden>
-                    ${it.explanation ? `<p>${renderRichText(it.explanation)}</p>` : ""}
-                    ${it.sourcePage
-                      ? `<button class="chip-sm" type="button" data-item-source="${Number(it.sourcePage)}">核对${renderRichText(it.reference)}</button>`
-                      : renderRichText(it.reference)}
-                  </div>` : "";
+              const reference = it.explanation ? '<p class="recall-source" data-post-answer hidden>' + renderRichText(it.explanation) + '</p>' : "";
               const question = isRecall && exam ? exam.questions[qi] || it.q : it.q;
               const guide = isRecall && exam ? examLibrary.renderGuide(examKey, qi, escapeHtml) : "";
               const previous = b.items[qi - 1];
@@ -1884,24 +1839,8 @@
   }
 
   const mapStationPlaces = new Map(allMapEntries.map((station) => [station.id, mapPlacePattern(mapStationPlace(station))]));
-  const mapEventCues = new Map([
-    ["虎门销烟", "林则徐主持集中销毁鸦片"],
-    ["《南京条约》", "第一次鸦片战争后签订的不平等条约"],
-    ["金田起义", "太平天国起义"],
-    ["《马关条约》", "甲午中日战争后签订的不平等条约"],
-    ["武昌起义", "辛亥革命首义"],
-    ["南昌起义", "打响武装反抗国民党反动派第一枪"],
-    ["井冈山", "建立第一个农村革命根据地"],
-    ["遵义会议", "长征途中纠正军事和组织路线的会议"],
-    ["西安事变", "张学良、杨虎城发动的逼蒋抗日事变"],
-    ["延安整风", "中国共产党开展全党整风"],
-    ["重庆谈判与《双十协定》", "抗战胜利后的国共谈判与《双十协定》"],
-    ["挺进大别山", "刘邓大军千里跃进，转入战略进攻"],
-    ["渡江战役与南京解放", "渡江战役与国民党统治中心的解放"],
-    ["北京 · 南方谈话与中共十四大", "邓小平重要谈话与中共十四大"],
-    ["进博会、APEC 深圳峰会与中俄美元首会晤", "进博会、APEC 峰会与中俄美元首会晤"],
-  ]);
 
+  const mapEventCues = new Map();
   function maskMapText(raw, station, hideDate, hidePlace) {
     let text = String(raw || "");
     if (hideDate && station) {
@@ -2060,7 +1999,7 @@
       redact: maskMapText,
       mnemonic: mapMnemonic,
       progress,
-      openSource: (page) => openSourcePdf("politics-english", page),
+      openSource: (page) => openSourcePdf("politics-sprint", page),
       redraw({ scroll, restoreFocus, focusMap, feedback } = {}) {
         renderConferenceStudio(!!focusMap);
         if (scroll) el.mainView.scrollTop = 0;
@@ -2464,7 +2403,6 @@
       : "";
 
     const starCnt = practiceCards.filter((c) => !!progress.starred[c.id]).length;
-    const figCnt = practiceCards.filter((c) => c.diagrams && c.diagrams.length).length;
     const noteCnt = practiceCards.filter((c) => String(progress.notes[c.id] || "").trim().length > 0).length;
     const weakCnt = practiceCards.filter(
       (c) => progress.status[c.id] === "weak" || progress.status[c.id] === "fuzzy" || countCardFuzzyItems(c.id) > 0
@@ -2472,7 +2410,6 @@
 
     const collections = [
       { key: "star", title: "星标收藏", sub: `${starCnt} 张已收藏`, accent: "col-gold" },
-      { key: "diagrams", title: "840 电路配图卡", sub: `${figCnt} 张含标准图`, accent: "col-teal" },
       { key: "notes", title: "我的笔记卡", sub: `${noteCnt} 张含手写笔记`, accent: "col-indigo" },
       { key: "weak", title: "待强化与模糊", sub: `${weakCnt} 张需巩固`, accent: "col-crimson" },
     ];
@@ -2567,7 +2504,7 @@
     }
 
     if (!matches.length && !mapHits.length) {
-      resEl.innerHTML = `<div class="empty-state"><div class="empty-title">未找到匹配内容</div><div class="empty-desc">试试更简短的关键词，或切换回「全部四科」检索。</div></div>`;
+      resEl.innerHTML = `<div class="empty-state"><div class="empty-title">未找到匹配内容</div><div class="empty-desc">试试更简短的关键词，或切换回「全部」检索。</div></div>`;
       return;
     }
 
@@ -2605,7 +2542,7 @@
   }
 
   // ---------------- SPACED REVIEW ----------------
-  const reviewSubjects = { all: "全部", politics: "政治", english: "英语", math: "数学", circuit: "电路" };
+  const reviewSubjects = { all: "全部", politics: "政治", english: "英语" };
 
   function reviewEntries(subject, plan) {
     return Object.entries(progress.reviews)
@@ -2642,7 +2579,7 @@
     const now = new Date();
     const plan = calendarExam();
     if (ui.tab === "home" && !ui.subview) el.topbarSub.textContent = `${now.getMonth()+1} 月 ${now.getDate()} 日  ·  星期${"日一二三四五六"[now.getDay()]}`;
-    $("examDate").textContent = plan ? `${Number(plan.start.slice(0, 4)) + 1} 考研 · ${reviewDateLabel(plan.start)}` : "四科备考";
+    $("examDate").textContent = plan ? `${Number(plan.start.slice(0, 4)) + 1} 考研 · ${reviewDateLabel(plan.start)}` : "两科备考";
     $("examCountdown").innerHTML = !plan ? "今日学习" : plan.days > 0
       ? `距初试还有 <strong>${plan.days}</strong> 天` : "初试加油";
   }
@@ -2933,7 +2870,7 @@
       return;
     }
 
-    const subjNames = { politics: "政治", english: "英语二", math: "数学二", circuit: "840电路", map: "会议航图" };
+    const subjNames = { politics: "政治", english: "英语二", map: "会议航图" };
     listEl.innerHTML = entries
       .map((it) => {
         const sLbl = subjNames[it.subject] || "考点";
@@ -3000,8 +2937,6 @@
     const subjTags = {
       politics: '<span class="mstat-tag fsubj-politics">政治</span>',
       english: '<span class="mstat-tag fsubj-english">英语</span>',
-      math: '<span class="mstat-tag fsubj-math">数学</span>',
-      circuit: '<span class="mstat-tag fsubj-circuit">电路</span>',
     };
     const mods = ui.statsSubj === "all" ? ALL_MODULES : ALL_MODULES.filter((m) => m.subject === ui.statsSubj);
     $("moduleStatsList").innerHTML = mods
@@ -3024,8 +2959,9 @@
 
   function renderStats() {
     renderReviewDashboard();
-    $("statsTotalHeading").textContent = `四科背诵掌控度（${practiceCards.length} 卡）`;
-    $("aboutCoverage").textContent = `政治 ${polCards.length} 卡 · 英语二 ${engCards.length} 卡 · 数学二 ${mathCards.length} 卡 · 840 电路 ${cirCards.length} 卡`;
+    $("statsTotalHeading").textContent = `两科背诵掌控度（${practiceCards.length} 卡）`;
+    $("aboutCoverage").textContent = `政治 ${polCards.length} 卡 · 英语二 ${engCards.length} 卡`;
+    $("sprintLibraryCoverage").textContent = `${window.QUICK_QUIZ.length} 道考点快测 · ${books.length} 份资料共 ${books.reduce((n,b) => n + b[2], 0)} 页`;
     const st = calcStats(practiceCards);
     const tot = Math.max(1, st.total);
     $("barMastered").style.width = `${(st.mastered / tot) * 100}%`;
@@ -3062,7 +2998,7 @@
       el.btnBack.classList.add("hidden");
       if (el.brandLogo) el.brandLogo.classList.toggle("hidden", ui.tab !== "home");
       if (ui.tab === "home") {
-        el.topbarTitle.textContent = "小研舟";
+        el.topbarTitle.textContent = "小研舟·临考版";
         renderHome();
       } else if (ui.tab === "quiz") {
         el.btnBack.classList.remove("hidden");
@@ -3088,8 +3024,8 @@
         el.topbarTitle.textContent = "会议年表";
         renderShanheStudio(true);
       } else if (ui.tab === "search") {
-        el.topbarTitle.textContent = "四科速查";
-        el.topbarSub.textContent = `${ALL_CARDS.length} 张四科卡实时全文检索`;
+        el.topbarTitle.textContent = "两科速查";
+        el.topbarSub.textContent = `${ALL_CARDS.length} 张两科卡实时全文检索`;
         renderSearch();
       } else if (ui.tab === "stats") {
         el.topbarTitle.textContent = "复盘与设置";
@@ -3367,20 +3303,16 @@
 
     const presets = [
       { key: "sprint_all", name: "政治 · 考前精简", count: sprintDeck.length },
-      { key: "xiao4_all", name: "肖四马原 · 四套八问与原理", count: sprintRequired.length },
+      { key: "xiao4_all", name: "肖四五科 · 20 题与原理", count: sprintRequired.length },
       { key: "fuzzy_sub", name: "🟠 含「模糊小点」的卡片专项", count: fuzzySubCardIds.length },
       { key: "pol_all", name: "📕 考研政治全部卡片", count: polCards.length },
       { key: "eng_all", name: "📘 英语二全部卡片", count: engCards.length },
-      { key: "math_all", name: "📐 数学二公式与方法全部卡片", count: mathCards.length },
-      { key: "cir_all", name: "⚡ 专业课 · 840电路原理全部卡片", count: cirCards.length },
-      { key: "weak", name: "🔥 四科薄弱与模糊卡片", count: weakIds.length },
-      { key: "unmastered", name: "📌 四科尚未拿下卡片", count: unmIds.length },
+      { key: "weak", name: "🔥 两科薄弱与模糊卡片", count: weakIds.length },
+      { key: "unmastered", name: "📌 两科尚未拿下卡片", count: unmIds.length },
       { key: "star", name: "★ 我的星标收藏", count: starIds.length },
     ];
 
     const groups = [
-      { label: "专业课 · 电气工程 840 电路原理", icon: "⚡", mods: ALL_MODULES.filter((m) => m.subject === "circuit") },
-      { label: "数学二 · 公式、结论与方法", icon: "📐", mods: ALL_MODULES.filter((m) => m.subject === "math") },
       { label: "英语二 · 写作、词汇与真题复盘", icon: "📘", mods: ALL_MODULES.filter((m) => m.subject === "english") },
       { label: "考研政治 · 专题与真题", icon: "📕", mods: ALL_MODULES.filter((m) => m.subject === "politics") },
     ];
@@ -3405,7 +3337,7 @@
   let deckOutlineFilter = "all";
   function renderCurrentDeckOutline() {
     const counts = { all: ui.deck.length, pending: 0, weak: 0 };
-    const subjBadge = { politics: "政治", english: "英语", math: "数学", circuit: "电路" };
+    const subjBadge = { politics: "政治", english: "英语" };
     const stLabel = { mastered: "已拿下", fuzzy: "模糊", weak: "薄弱" };
     const items = [];
     ui.deck.forEach((cid, idx) => {
@@ -4302,15 +4234,13 @@
         startDeck(sprintDeck.map(c => c.id), "政治 · 考前精简");
       } else if (preset === "xiao4_all") {
         const ids = sprintRequired.map((c) => c.id);
-        startDeck(ids, `肖四马原必背 (${ids.length})`);
+        startDeck(ids, `肖四五科必背 (${ids.length})`);
       } else if (preset === "fuzzy_sub") {
         const ids = fuzzyCardIds();
         if (!ids.length) { showToast("暂无标记的模糊小点卡片"); return; }
         startDeck(ids, `🟠 含模糊小点 (${ids.length} 卡)`);
       } else if (preset === "pol_all") startDeck(polCards.map((c) => c.id), `考研政治 (${polCards.length})`);
       else if (preset === "eng_all") startDeck(engCards.map((c) => c.id), `英语二范文 (${engCards.length})`);
-      else if (preset === "math_all") startDeck(mathCards.map((c) => c.id), `数学二公式 (${mathCards.length})`);
-      else if (preset === "cir_all") startDeck(cirCards.map((c) => c.id), `840电路原理 (${cirCards.length})`);
       else if (preset === "weak") {
         const ids = practiceCards.filter((c) => progress.status[c.id] === "weak" || progress.status[c.id] === "fuzzy").map((c) => c.id);
         startDeck(ids, `薄弱与模糊 (${ids.length})`);
@@ -4329,7 +4259,7 @@
   });
 
   $("btnResetDeckAll").addEventListener("click", () => {
-    startDeck(practiceCards.map((c) => c.id), `四科全部 (${practiceCards.length})`);
+    startDeck(practiceCards.map((c) => c.id), `两科全部 (${practiceCards.length})`);
   });
 
   // Touch swipe on Study card (guarded against horizontal formula/table scroll & text inputs)
@@ -4422,7 +4352,7 @@
       startDeck(ids, `★ 星标收藏 (${ids.length})`);
     } else if (key === "diagrams") {
       const ids = practiceCards.filter((c) => c.diagrams && c.diagrams.length).map((c) => c.id);
-      startDeck(ids, `840 电路配图卡 (${ids.length})`);
+      startDeck(ids, `配图卡 (${ids.length})`);
     } else if (key === "notes") {
       const ids = practiceCards.filter((c) => String(progress.notes[c.id] || "").trim().length > 0).map((c) => c.id);
       if (!ids.length) { showToast("还没有卡片笔记，在抽背页展开「我的记忆笔记」即可记录"); return; }
@@ -4581,13 +4511,32 @@
     persist();
   });
   $("btnExportProgress").addEventListener("click", () => {
-    const ok = Bridge.copyText(JSON.stringify(progress));
-    showToast(ok ? "✓ 已复制进度 JSON 到剪贴板" : "导出失败");
+    const data = JSON.stringify(progress);
+    if (window.AndroidBridge) {
+      const ok = Bridge.copyText(data);
+      showToast(ok ? "✓ 已复制进度 JSON 到剪贴板" : "导出失败");
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([data], {type:"application/json"}));
+    const a = Object.assign(document.createElement("a"), {href:url, download:"小研舟临考版-进度.json"});
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    showToast("已生成进度 JSON 文件");
   });
   const importPanel = $("progressImport");
   const importInput = $("progressImportText");
   const importStatus = $("progressImportStatus");
   const importButton = $("btnApplyImport");
+  const importFile = $("sprintImportFile");
+  if (window.AndroidBridge) { importFile.hidden = true; $("sprintImportLabel").hidden = true; }
+  importFile.addEventListener("change", async () => {
+    const f = importFile.files[0];
+    if (!f) return;
+    if (f.size > 5 * 1024 * 1024) { importStatus.textContent = "备份超过 5 MB，请检查文件。"; return; }
+    try { importInput.value = await f.text(); $("btnPreviewImport").click(); }
+    catch { importStatus.textContent = "未能读取备份文件。"; }
+    finally { importFile.value = ""; }
+  });
   let pendingImport = null;
 
   function setImportOpen(open) {
@@ -4610,6 +4559,7 @@
   });
   $("btnPreviewImport").addEventListener("click", () => {
     try {
+      if (JSON.parse(importInput.value)?.edition !== "xiaoyanzhou-sprint-v1") throw new Error("只可导入小研舟·临考版的备份。原版学习记录未改动。");
       pendingImport = window.ProgressImport.parse(importInput.value, cardById, mapStations,
         (backup) => window.migrateStudyMarks(backup, cardById, studyMarkLayout, stripClozeRaw), studyMarkLayout.version || 0,
         new Set(conferenceLibrary.meetings.map((meeting) => meeting.id)), studyMarkLayout.cardAliases || {});
@@ -4713,8 +4663,8 @@
     if (!imgZoomModal || !imgZoomEl) return;
     zoomIdx = 0;
     imgZoomEl.src = src;
-    imgZoomEl.alt = caption || "840 标准电路配图";
-    imgZoomCaption.textContent = caption || "840 标准电路配图";
+    imgZoomEl.alt = caption || "标准电路配图";
+    imgZoomCaption.textContent = caption || "标准电路配图";
     applyDiagramZoomLevel();
     imgZoomModal.classList.remove("hidden");
     const stage = $("imgZoomStage");

@@ -99,7 +99,6 @@
         <button type="button" data-conference-mark="mastered" class="eval-btn eval-mastered${status === "mastered" ? " selected" : ""}"><span class="eval-main">✓ 已掌握</span></button>
         <button type="button" data-conference-step="1" class="nav-arrow-btn" aria-label="下一个会议"${index === list.length - 1 ? " disabled" : ""}>›</button>
       </div>
-      <button type="button" class="chip-sm conference-source" data-conference-source>核对原件 · 第 ${escape(current.sourcePage)} 页</button>
     </div>`;
 
     function go(id, phase = state.phase) {

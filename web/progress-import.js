@@ -97,7 +97,7 @@
     const moduleIds = new Set([...cards.values()].map(card => card.module));
     for (const [scope, plan] of Object.entries(source.plans)) {
       const [subject, sourceModules] = scope.split(":");
-      if (!["politics", "english", "math", "circuit"].includes(subject) || !sourceModules ||
+      if (!["politics", "english"].includes(subject) || !sourceModules ||
           !isRecord(plan) || ![plan.base, plan.extra, plan.done].every(Array.isArray)) continue;
       const mapIds = ids => [...new Set(ids.map(id => canonicalCardId(id, cards, aliases)).filter(Boolean))];
       const base = mapIds(plan.base);
@@ -296,7 +296,7 @@
     const dailyModules = {};
     const moduleIds = new Set([...cards.values()].map(card => card.module));
     for (const [subject, ids] of Object.entries(prefs?.dailyModules || {})) {
-      if (["politics", "english", "math", "circuit"].includes(subject) && Array.isArray(ids))
+      if (["politics", "english"].includes(subject) && Array.isArray(ids))
         dailyModules[subject] = [...new Set(ids.filter(id => moduleIds.has(id)))];
     }
     for (const [scope, plan] of Object.entries(source.dailyStudy?.plans || {})) {

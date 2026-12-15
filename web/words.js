@@ -1,6 +1,6 @@
 (function (root) {
   "use strict";
-  const tiers = ["夯", "顶级", "人上人", "NPC", "拉完了", "未命中"];
+  const tiers = ["夯", "顶级", "人上人", "NPC", "拉完了", "拓展"];
   const names = { all:"全部", due:"待复习", fresh:"未学", weak:"没背出", fuzzy:"模糊", mastered:"已拿下", star:"收藏" };
   const book = root.WORD_BOOK;
   const valid = w => /^[a-z]{3,20}$/.test(w) && Object.prototype.hasOwnProperty.call(book.entries, w);
@@ -10,7 +10,7 @@
       const [meaning, stats, forms] = book.entries[w];
       const years = Object.keys(stats).length;
       const sum = index => Object.values(stats).reduce((n, pair) => n + pair[index], 0);
-      const tier = [12, 8, 5, 2, 1, 0].findIndex(min => years >= min);
+      const tier = [6, 4, 3, 2, 1, 0].findIndex(min => years >= min);
       cache.set(w, { meaning, stats, forms, tier, years, total:sum(0), hits:sum(1) });
     }
     return cache.get(w);
@@ -28,14 +28,14 @@
     const record = w => Object.prototype.hasOwnProperty.call(reviews(), w) ? reviews()[w] : null;
     const starred = w => state().wordStars?.[w] === true;
     const due = w => !!record(w) && record(w).due <= day();
-    const source = w => own ? "我的资料 · 第 " + state().wordPages[w] + " 页" : "英语二 · 真题翻译";
+    const source = w => own ? "我的资料 · 第 " + state().wordPages[w] + " 页" : "英语二 · 翻译与写作";
     function updateHome() {
       const active = state().prefs.subject === "english";
       home.classList.toggle("hidden", !active);
       if (!active) return;
       const list = [...new Set([...book.core, ...personal()])];
       const n = list.filter(due).length;
-      home.innerHTML = `${bear(3)}<span><b>英语刷词</b><small>真题考频 · 双向回忆 · ${list.length} 词</small></span><strong>${n ? "待复习 " + n : "去刷词"} ›</strong>`;
+      home.innerHTML = `${bear(3)}<span><b>英语刷词</b><small>新版词汇 · 双向回忆 · ${list.length} 词</small></span><strong>${n ? "待复习 " + n : "去刷词"} ›</strong>`;
     }
     function paint(html) {
       body.innerHTML = '<div class="wb" tabindex="-1">' + html + '</div>';
@@ -60,7 +60,7 @@
       const item = info(w);
       const byYear = Object.entries(item.stats).reverse().map(([year,[count,hits]]) =>
         `<span>${year} 年 · ${count} 次${hits ? "<b>翻译 " + hits + " 次</b>" : ""}</span>`).join("");
-      return `<details><summary>考频明细 · ${item.years} 个年份</summary><div class="wb-years">${byYear || "样本内没有匹配词形。"}</div>
+      return `<details><summary>讲义年度记录 · ${item.years} 个年份</summary><div class="wb-years">${byYear || "未列独立年度；可能只见于写作或精选。"}</div>
         ${item.forms.length ? "<small>合并词形　" + tex(item.forms.join("、")) + "</small>" : ""}</details>`;
     }
     function list() {
@@ -69,11 +69,11 @@
       start.disabled = !items.length;
       start.textContent = items.length ? "开始刷词 · " + Math.min(10,items.length) + " 词" : "暂无匹配";
       body.querySelector('[data-word="shuffle"]').disabled = !items.length;
-      body.querySelector("#wordResults").innerHTML = `<p>共 ${items.length} 词　<small>待复习优先，其次新词，按考频排列</small></p>` +
+      body.querySelector("#wordResults").innerHTML = `<p>共 ${items.length} 词　<small>待复习优先，其次新词，按年度记录排列</small></p>` +
         items.slice(0,limit).map(w => {
           const i = info(w);
           return btn("one", `<span><strong lang="en" aria-label="${w}">${tex(w)}</strong> ${starred(w) ? "★" : ""}<small>${record(w) ? names[record(w).grade] : "未学"}${due(w) ? " · 待复习" : ""}</small></span>
-            <span>${tag(tiers[i.tier])}<small>整卷 ${i.total} 次 · 翻译 ${i.hits} 次</small></span>`, `data-id="${w}" class="wb-row"`);
+            <span>${tag(tiers[i.tier])}<small>按年收录 ${i.years} 年</small></span>`, `data-id="${w}" class="wb-row"`);
         }).join("") + (items.length > limit ? btn("more","显示更多") : "") +
         (!items.length ? "<p>没有符合这些条件的词。</p>" : "");
     }
@@ -85,21 +85,19 @@
       const deck = words(), count = deck.filter(w => record(w)?.grade === "mastered").length;
       const need = deck.filter(due).length;
       paint(`<div class="wb-shelf">
-        ${btn("core","真题翻译", `aria-pressed="${!own}"`)}
+        ${btn("core","翻译与写作", `aria-pressed="${!own}"`)}
         ${personal().length ? btn("own","我的资料", `aria-pressed="${own}"`) : ""}
         ${root.WordImport ? btn("import", "＋ 导入资料") : ""}</div>
-        <div class="wb-banner">${bear(5)}<div><b>${own ? "我的资料" : "英语二 · 真题翻译"}</b>
+        <div class="wb-banner">${bear(5)}<div><b>${own ? "我的资料" : "英语二 · 翻译与写作"}</b>
         <small>已拿下 ${count} / ${deck.length} 词</small><progress value="${count}" max="${deck.length}"></progress></div>
         ${btn("due", "待复习<br><b>" + need + "</b>")}</div>
-        <details><summary>考频与评级怎么算？</summary>
-          <p>2010—2026 年英语二共 17 套试卷，含题干、选项、说明和写作要求。翻译只统计待译原文，已计入整卷。按英文单词匹配，合并列出的词形，不区分同形词义。统计基于试卷文字层，可能有排版或识别误差。</p>
-          <p>小研舟按整卷命中的年份数评级，与个人掌握度分开。未命中只指这 17 套卷。</p>
-          <div class="wb-bands">${tiers.map((t,i) => "<span>" + tag(t) + ["至少 12 年","8 至 11 年","5 至 7 年","2 至 4 年","1 年","0 年"][i] + "</span>").join("")}</div>
-          <p>试卷来自 ${tex("Allenchu-Lab / Master-English-II")}。真题翻译选词由小研舟整理。导入词使用小研舟或 ${tex("ECDICT")} 的参考释义，页码来自本地文件。</p>
+        <details><summary>怎样选词？</summary>
+          <p>这里只收录本次两份词汇讲义。年度数字是 2017—2026 讲义中按年列出的翻译词条记录，并不统计 10 套试卷的全卷词频。只在精选或作文区出现的词，不编造年份。</p>
+          <div class="wb-bands">${tiers.map((t,i) => "<span>" + tag(t) + ["至少 6 年","4 至 5 年","3 年","2 年","1 年","无逐年记录"][i] + "</span>").join("")}</div>
         </details>
         <div class="wb-filters"><input id="wordQuery" type="search" placeholder="搜索英文或中文释义" aria-label="搜索单词">
         <select id="wordScope" aria-label="掌握状态">${choices(names,scope)}</select></div>
-        <div class="wb-chips" aria-label="考频评级">${["全级",...tiers].map((t,i)=>btn("tier",tex(t),`data-i="${i-1}" aria-pressed="${i-1 === tier}"`)).join("")}</div>
+        <div class="wb-chips" aria-label="收录评级">${["全级",...tiers].map((t,i)=>btn("tier",tex(t),`data-i="${i-1}" aria-pressed="${i-1 === tier}"`)).join("")}</div>
         <div class="wb-actions">${btn("direction",reverse ? "中译英 ⇄" : "英译中 ⇄")}${btn("start","开始刷词",'class="primary"')}${btn("shuffle","乱序")}</div>
         ${btn("clear","清空筛选条件")}
         <div id="wordResults"></div>`);
@@ -122,7 +120,7 @@
       const cn = `<strong class="wb-cn">${tex(item.meaning)}</strong>`;
       paint(`<div class="wb-tools">${btn("home","‹ 词书")}<b>${index+1} / ${queue.length}</b>${star}</div>
         <progress value="${index}" max="${queue.length}"></progress>
-        <section class="wb-card"><div class="wb-metrics">${tag(tiers[item.tier])} 整卷 ${item.total} 次　翻译 ${item.hits} 次</div>
+        <section class="wb-card"><div class="wb-metrics">${tag(tiers[item.tier])} 讲义 ${item.total} 次　翻译 ${item.hits} 次</div>
         <small>${source(w)} · ${record(w) ? names[record(w).grade] : "未学"}</small>
         <div class="wb-face" aria-live="polite">${reverse ? cn : english(w)}</div>
         ${shown ? `<div class="wb-answer">${reverse ? english(w) : cn}</div>` :
