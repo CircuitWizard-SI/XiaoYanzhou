@@ -20,6 +20,7 @@ function format(text) {
 }
 for(const [subject,d] of [["politics",POLITICS_DATA],["english",ENGLISH_DATA]]){
  for(const c of d.cards){
+  assert(["夯", "顶级", "人上人", "NPC", "拉完了"].includes(c.assessment), c.id);
   assert.equal(c.subject,subject);assert(!ids.has(c.id));ids.set(c.id,c);
   format(c.title);format(c.prompt);
   const book=SPRINT_LIBRARY.find(x=>x.id===c.sourcePdf.id);

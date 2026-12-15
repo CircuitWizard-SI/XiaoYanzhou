@@ -129,6 +129,47 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
    expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {essay_page} 页 / 共 {page_count} 页')
    page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
    b.set_offline(False)
+  if not options.smoke_input:
+   # Every visible card row, not just the underlying JSON, must have its
+   # own label. Exercise all 11 real module routes through the home screen.
+   seen=set()
+   expected=page.evaluate('''() => Object.fromEntries(
+     [POLITICS_DATA, ENGLISH_DATA].flatMap(d => d.modules.map(m =>
+       [m.id, Object.fromEntries(d.cards.filter(c => c.module === m.id).map(c => [c.id,c.assessment]))]))
+   )''')
+   for subject in ('politics', 'english'):
+    click('[data-tab=home]')
+    click(f'[data-subj={subject}]')
+    modules=page.locator('#moduleList [data-mid]').evaluate_all('(els) => els.map(e=>e.dataset.mid)')
+    assert len(modules)==(4 if subject=='politics' else 7), modules
+    for module in modules:
+     click(f'#moduleList [data-mid="{module}"]')
+     expect(page.locator('#cardIndexList')).to_be_visible()
+     actual=page.locator('#cardIndexList .index-item').evaluate_all('''els => Object.fromEntries(els.map(e => [
+       e.dataset.cid, e.querySelector('.index-item-title .assessment-tag')?.dataset.assessment || null
+     ]))''')
+     assert actual==expected[module], (module, set(actual.items()) ^ set(expected[module].items()))
+     assert not seen.intersection(actual), module
+     seen.update(actual)
+     click('#btnBack')
+   assert len(seen)==451
+   click('[data-tab=search]')
+   page.locator('#searchInput').fill('相关与因果')
+   click('[data-search-cid="xy-english-27-s02-23"]')
+   expect(page.locator('#cardAssessment')).to_be_visible()
+   expect(page.locator('#cardAssessment')).to_have_attribute('data-assessment','夯')
+   click('#btnDeckOutline')
+   expect(page.locator('#deckModalBody .outline-title .assessment-tag').first).to_be_visible()
+   click('#btnCloseModal')
+   click('[data-tab=home]')
+   click('[data-subj=politics]')
+   click('#btnQuickWeak')
+   expect(page.locator('#cardTitle')).to_contain_text('AI 开源赋能与文明对话')
+   expect(page.locator('#cardAssessment')).to_be_visible()
+   click('[data-tab=home]')
+   click('[data-mid=pol_xiao4_cases]')
+   click('#btnStartModuleShuffle')
+   expect(page.locator('#cardAssessment')).to_be_visible()
   assert not failed and not errors,(failed,errors)
   browser.close()
  print('Browser QA passed (HTML entry; touch-capable iPad viewport; local Chromium, not real Safari).')

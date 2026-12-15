@@ -80,7 +80,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Static,di
             page.locator('#searchInput').fill('观察')
             expect(page.locator('#searchDiscover')).not_to_be_visible()
             click('[data-tab="stats"]')
-            expect(page.locator('.app-about')).to_contain_text('1.0.2')
+            expect(page.locator('.app-about')).to_contain_text('1.0.3')
             assert not errors and not missing,(case,errors,missing)
             print(case,'art, palette, contrast mode and study layout passed',flush=True)
             context.close()

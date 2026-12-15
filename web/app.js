@@ -2747,7 +2747,7 @@
       const stateLabel = { weak: "薄弱", fuzzy: "模糊", mastered: "已拿下" }[entry.grade];
       return `<button type="button" class="review-list-card" data-review-card="${entry.id}">
         <span><small>${reviewSubjects[card.subject]} · ${stateLabel}${entry.due < today ? " · 逾期" : ""}</small>
-        <strong>${renderRichText(card.title)}</strong></span><span aria-hidden="true">›</span></button>`;
+        <strong>${assessmentTag(card.assessment)}${renderRichText(card.title)}</strong></span><span aria-hidden="true">›</span></button>`;
     }).join("") : '<p class="review-list-empty">当天没有安排卡片。</p>';
   }
 
@@ -3390,7 +3390,7 @@
                 <span class="outline-left">
                   <em class="outline-num">${String(idx + 1).padStart(2, "0")}</em>
                   <span class="outline-meta-wrap">
-                    <span class="outline-title">${renderRichText(card.title)}</span>
+                    <span class="outline-title">${assessmentTag(card.assessment)}${renderRichText(card.title)}</span>
                     <small class="outline-sub">${subjBadge[card.subject] || "考点"} · ${renderRichText(card.sub || "")}${hasNote ? " · 含笔记" : ""}</small>
                   </span>
                 </span>

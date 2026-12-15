@@ -1,13 +1,13 @@
 # 小研舟·临考版
 
 独立的政治与英语二冲刺分支，和原版小研舟并行安装，不覆盖原版、不会读取原版进度。
-Android 包名 `com.circuitwizard.xiaoyanzhou.sprint`，版本 1.0.2。原版的 `main` 和发布标签保持不变。
+Android 包名 `com.circuitwizard.xiaoyanzhou.sprint`，版本 1.0.3。原版的 `main` 和发布标签保持不变。
 
 ## 仅保留本次资料
 
 - 全部内容只有《2027 考研政治与英语二｜五档评级经典合订》一个 PDF，共 35 页。政治保留肖四五科、马原原理、辨析和原创练习；英语二保留完整讲义和精选，加入图表大作文进阶三段式与完整示范。
 - 资料库可按五档找重点，也可直接打开整册。英语词表的年度数字只表示讲义中的分年收录，不代表整卷词频。所有押题内容皆为原创练习，不是对真实题目的保证。
-- 保留随机抽背、快测与订正、进度和错题、学习计划、词书、会议地图和相关小游戏。临考版进度独立；可在临考版的设置中备份，并导入到本分支的其他设备。原版的进度请留在原版。已安装临考版可覆盖更新，保留复习进度。1.0.2 只改页面装饰与评级标签，1.0.1 的合订本阅读页保留。
+- 保留随机抽背、快测与订正、进度和错题、学习计划、词书、会议地图和相关小游戏。临考版进度独立；可在临考版的设置中备份，并导入到本分支的其他设备。原版的进度请留在原版。已安装临考版可覆盖更新，保留复习进度。1.0.3 补齐 451 张政治与英语卡片的学习优先级；已设置的评级和已有复习进度不变。
 
 ## iPad
 
@@ -31,6 +31,7 @@ python3 scripts/sprint_site.py
 node scripts/check_study_clock.cjs
 node scripts/check_moon.cjs
 node scripts/check_sprint.cjs
+python3 scripts/sprint_v103_ratings.py
 python3 scripts/check_sprint_browser.py
 ```
 最后一项需 Playwright 和 Chromium（默认使用 Playwright 安装的 Chromium；可通过 CHROMIUM_PATH 指定系统浏览器），可验证触屏 iPad 尺寸布局与离线打开；不替代真实 Safari 测试。升级资料须同步卡片、词库、题库、两端 PDF 和网页缓存清单。评级目录与新增图表模板见 data-build/。本分支不再携带旧版材料、真题原卷或其他科目。
