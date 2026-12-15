@@ -97,7 +97,7 @@
         </details>
         <div class="wb-filters"><input id="wordQuery" type="search" placeholder="搜索英文或中文释义" aria-label="搜索单词">
         <select id="wordScope" aria-label="掌握状态">${choices(names,scope)}</select></div>
-        <div class="wb-chips" aria-label="收录评级">${["全级",...tiers].map((t,i)=>btn("tier",tex(t),`data-i="${i-1}" aria-pressed="${i-1 === tier}"`)).join("")}</div>
+        <div class="wb-chips" aria-label="收录评级">${["全级",...tiers].map((t,i)=>btn("tier",i ? tag(t) : tex(t),`data-i="${i-1}" aria-pressed="${i-1 === tier}"`)).join("")}</div>
         <div class="wb-actions">${btn("direction",reverse ? "中译英 ⇄" : "英译中 ⇄")}${btn("start","开始刷词",'class="primary"')}${btn("shuffle","乱序")}</div>
         ${btn("clear","清空筛选条件")}
         <div id="wordResults"></div>`);

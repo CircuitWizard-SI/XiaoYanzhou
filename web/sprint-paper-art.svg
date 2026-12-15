@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 124" fill="none">
+  <defs>
+    <linearGradient id="sail" x1="104" y1="21" x2="128" y2="80" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff1cf"/><stop offset="1" stop-color="#e2ac77"/>
+    </linearGradient>
+    <linearGradient id="hull" x1="137" y1="69" x2="143" y2="101" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d89c70"/><stop offset="1" stop-color="#9b654b"/>
+    </linearGradient>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M25 35c-8 1-10-10-2-13 0-8 11-10 15-3 7-2 11 2 11 7 9 5 0 12-8 10zM181 21c1-7 9-9 14-3 7-3 14 0 14 7-4 4-13 4-23 3" fill="#fbefda" stroke="#ab815f" stroke-width="2"/>
+    <path d="M74 90c-6 3-11 3-17 0m-19 9c10-4 19-3 30 0m75 15c18 3 38-3 60-2m-78-2c-10 1-18 1-28-1m92-15c7 1 13 0 18-2m18-2c7 2 13 0 17-2" stroke="#719799" stroke-width="2.6"/>
+    <path d="M55 56q7-10 22-7m-10-10 9 1" stroke="#c49862" stroke-width="2"/>
+    <path d="M192 68c9-12 12-24 11-38m0 7q12-3 18 4" stroke="#956f53" stroke-width="2.4"/>
+    <path d="M211 40q2-6 8-5t7 7l-1 11q-6 5-13-1z" fill="#f2bf73" stroke="#8b6049" stroke-width="2"/>
+    <path d="M218 40v11m-3 5 6 2" stroke="#a46e4d" stroke-width="2"/>
+    <path d="M109 77V20m0 2 18 5-18 5" stroke="#8a654e" stroke-width="2.8"/>
+    <path d="M108 28c-4 20-14 34-34 48 13-4 24-6 35-2m6-38c17 8 27 21 32 37-11-3-19-4-32 0z" fill="url(#sail)" stroke="#865f4a" stroke-width="2.4"/>
+    <path d="M98 86c10-3 20-4 29-5" stroke="#b38d61" stroke-width="2"/>
+    <path d="M150 58c-4-8 3-15 10-10 5-5 14-3 19-1 5-4 13 0 12 7 5 4 7 11 3 17-4 7-13 10-22 10-13 0-21-4-24-10-2-5-1-10 2-13z" fill="#efcb9d" stroke="#805e4b" stroke-width="2.4"/>
+    <path d="M156 54l4 1m25-1 1 2m-22 10v1m15-1v1m-10 4q3 3 6 0" stroke="#865c44" stroke-width="2.3"/>
+    <path d="M146 79q12 6 23 4 10 0 21-3" stroke="#aa7456" stroke-width="2"/>
+    <path d="M73 82c37 8 82 7 131-4-13 17-37 25-68 27-25 1-44-6-63-23z" fill="url(#hull)" stroke="#7c5846" stroke-width="2.4"/>
+    <path d="M104 92c29 5 53 2 78-5" stroke="#f6d6a9" stroke-width="2.2"/>
+    <path d="M66 20v8m-4-4h8m115 14v6m-3-3h6m45 25v7m-3-4h6" stroke="#cf9957" stroke-width="2.3"/>
+  </g>
+</svg>
+

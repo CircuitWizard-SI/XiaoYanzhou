@@ -23,7 +23,7 @@ def verify(apk,build_tools,signer):
   if re.findall(r"Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})",cert)!=[signer]:
       raise ValueError('Unexpected APK signer')
   badging=shell('aapt','dump','badging',apk)
-  if f"package: name='{PACKAGE}' versionCode='2' versionName='1.0.1'" not in badging or '小研舟·临考版' not in badging:
+  if f"package: name='{PACKAGE}' versionCode='3' versionName='1.0.2'" not in badging or '小研舟·临考版' not in badging:
       raise ValueError('Mismatched app identity')
   if re.search(r"^uses-permission",badging,re.M):
       raise ValueError('Offline Android release must not request permissions')
@@ -43,7 +43,7 @@ def verify(apk,build_tools,signer):
           if z.read(name)!=file.read_bytes(): raise ValueError(name)
       for b in catalog:
           if digest(z.read('assets/'+b['asset']))!=b['sha256']: raise ValueError('PDF changed: '+b['id'])
-  return {'apkSha256':digest(apk.read_bytes()),'applicationId':PACKAGE,'versionName':'1.0.1','versionCode':2,
+  return {'apkSha256':digest(apk.read_bytes()),'applicationId':PACKAGE,'versionName':'1.0.2','versionCode':3,
           'certificateSha256':signer,'materials':catalog,'verifiedAssetCount':len(expected)}
 def main():
   parser=argparse.ArgumentParser(description=__doc__)
