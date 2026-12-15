@@ -129,6 +129,7 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
    expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {essay_page} 页 / 共 {page_count} 页')
    page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
    b.set_offline(False)
+   click('#sprintReader button:has-text("返回")')
   if not options.smoke_input:
    # Every visible card row, not just the underlying JSON, must have its
    # own label. Exercise all 11 real module routes through the home screen.
