@@ -1,14 +1,13 @@
 # 小研舟·临考版
 
 独立的政治与英语二冲刺分支，和原版小研舟并行安装，不覆盖原版、不会读取原版进度。
-Android 包名 `com.circuitwizard.xiaoyanzhou.sprint`，版本 1.0.0。原版的 `main` 和发布标签保持不变。
+Android 包名 `com.circuitwizard.xiaoyanzhou.sprint`，版本 1.0.1。原版的 `main` 和发布标签保持不变。
 
 ## 仅保留本次资料
 
-- 政治：《肖四五科独立复习提纲》15 页。
-- 英语二：《翻译词汇与作文核心词汇讲义》18 页和《词汇精选押题》8 页。
-- 三份资料可直接读，也可按卡片挖空回忆。英语词表的年度数字只表示讲义中的分年收录，不代表整卷词频。所有押题内容皆为原创练习，不是对真实题目的保证。
-- 保留随机抽背、快测与订正、进度和错题、学习计划、词书、会议地图和相关小游戏。临考版进度独立；可在临考版的设置中备份，并导入到本分支的其他设备。原版的进度请留在原版。
+- 全部内容只有《2027 考研政治与英语二｜五档评级经典合订》一个 PDF，共 35 页。政治保留肖四五科、马原原理、辨析和原创练习；英语二保留完整讲义和精选，加入图表大作文进阶三段式与完整示范。
+- 资料库可按五档找重点，也可直接打开整册。英语词表的年度数字只表示讲义中的分年收录，不代表整卷词频。所有押题内容皆为原创练习，不是对真实题目的保证。
+- 保留随机抽背、快测与订正、进度和错题、学习计划、词书、会议地图和相关小游戏。临考版进度独立；可在临考版的设置中备份，并导入到本分支的其他设备。原版的进度请留在原版。已安装 1.0.0 的临考版可覆盖更新，复习进度保留；因纸本重新排页，阅读器从新版重新记页。
 
 ## iPad
 
@@ -25,7 +24,7 @@ gradle --no-daemon :app:assembleRelease
 python3 scripts/verify_release.py app/build/outputs/apk/release/app-release.apk --build-tools "$ANDROID_HOME/build-tools/35.0.0" --expected-signer "$SPRINT_CERT_SHA256"
 ```
 
-没有互联网权限；PDF 由原生阅读器处理。Gradle 复制 WebView 界面而排除只用于网站的 PDF 副本和页面图。网站页面 JPG、PDF 副本与离线缓存清单不存入 Git。先安装 PyMuPDF 和 Pillow，再执行 `python3 scripts/sprint_assets.py`、`python3 scripts/sprint_site.py` 即可从仓库内的三份 PDF 重建。网站静态根目录为 `web/`，可用 `python3 -m http.server --directory web` 本地预览。新签名密钥及口令不可放进仓库或发布附件。
+没有互联网权限；PDF 由原生阅读器处理。Gradle 复制 WebView 界面而排除只用于网站的 PDF 副本和页面图。网站页面 JPG、PDF 副本与离线缓存清单不存入 Git。先安装 PyMuPDF 和 Pillow，再执行 `python3 scripts/sprint_assets.py`、`python3 scripts/sprint_site.py` 即可从仓库内唯一的经典合订 PDF 重建。网站静态根目录为 `web/`，可用 `python3 -m http.server --directory web` 本地预览。新签名密钥及口令不可放进仓库或发布附件。
 
 ```sh
 python3 scripts/sprint_site.py
@@ -34,4 +33,4 @@ node scripts/check_moon.cjs
 node scripts/check_sprint.cjs
 python3 scripts/check_sprint_browser.py
 ```
-最后一项需 Playwright 和 Chromium（默认使用 Playwright 安装的 Chromium；可通过 CHROMIUM_PATH 指定系统浏览器），可验证触屏 iPad 尺寸布局与离线打开；不替代真实 Safari 测试。升级资料须同步卡片、词库、题库以及两端 PDF 和网页缓存清单。本分支不再携带旧版材料、真题原卷或其他科目。
+最后一项需 Playwright 和 Chromium（默认使用 Playwright 安装的 Chromium；可通过 CHROMIUM_PATH 指定系统浏览器），可验证触屏 iPad 尺寸布局与离线打开；不替代真实 Safari 测试。升级资料须同步卡片、词库、题库、两端 PDF 和网页缓存清单。评级目录与新增图表模板见 data-build/。本分支不再携带旧版材料、真题原卷或其他科目。

@@ -196,7 +196,7 @@ public final class PdfActivity extends Activity {
             tile.addView(label("›", 28, FOREST, false));
             add(content, tile, 9);
         }
-        add(content, label("PDF 原件已内置，可离线阅读。", 12, MUTED, false), 14);
+        add(content, label("本册已内置，可离线阅读。", 12, MUTED, false), 14);
     }
 
     private void open(Library.Material material, int page) {
@@ -246,7 +246,7 @@ public final class PdfActivity extends Activity {
             }
         });
         holder.addView(pageView, new FrameLayout.LayoutParams(-1, -1));
-        loading = label("正在打开原件…", 15, MUTED, false);
+        loading = label("正在打开讲义…", 15, MUTED, false);
         loading.setGravity(Gravity.CENTER);
         holder.addView(loading, new FrameLayout.LayoutParams(-1, -1));
         root.addView(holder, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -296,8 +296,8 @@ public final class PdfActivity extends Activity {
         enable(previous, page > 0);
         enable(next, page + 1 < material.pages());
         pageView.setBitmap(null);
-        pageView.setContentDescription(material.subject() + "，第 " + (page + 1) + " 页原件");
-        loading.setText("正在打开原件…");
+        pageView.setContentDescription(material.subject() + "，第 " + (page + 1) + " 页");
+        loading.setText("正在打开讲义…");
         loading.setOnClickListener(null);
         loading.setVisibility(View.VISIBLE);
         int ticket = request.incrementAndGet();
@@ -320,7 +320,7 @@ public final class PdfActivity extends Activity {
                     if (request.get() != ticket || isFinishing()) return;
                     loading.setText("此页读取失败，点击重试");
                     loading.setOnClickListener(view -> {
-                        loading.setText("正在打开原件…");
+                        loading.setText("正在打开讲义…");
                         loading.setOnClickListener(null);
                         showPage(page);
                     });

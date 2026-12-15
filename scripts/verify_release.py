@@ -7,7 +7,8 @@ ANDROID=ROOT/'app/src/main/assets'
 WEB=ROOT/'web'
 PACKAGE='com.circuitwizard.xiaoyanzhou.sprint'
 OLD_CERTS={'5a917edb1b22e0aede6f234c93d43e22e08c65f629873fa0696a53f3dbf16739','04724683f6dc2cdc36097e4519af6a35617100f5fafa4575106ed0b3ffa2c598'}
-DOCS={'politics-sprint':15,'english-lecture':18,'english-selected':8}
+MAPPING=json.loads((ROOT/'data-build/rated-map.json').read_text(encoding='utf-8'))
+DOCS={'sprint-rated':MAPPING['pages']}
 def digest(data):return hashlib.sha256(data).hexdigest()
 def web_excluded(path):
   parts=path.parts
@@ -22,12 +23,12 @@ def verify(apk,build_tools,signer):
   if re.findall(r"Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})",cert)!=[signer]:
       raise ValueError('Unexpected APK signer')
   badging=shell('aapt','dump','badging',apk)
-  if f"package: name='{PACKAGE}' versionCode='1' versionName='1.0.0'" not in badging or '小研舟·临考版' not in badging:
+  if f"package: name='{PACKAGE}' versionCode='2' versionName='1.0.1'" not in badging or '小研舟·临考版' not in badging:
       raise ValueError('Mismatched app identity')
   if re.search(r"^uses-permission",badging,re.M):
       raise ValueError('Offline Android release must not request permissions')
   catalog=json.loads((ANDROID/'catalog.json').read_bytes())
-  if {b['id']:b['pages'] for b in catalog}!=DOCS:
+  if {b['id']:b['pages'] for b in catalog}!=DOCS or catalog[0]['sha256']!=MAPPING['sha256']:
       raise ValueError('Unexpected material inventory or page count')
   expected={p.relative_to(ROOT/'app/src/main').as_posix():p for p in ANDROID.rglob('*') if p.is_file()}
   expected.update({'assets/www/'+p.relative_to(WEB).as_posix():p for p in WEB.rglob('*') if p.is_file() and not web_excluded(p.relative_to(WEB))})
@@ -42,7 +43,7 @@ def verify(apk,build_tools,signer):
           if z.read(name)!=file.read_bytes(): raise ValueError(name)
       for b in catalog:
           if digest(z.read('assets/'+b['asset']))!=b['sha256']: raise ValueError('PDF changed: '+b['id'])
-  return {'apkSha256':digest(apk.read_bytes()),'applicationId':PACKAGE,'versionName':'1.0.0','versionCode':1,
+  return {'apkSha256':digest(apk.read_bytes()),'applicationId':PACKAGE,'versionName':'1.0.1','versionCode':2,
           'certificateSha256':signer,'materials':catalog,'verifiedAssetCount':len(expected)}
 def main():
   parser=argparse.ArgumentParser(description=__doc__)

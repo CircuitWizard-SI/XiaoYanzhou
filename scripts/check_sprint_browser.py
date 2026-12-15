@@ -3,6 +3,9 @@ import argparse,contextlib,functools,http.server,json,os,re,tempfile,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 app=Path(__file__).resolve().parents[1]
+mapping=json.loads((app/'data-build/rated-map.json').read_text(encoding='utf-8'))
+page_count=mapping['pages']
+essay_page=mapping['templatePage']
 parser=argparse.ArgumentParser()
 parser.add_argument('--smoke-input',action='store_true')
 options=parser.parse_args()
@@ -15,6 +18,15 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
  with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--disable-dev-shm-usage','--ignore-certificate-errors'])
   b=browser.new_context(viewport={'width':820,'height':1180},is_mobile=True,has_touch=True,accept_downloads=True)
+  # Undoing the edition's version bump must not silently reset the earlier day's study progress.
+  b.add_init_script("""if (!localStorage.getItem('xiaoyanzhou_sprint_state_v1')) {
+    localStorage.setItem('xiaoyanzhou_sprint_state_v1',JSON.stringify({
+      edition:'xiaoyanzhou-sprint-v1',
+      status:{'sprint-pol-x4-38-4':'fuzzy'},
+      wordStars:{observation:true},
+      prefs:{theme:'sage'}
+    }));
+  }""")
   page=b.new_page()
   page.on('pageerror',lambda x:errors.append(str(x)))
   page.on('response',lambda r:failed.append(r.url) if r.status>=400 and r.url.startswith(url) else None)
@@ -42,16 +54,22 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
   click('#btnLibrary')
   click('[data-grouped-pick="0"]')
   expect(page.locator('#sprintReader')).to_be_visible()
-  expect(page.locator('#sprintReaderTitle')).to_contain_text('肖四')
+  expect(page.locator('#sprintReaderTitle')).to_contain_text('五档评级')
   click('#sprintReader button:has-text("下一页")')
-  expect(page.locator('#sprintReaderStatus')).to_have_text('第 2 页 / 共 15 页')
+  expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 2 页 / 共 {page_count} 页')
   page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
-  page.locator('#sprintReader select[aria-label="跳转章节"]').select_option('11')
-  expect(page.locator('#sprintReaderStatus')).to_have_text('第 11 页 / 共 15 页')
+  page.locator('#sprintReader select[aria-label="跳转章节"]').select_option(str(essay_page))
+  expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {essay_page} 页 / 共 {page_count} 页')
   click('#sprintReader button:has-text("返回")')
   click('#btnLibrary')
-  expect(page.locator('#deckModalBody')).to_contain_text('续读 11 / 15 页')
-  click('#btnCloseModal')
+  expect(page.locator('#deckModalBody')).to_contain_text(f'续读 {essay_page} / {page_count} 页')
+  click('#deckModalBody button:has-text("五档评级目录")')
+  expect(page.locator('#deckModalBody .deck-option')).to_have_count(5)
+  click('#deckModalBody button:has-text("拉完了")')
+  expect(page.locator('#deckModalBody .deck-option').first).to_be_visible()
+  click('#deckModalBody .deck-option')
+  assert 'pages/sprint-rated/' in (page.locator('#sprintReader img').get_attribute('src') or '')
+  click('#sprintReader button:has-text("返回")')
   click('#shanhePromoBanner')
   expect(page.locator('#conferenceTitle')).to_be_visible()
   click('[data-conference-reveal="year"]')
@@ -61,6 +79,10 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
   click('[data-tab=home]')
   click('[data-subj=english]')
   expect(page.locator('#wordsHome')).to_contain_text('310 词')
+  click('#btnAdvancedWriting')
+  expect(page.locator('#cardTitle')).to_contain_text('高级三段式')
+  expect(page.locator('body')).to_contain_text('静态图')
+  click('[data-tab=home]')
   click('#wordsHome')
   expect(page.locator('#wordQuery')).to_be_visible()
   page.locator('#wordQuery').fill('observation')
@@ -78,11 +100,11 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
   page.locator('#searchInput').fill('数学二')
   expect(page.locator('#viewSearch')).to_contain_text('未找到匹配内容')
   click('[data-tab=stats]')
-  expect(page.locator('#sprintLibraryCoverage')).to_contain_text('3 份资料共 41 页')
+  expect(page.locator('#sprintLibraryCoverage')).to_contain_text(f'1 份资料共 {page_count} 页')
   with page.expect_download() as download: click('#btnExportProgress')
   d=download.value
   state=json.loads(Path(d.path()).read_bytes())
-  assert state['edition']=='xiaoyanzhou-sprint-v1' and len(state['status'])==1 and state['quizResults']
+  assert state['edition']=='xiaoyanzhou-sprint-v1' and state['status']['sprint-pol-x4-38-4']=='fuzzy' and len(state['status'])==2 and state['wordStars']['observation'] and state['quizResults']
   click('#btnImportProgress')
   page.locator('#progressImportText').fill('{"status":{"old-card":"mastered"}}')
   click('#btnPreviewImport')
@@ -98,13 +120,13 @@ with http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Serve,dir
    page.wait_for_function('navigator.serviceWorker.controller !== null')
    keys=page.evaluate('caches.keys()')
    assert len(keys)==1 and keys[0].startswith('xiaoyanzhou-sprint-v1-'),keys
-   assert page.evaluate('caches.open("'+keys[0]+'").then(c => c.keys()).then(a => a.length)')>100
+   assert page.evaluate('caches.open("'+keys[0]+'").then(c => c.keys()).then(a => a.length)')>90
    b.set_offline(True)
    page.reload(wait_until='networkidle')
    expect(page.locator('#topbarTitle')).to_have_text('小研舟·临考版')
    click('#btnLibrary')
-   click('#deckModalBody button:has-text("精选押题")')
-   expect(page.locator('#sprintReaderStatus')).to_have_text('第 1 页 / 共 8 页')
+   click('#deckModalBody button:has-text("大作文三段式")')
+   expect(page.locator('#sprintReaderStatus')).to_have_text(f'第 {essay_page} 页 / 共 {page_count} 页')
    page.wait_for_function('document.querySelector("#sprintReader img")?.naturalWidth>0')
    b.set_offline(False)
   assert not failed and not errors,(failed,errors)

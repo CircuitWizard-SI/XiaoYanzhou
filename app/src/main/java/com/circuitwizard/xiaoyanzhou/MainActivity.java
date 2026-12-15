@@ -165,8 +165,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void readWithCards(String material, int page, String linkedPages) {
-            if (!("politics-sprint".equals(material) || "english-lecture".equals(material)
-                    || "english-selected".equals(material))) {
+            if (!"sprint-rated".equals(material)) {
                 return;
             }
             runOnUiThread(() -> startActivityForResult(new Intent(MainActivity.this, PdfActivity.class)

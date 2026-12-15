@@ -7,7 +7,8 @@ ROOT=Path(__file__).resolve().parents[1]
 WEB=ROOT/'web'
 DATA=WEB/'data'
 ASSETS=ROOT/'app/src/main/assets'
-DOCS={'politics-sprint':15,'english-lecture':18,'english-selected':8}
+MAPPING=json.loads((ROOT/'data-build/rated-map.json').read_text(encoding='utf-8'))
+DOCS={'sprint-rated':MAPPING['pages']}
 def parse(source):
   return json.loads(source.read_text(encoding='utf8').split(' = ',1)[1].strip().removesuffix(';'))
 def assign(file,identifier,value):
@@ -18,7 +19,8 @@ if len(sys.argv)>1:
   assign(DATA/'quiz.js','QUICK_QUIZ',quiz)
 else:quiz=parse(DATA/'quiz.js')
 a=parse(DATA/'politics.js');b=parse(DATA/'english.js')
-assert len(a['cards'])>=47 and len(b['cards'])>=12
+assert len(a['cards'])==47 and len(b['cards'])==404
+assert any(c['id']=='xy-english-27-advanced-chart' and c['sourcePdf']['page']==MAPPING['templatePage'] for c in b['cards'])
 assert sum(c['module']=='pol_xiao4_cases' for c in a['cards'])==20
 assert sum(len(block['items']) for c in a['cards'] if c['module']=='pol_xiao4_topics' for block in c['blocks'])==40
 assert sum(c['module']=='pol_sprint_essays' for c in a['cards'])==10
@@ -55,7 +57,7 @@ atlas=parse(DATA/'conference_atlas.js')
 atlas['locations']={s['event']:atlas['locations'].get(s['event'],{}) for s in meetings}
 assign(DATA/'conference_atlas.js','CONFERENCE_ATLAS',atlas)
 catalog=json.loads((ASSETS/'catalog.json').read_bytes())
-assert catalog==parse(DATA/'library.js')
+assert catalog==parse(DATA/'library.js') and catalog[0]['sha256']==MAPPING['sha256']
 assert {b['id']:b['pages'] for b in catalog}==DOCS
 assert set(p.stem for p in (ASSETS/'materials').glob('*.pdf'))==DOCS.keys()
 assert set(p.stem for p in (WEB/'materials').glob('*.pdf'))==DOCS.keys()
@@ -65,13 +67,18 @@ for d in catalog:
   assert d['sha256']==digest((WEB/asset).read_bytes())==digest((ASSETS/asset).read_bytes()),d['id']
   actual={p.name for p in (WEB/'pages'/d['id']).glob('*.jpg')}
   assert actual=={f'{n:03}.jpg' for n in range(1,1+d['pages'])},d['id']
-  assert all(1<=p<=d['pages'] for _,p in d['sections'])
+  assert all(1<=p<=d['pages'] for _,p in d['sections']+d['shortcuts'])
+  assert {r['grade'] for r in d['ratings']}=={'夯','顶级','人上人','NPC','拉完了'}
+  assert all(1<=r['page']<=d['pages'] and r['title'] for r in d['ratings'])
+  assert d['templatePage']==MAPPING['templatePage']
 class Resources(HTMLParser):
  def handle_starttag(self,tag,attrs):
    for k,v in attrs:
       if k in ('href','src') and v and not v.startswith(('#','data:','blob:')):
          assert not urlparse(v).netloc and (WEB/v).is_file(),(tag,k,v)
 Resources().feed((WEB/'index.html').read_text(encoding='utf8'))
+for station in meetings:assert station['sourcePdf']['id']=='sprint-rated' and 1<=station['sourcePage']<=MAPPING['pages']
+assert set(p.name for p in (WEB/'pages').iterdir() if p.is_dir())==DOCS.keys()
 off={}
 for path in sorted(WEB.rglob('*')):
   if not path.is_file() or path.name in ('sw.js','offline-assets.js'):continue

@@ -34,12 +34,12 @@
     heading = make('b',{id:'sprintReaderTitle'});
     const back = make('button',{textContent:'返回',type:'button'});
     back.onclick = () => dialog.close();
-    pdf = make('a',{textContent:'打开 PDF',target:'_blank',rel:'noopener'});
+    pdf = make('a',{textContent:'打开本册 PDF',target:'_blank',rel:'noopener'});
     head.append(back, heading, pdf);
     const content = make('section',{className:'sprint-reader-scroll'});
     image = make('img',{decoding:'async',draggable:false});
     zoomed = false;
-    image.addEventListener('error', () => { notice.textContent = '这页没有加载；可重试或点「打开 PDF」。'; });
+    image.addEventListener('error', () => { notice.textContent = '这页没有加载；可重试或点「打开本册 PDF」。'; });
     image.addEventListener('dblclick', () => wide.click());
     content.append(image);
     const foot = make('footer',{className:'sprint-reader-bar sprint-reader-controls'});

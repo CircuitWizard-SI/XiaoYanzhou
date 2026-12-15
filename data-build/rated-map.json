@@ -1,0 +1,1108 @@
+{
+  "pageMap": {
+    "politics-sprint": {
+      "1": 2,
+      "2": 7,
+      "3": 9,
+      "4": 1,
+      "5": 3,
+      "6": 4,
+      "7": 5,
+      "8": 5,
+      "9": 10,
+      "10": 11,
+      "11": 12,
+      "12": 12,
+      "13": 13,
+      "14": 14,
+      "15": 15
+    },
+    "english-lecture": {
+      "1": 23,
+      "2": 23,
+      "3": 23,
+      "4": 24,
+      "5": 25,
+      "6": 26,
+      "7": 27,
+      "8": 28,
+      "9": 28,
+      "10": 29,
+      "11": 30,
+      "12": 31,
+      "13": 32,
+      "14": 32,
+      "15": 33,
+      "16": 34,
+      "17": 35,
+      "18": 35
+    },
+    "english-selected": {
+      "1": 17,
+      "2": 17,
+      "3": 18,
+      "4": 18,
+      "5": 19,
+      "6": 20,
+      "7": 21,
+      "8": 22
+    }
+  },
+  "sections": [
+    [
+      "五档先背清单",
+      1
+    ],
+    [
+      "第一部分：肖四四套分析题",
+      2
+    ],
+    [
+      "第二部分：政治补充与自测",
+      7
+    ],
+    [
+      "第三部分：英语二",
+      16
+    ],
+    [
+      "大作文三段式模板",
+      16
+    ],
+    [
+      "英语二精选",
+      17
+    ],
+    [
+      "英语二完整讲义",
+      23
+    ]
+  ],
+  "shortcuts": [
+    [
+      "夯 · 马原两问",
+      2
+    ],
+    [
+      "夯 · 持之以恒从严治党",
+      3
+    ],
+    [
+      "夯 · 长征思想突围",
+      4
+    ],
+    [
+      "夯 · 理想信念",
+      5
+    ],
+    [
+      "夯 · 国际秩序与开放",
+      6
+    ],
+    [
+      "夯 · 大作文三段式",
+      16
+    ],
+    [
+      "顶级 · 新质生产力",
+      3
+    ],
+    [
+      "顶级 · 青年人生价值",
+      5
+    ],
+    [
+      "顶级 · 英译汉先保逻辑",
+      17
+    ]
+  ],
+  "templatePage": 16,
+  "ratings": [
+    {
+      "key": "top-priority",
+      "title": "第一轮｜夯",
+      "grade": "夯",
+      "page": 1
+    },
+    {
+      "key": "second-priority",
+      "title": "第二轮｜顶级",
+      "grade": "顶级",
+      "page": 1
+    },
+    {
+      "key": "ma-var",
+      "title": "自拟换材料练习",
+      "grade": "NPC",
+      "page": 3
+    },
+    {
+      "key": "x35-1",
+      "title": "卷一　把从严治党做在经常，围绕使命抓党建",
+      "grade": "夯",
+      "page": 3
+    },
+    {
+      "key": "x35-2",
+      "title": "卷二　新质生产力与文化赋能",
+      "grade": "顶级",
+      "page": 3
+    },
+    {
+      "key": "x35-3",
+      "title": "卷三　全过程人民民主与党的全面领导",
+      "grade": "人上人",
+      "page": 3
+    },
+    {
+      "key": "x35-4",
+      "title": "卷四　东西部协作与正确政绩观",
+      "grade": "NPC",
+      "page": 3
+    },
+    {
+      "key": "x36-1",
+      "title": "卷一　长征的思想突围与主要矛盾变化",
+      "grade": "夯",
+      "page": 4
+    },
+    {
+      "key": "x36-2",
+      "title": "卷二　孙中山“振兴中华”与中国之治",
+      "grade": "人上人",
+      "page": 4
+    },
+    {
+      "key": "x36-3",
+      "title": "卷三　跳出周期率的两个答案与党建历程",
+      "grade": "顶级",
+      "page": 4
+    },
+    {
+      "key": "x36-4",
+      "title": "卷四　长征开创新局面与强军",
+      "grade": "人上人",
+      "page": 4
+    },
+    {
+      "key": "x37-1",
+      "title": "卷一　新时代爱国主义与理想道路上的逆境",
+      "grade": "人上人",
+      "page": 5
+    },
+    {
+      "key": "x37-2",
+      "title": "卷二　从长征看信念力量和革命道德",
+      "grade": "夯",
+      "page": 5
+    },
+    {
+      "key": "x37-3",
+      "title": "卷三　青年人生价值与治沙故事的三条启示",
+      "grade": "顶级",
+      "page": 5
+    },
+    {
+      "key": "x37-4",
+      "title": "卷四　公共空间的自由边界与科学立法",
+      "grade": "NPC",
+      "page": 5
+    },
+    {
+      "key": "x38-1",
+      "title": "卷一　三次 APEC 主办与深圳三方会晤",
+      "grade": "顶级",
+      "page": 5
+    },
+    {
+      "key": "x38-2",
+      "title": "卷二　防止国际秩序失序与高水平对外开放",
+      "grade": "夯",
+      "page": 6
+    },
+    {
+      "key": "x38-3",
+      "title": "卷三　中美关系新定位与两条外交渠道",
+      "grade": "人上人",
+      "page": 6
+    },
+    {
+      "key": "x38-4",
+      "title": "卷四　AI 开源赋能与文明对话",
+      "grade": "NPC",
+      "page": 6
+    },
+    {
+      "key": "logic",
+      "title": "马原原理 01–40｜按概念补漏",
+      "grade": "人上人",
+      "page": 7
+    },
+    {
+      "key": "ma-base-1-0",
+      "title": "主观能动性与客观规律性",
+      "grade": "人上人",
+      "page": 7
+    },
+    {
+      "key": "ma-base-1-1",
+      "title": "人与自然的关系",
+      "grade": "NPC",
+      "page": 7
+    },
+    {
+      "key": "ma-base-1-2",
+      "title": "联系与发展",
+      "grade": "人上人",
+      "page": 7
+    },
+    {
+      "key": "ma-base-1-3",
+      "title": "矛盾普遍性与特殊性",
+      "grade": "顶级",
+      "page": 7
+    },
+    {
+      "key": "ma-base-1-4",
+      "title": "矛盾同一性与斗争性",
+      "grade": "顶级",
+      "page": 8
+    },
+    {
+      "key": "ma-base-2-0",
+      "title": "矛盾不平衡（两点论与重点论）",
+      "grade": "顶级",
+      "page": 8
+    },
+    {
+      "key": "ma-base-2-1",
+      "title": "辩证法的规律与五对范畴",
+      "grade": "人上人",
+      "page": 8
+    },
+    {
+      "key": "ma-base-2-2",
+      "title": "实践与认识辩证关系",
+      "grade": "顶级",
+      "page": 8
+    },
+    {
+      "key": "ma-base-2-3",
+      "title": "感性与理性认识与非理性因素",
+      "grade": "人上人",
+      "page": 9
+    },
+    {
+      "key": "ma-base-3-0",
+      "title": "真理的条件、检验与发展",
+      "grade": "人上人",
+      "page": 9
+    },
+    {
+      "key": "ma-base-3-1",
+      "title": "科技双刃剑与真理与价值尺度",
+      "grade": "NPC",
+      "page": 9
+    },
+    {
+      "key": "ma-base-3-2",
+      "title": "社会发展动力与群众史观",
+      "grade": "人上人",
+      "page": 9
+    },
+    {
+      "key": "ma-base-3-3",
+      "title": "六大思维：辩证思维",
+      "grade": "人上人",
+      "page": 10
+    },
+    {
+      "key": "ma-base-3-4",
+      "title": "六大思维：历史、系统、战略、底线、创新",
+      "grade": "人上人",
+      "page": 10
+    },
+    {
+      "key": "ma-base-3-5",
+      "title": "马原万能模板：两类关系",
+      "grade": "人上人",
+      "page": 10
+    },
+    {
+      "key": "cross",
+      "title": "易混问法｜同一材料，换个问题就要换答法",
+      "grade": "人上人",
+      "page": 10
+    },
+    {
+      "key": "history",
+      "title": "十年真题｜题位、设问和分值分布",
+      "grade": "NPC",
+      "page": 11
+    },
+    {
+      "key": "history-0",
+      "title": "按主问题归类，同一材料可以跨学科",
+      "grade": "NPC",
+      "page": 11
+    },
+    {
+      "key": "history-1",
+      "title": "两段各 250 分，按公开题库单一主标签计分",
+      "grade": "NPC",
+      "page": 11
+    },
+    {
+      "key": "practice-34",
+      "title": "原创迁移｜34 马原｜从试点到推广",
+      "grade": "NPC",
+      "page": 12
+    },
+    {
+      "key": "practice-34-0",
+      "title": "节水试点怎样推广",
+      "grade": "NPC",
+      "page": 12
+    },
+    {
+      "key": "practice-34-1",
+      "title": "生产线换了，为什么账面比例未必同步？",
+      "grade": "拉完了",
+      "page": 12
+    },
+    {
+      "key": "practice-35",
+      "title": "原创迁移｜35 理论｜基层减负与发展质量",
+      "grade": "NPC",
+      "page": 12
+    },
+    {
+      "key": "practice-35-0",
+      "title": "基层减负与现代化",
+      "grade": "NPC",
+      "page": 12
+    },
+    {
+      "key": "practice-35-1",
+      "title": "为什么不能让每个县都建同一种园区？",
+      "grade": "NPC",
+      "page": 13
+    },
+    {
+      "key": "practice-36",
+      "title": "原创迁移｜36 史纲｜危局中的选择与转折",
+      "grade": "NPC",
+      "page": 13
+    },
+    {
+      "key": "practice-36-0",
+      "title": "长征胜利九十周年",
+      "grade": "NPC",
+      "page": 13
+    },
+    {
+      "key": "practice-36-1",
+      "title": "制度建立之后，为什么还要探索自己的路？",
+      "grade": "NPC",
+      "page": 13
+    },
+    {
+      "key": "practice-37",
+      "title": "原创迁移｜37 思法｜人生价值与公共责任",
+      "grade": "NPC",
+      "page": 14
+    },
+    {
+      "key": "practice-37-0",
+      "title": "青年到基层为农户改良设备",
+      "grade": "NPC",
+      "page": 14
+    },
+    {
+      "key": "practice-37-1",
+      "title": "一次自愿救助，为什么既要褒扬也要保护？",
+      "grade": "NPC",
+      "page": 14
+    },
+    {
+      "key": "practice-38",
+      "title": "原创迁移｜38 当代｜开放如何变成共同发展",
+      "grade": "NPC",
+      "page": 15
+    },
+    {
+      "key": "practice-38-0",
+      "title": "从展品到订单",
+      "grade": "NPC",
+      "page": 15
+    },
+    {
+      "key": "practice-38-1",
+      "title": "连上网络，为什么还不等于共享数字红利？",
+      "grade": "拉完了",
+      "page": 15
+    },
+    {
+      "key": "essay-template",
+      "title": "大作文｜一套三段骨架，两种图都能换",
+      "grade": "夯",
+      "page": 16
+    },
+    {
+      "key": "essay-first",
+      "title": "第一段　图表描述｜静态与趋势二选一",
+      "grade": "夯",
+      "page": 16
+    },
+    {
+      "key": "essay-cause",
+      "title": "第二段　解释｜写具体机制，不套空话",
+      "grade": "夯",
+      "page": 16
+    },
+    {
+      "key": "essay-end",
+      "title": "第三段　评论｜回扣图表，再给一个可做的动作",
+      "grade": "顶级",
+      "page": 16
+    },
+    {
+      "key": "essay-example",
+      "title": "完整示范｜儿童户外活动（练习范文）",
+      "grade": "人上人",
+      "page": 16
+    },
+    {
+      "key": "s1",
+      "title": "精选｜六组热身表达",
+      "grade": "人上人",
+      "page": 17
+    },
+    {
+      "key": "s2",
+      "title": "精选｜翻译精选：先保住逻辑关系",
+      "grade": "顶级",
+      "page": 17
+    },
+    {
+      "key": "s2-1",
+      "title": "把两个易错点放进同一句",
+      "grade": "顶级",
+      "page": 17
+    },
+    {
+      "key": "s3",
+      "title": "精选｜翻译精选：交往、学习与日常生活",
+      "grade": "人上人",
+      "page": 18
+    },
+    {
+      "key": "s3-1",
+      "title": "一个句子，先圈比较对象",
+      "grade": "人上人",
+      "page": 18
+    },
+    {
+      "key": "s4",
+      "title": "精选｜小作文精选：每一种来意都配一句行动",
+      "grade": "顶级",
+      "page": 18
+    },
+    {
+      "key": "s4-0",
+      "title": "活动邀请与方案协商",
+      "grade": "顶级",
+      "page": 18
+    },
+    {
+      "key": "s4-1",
+      "title": "回复、推荐与临时改期",
+      "grade": "人上人",
+      "page": 19
+    },
+    {
+      "key": "s4-2",
+      "title": "落笔前把对象说准",
+      "grade": "NPC",
+      "page": 19
+    },
+    {
+      "key": "s5-0",
+      "title": "只先背这三组｜观察力、好奇心、动手能力",
+      "grade": "夯",
+      "page": 19
+    },
+    {
+      "key": "s5-extra",
+      "title": "有余力再记｜其他能力与收获",
+      "grade": "人上人",
+      "page": 19
+    },
+    {
+      "key": "s5-tail-0",
+      "title": "带上动词，才能写进图表句",
+      "grade": "顶级",
+      "page": 20
+    },
+    {
+      "key": "s6",
+      "title": "精选｜大作文精选：换成折线也能写",
+      "grade": "顶级",
+      "page": 20
+    },
+    {
+      "key": "s6-0",
+      "title": "先挑主次，再报数字",
+      "grade": "顶级",
+      "page": 20
+    },
+    {
+      "key": "s6-1",
+      "title": "写清单位和变化方向",
+      "grade": "人上人",
+      "page": 21
+    },
+    {
+      "key": "s6-2",
+      "title": "练习写评论时要用到的 4 组词",
+      "grade": "NPC",
+      "page": 21
+    },
+    {
+      "key": "s7",
+      "title": "精选｜原创模拟：换个话题还能写吗？",
+      "grade": "NPC",
+      "page": 21
+    },
+    {
+      "key": "s7-0",
+      "title": "安静与交流",
+      "grade": "NPC",
+      "page": 21
+    },
+    {
+      "key": "s7-1",
+      "title": "邀请与分工",
+      "grade": "NPC",
+      "page": 21
+    },
+    {
+      "key": "s7-2",
+      "title": "数字工具与学习",
+      "grade": "NPC",
+      "page": 21
+    },
+    {
+      "key": "s7-3",
+      "title": "社区阅览室",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "s8",
+      "title": "精选｜核对：译清一句，写准一个动作",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "s8-0",
+      "title": "安静与交流",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "s8-1",
+      "title": "旧书交换活动",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "s8-2",
+      "title": "数字工具：两句事实，一句可能的解释",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "s8-3",
+      "title": "阅览室：人次，不是人数",
+      "grade": "NPC",
+      "page": 22
+    },
+    {
+      "key": "e2",
+      "title": "讲义｜2017—2021 年：三类题逐年对照",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e2-0",
+      "title": "翻译｜按语言动作归类，不按话题硬押",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e2-1",
+      "title": "小作文｜落笔之前，把两条任务拆开",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e2-2",
+      "title": "大作文｜把图表题变成可核对的比较",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e3",
+      "title": "讲义｜2022—2026 年：三类题逐年对照",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e3-0",
+      "title": "翻译｜按语言动作归类，不按话题硬押",
+      "grade": "NPC",
+      "page": 23
+    },
+    {
+      "key": "e3-1",
+      "title": "小作文｜落笔之前，把两条任务拆开",
+      "grade": "NPC",
+      "page": 24
+    },
+    {
+      "key": "e3-2",
+      "title": "大作文｜把图表题变成可核对的比较",
+      "grade": "NPC",
+      "page": 24
+    },
+    {
+      "key": "e4",
+      "title": "讲义｜2017 年翻译：时尚、写作与专业选择",
+      "grade": "NPC",
+      "page": 24
+    },
+    {
+      "key": "e4-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "NPC",
+      "page": 24
+    },
+    {
+      "key": "e4-1",
+      "title": "决定之前和之后",
+      "grade": "NPC",
+      "page": 25
+    },
+    {
+      "key": "e5",
+      "title": "讲义｜2018 年翻译：阅读、职业探索与非虚构",
+      "grade": "NPC",
+      "page": 25
+    },
+    {
+      "key": "e5-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "NPC",
+      "page": 25
+    },
+    {
+      "key": "e5-1",
+      "title": "看清否定延续",
+      "grade": "NPC",
+      "page": 26
+    },
+    {
+      "key": "e6",
+      "title": "讲义｜2019 年翻译：写作的天赋与长期磨练",
+      "grade": "NPC",
+      "page": 26
+    },
+    {
+      "key": "e6-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "NPC",
+      "page": 26
+    },
+    {
+      "key": "e6-1",
+      "title": "两层让步与转折",
+      "grade": "NPC",
+      "page": 27
+    },
+    {
+      "key": "e7",
+      "title": "讲义｜2020 年翻译：失败、成长与心理转折",
+      "grade": "人上人",
+      "page": 27
+    },
+    {
+      "key": "e7-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 27
+    },
+    {
+      "key": "e7-1",
+      "title": "条件和反事实",
+      "grade": "人上人",
+      "page": 27
+    },
+    {
+      "key": "e8",
+      "title": "讲义｜2021 年翻译：与陌生人交谈的对照发现",
+      "grade": "人上人",
+      "page": 28
+    },
+    {
+      "key": "e8-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 28
+    },
+    {
+      "key": "e8-1",
+      "title": "先锁定哪两组",
+      "grade": "人上人",
+      "page": 28
+    },
+    {
+      "key": "e9",
+      "title": "讲义｜2022 年翻译：绘画意外与创造性解决问题",
+      "grade": "人上人",
+      "page": 28
+    },
+    {
+      "key": "e9-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 28
+    },
+    {
+      "key": "e9-1",
+      "title": "两段 although 的功能不同",
+      "grade": "人上人",
+      "page": 29
+    },
+    {
+      "key": "e10",
+      "title": "讲义｜2023 年翻译：诗歌的起源、朗诵与感染力",
+      "grade": "NPC",
+      "page": 29
+    },
+    {
+      "key": "e10-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "NPC",
+      "page": 29
+    },
+    {
+      "key": "e10-1",
+      "title": "代词按段落回查",
+      "grade": "NPC",
+      "page": 30
+    },
+    {
+      "key": "e11",
+      "title": "讲义｜2024 年翻译：农贸集市与生产者、消费者",
+      "grade": "人上人",
+      "page": 30
+    },
+    {
+      "key": "e11-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 30
+    },
+    {
+      "key": "e11-1",
+      "title": "看逗号和名词身份",
+      "grade": "人上人",
+      "page": 31
+    },
+    {
+      "key": "e12",
+      "title": "讲义｜2025 年翻译：停顿对陌生人与朋友的不同影响",
+      "grade": "人上人",
+      "page": 31
+    },
+    {
+      "key": "e12-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 31
+    },
+    {
+      "key": "e12-1",
+      "title": "转折过后，比较条件换了",
+      "grade": "人上人",
+      "page": 31
+    },
+    {
+      "key": "e13",
+      "title": "讲义｜2026 年翻译：衣着、自我感知与文化规范",
+      "grade": "人上人",
+      "page": 32
+    },
+    {
+      "key": "e13-0",
+      "title": "先过词组，再回看全段关系",
+      "grade": "人上人",
+      "page": 32
+    },
+    {
+      "key": "e13-1",
+      "title": "先看文内定义，再定熟词",
+      "grade": "人上人",
+      "page": 32
+    },
+    {
+      "key": "e14",
+      "title": "讲义｜小作文：六类任务怎样开口",
+      "grade": "人上人",
+      "page": 32
+    },
+    {
+      "key": "e14-0",
+      "title": "接受、邀请与临时改期",
+      "grade": "人上人",
+      "page": 32
+    },
+    {
+      "key": "e14-1",
+      "title": "同一个活动，写给教授和写给朋友不同",
+      "grade": "人上人",
+      "page": 33
+    },
+    {
+      "key": "e15",
+      "title": "讲义｜小作文：推荐、协商与反馈",
+      "grade": "人上人",
+      "page": 33
+    },
+    {
+      "key": "e15-0",
+      "title": "以对方为中心给出一句可执行的话",
+      "grade": "人上人",
+      "page": 33
+    },
+    {
+      "key": "e15-1",
+      "title": "对照：哪句更完成任务？",
+      "grade": "人上人",
+      "page": 34
+    },
+    {
+      "key": "e16",
+      "title": "讲义｜大作文：能力词从中文到英文",
+      "grade": "人上人",
+      "page": 34
+    },
+    {
+      "key": "e16-0",
+      "title": "优先记能力名词和搭配",
+      "grade": "人上人",
+      "page": 34
+    },
+    {
+      "key": "e17",
+      "title": "讲义｜大作文：读数字、写比较、留分寸",
+      "grade": "人上人",
+      "page": 35
+    },
+    {
+      "key": "e17-0",
+      "title": "四种不能混的数字",
+      "grade": "人上人",
+      "page": 35
+    },
+    {
+      "key": "e17-1",
+      "title": "读三个年份：看懂单位与范围",
+      "grade": "人上人",
+      "page": 35
+    },
+    {
+      "key": "e18",
+      "title": "讲义｜最后核对：按题面作答，不靠赌题",
+      "grade": "拉完了",
+      "page": 35
+    },
+    {
+      "key": "e18-0",
+      "title": "翻译试写：同一种逻辑换不同的话题",
+      "grade": "拉完了",
+      "page": 35
+    }
+  ],
+  "pages": 35,
+  "sha256": "810a9b79372f07acb952ccf2e6d83b6ac06a9c92596dd4ec6058cfd5bcb989ff",
+  "filename": "2027考研政治与英语二_五档评级_经典排版.pdf",
+  "title": "政治与英语二 · 五档评级经典合订",
+  "cardOverrides": {
+    "sprint-pol-x4-35-1": {
+      "page": 3,
+      "grade": "夯"
+    },
+    "sprint-pol-x4-35-2": {
+      "page": 3,
+      "grade": "顶级"
+    },
+    "sprint-pol-x4-35-3": {
+      "page": 3,
+      "grade": "人上人"
+    },
+    "sprint-pol-x4-35-4": {
+      "page": 3,
+      "grade": "NPC"
+    },
+    "sprint-pol-x4-36-1": {
+      "page": 4,
+      "grade": "夯"
+    },
+    "sprint-pol-x4-36-2": {
+      "page": 4,
+      "grade": "人上人"
+    },
+    "sprint-pol-x4-36-3": {
+      "page": 4,
+      "grade": "顶级"
+    },
+    "sprint-pol-x4-36-4": {
+      "page": 4,
+      "grade": "人上人"
+    },
+    "sprint-pol-x4-37-1": {
+      "page": 5,
+      "grade": "人上人"
+    },
+    "sprint-pol-x4-37-2": {
+      "page": 5,
+      "grade": "夯"
+    },
+    "sprint-pol-x4-37-3": {
+      "page": 5,
+      "grade": "顶级"
+    },
+    "sprint-pol-x4-37-4": {
+      "page": 5,
+      "grade": "NPC"
+    },
+    "sprint-pol-x4-38-1": {
+      "page": 5,
+      "grade": "顶级"
+    },
+    "sprint-pol-x4-38-2": {
+      "page": 6,
+      "grade": "夯"
+    },
+    "sprint-pol-x4-38-3": {
+      "page": 6,
+      "grade": "人上人"
+    },
+    "sprint-pol-x4-38-4": {
+      "page": 6,
+      "grade": "NPC"
+    },
+    "sprint-pol-principle-01": {
+      "page": 7,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-04": {
+      "page": 7,
+      "grade": "NPC"
+    },
+    "sprint-pol-principle-06": {
+      "page": 7,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-08": {
+      "page": 7,
+      "grade": "顶级"
+    },
+    "sprint-pol-principle-11": {
+      "page": 8,
+      "grade": "顶级"
+    },
+    "sprint-pol-principle-13": {
+      "page": 8,
+      "grade": "顶级"
+    },
+    "sprint-pol-principle-16": {
+      "page": 8,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-19": {
+      "page": 8,
+      "grade": "顶级"
+    },
+    "sprint-pol-principle-24": {
+      "page": 9,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-26": {
+      "page": 9,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-28": {
+      "page": 9,
+      "grade": "NPC"
+    },
+    "sprint-pol-principle-30": {
+      "page": 9,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-33": {
+      "page": 10,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-34": {
+      "page": 10,
+      "grade": "人上人"
+    },
+    "sprint-pol-principle-39": {
+      "page": 10,
+      "grade": "人上人"
+    },
+    "sprint-pol-original-34-1": {
+      "page": 12,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-34-2": {
+      "page": 12,
+      "grade": "拉完了"
+    },
+    "sprint-pol-original-35-1": {
+      "page": 12,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-35-2": {
+      "page": 13,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-36-1": {
+      "page": 13,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-36-2": {
+      "page": 13,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-37-1": {
+      "page": 14,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-37-2": {
+      "page": 14,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-38-1": {
+      "page": 15,
+      "grade": "NPC"
+    },
+    "sprint-pol-original-38-2": {
+      "page": 15,
+      "grade": "拉完了"
+    }
+  }
+}

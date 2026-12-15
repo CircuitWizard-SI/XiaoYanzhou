@@ -1,0 +1,41 @@
+{
+  "page": 16,
+  "title": "大作文高级三段式｜静态图、趋势图",
+  "items": [
+    {
+      "q": "第一段：静态图，怎样写出对象、排名和百分点差？",
+      "a": "{{The chart shows how|用图表交代对象与问题}} [group] responded to [question]. [A] was the most frequently reported [option], at [x], followed by [B] at [y]. The two shares were nearly identical. / The former exceeded the latter by [z] percentage points.",
+      "explanation": "素材在方括号内换；“百分点”写 percentage points。几乎相同和明显差距二选一。"
+    },
+    {
+      "q": "第一段：趋势图，怎样交代起终值、对比走势和反转？",
+      "a": "The chart tracks changes in [indicator] between [year 1] and [year 2]. The figure {{rose from [x] to [y]|上升的起点与终点}} [unit], whereas [B] remained broadly stable. / The upward trend reversed in [year].",
+      "explanation": "年份、单位和指标全照题面填写，平稳和反转必须有图表依据。"
+    },
+    {
+      "q": "第二段：怎样把“原因很多”落成一条可解释的机制？",
+      "a": "{{One possible explanation is that|提出可能原因，不写成定论}} [specific mechanism]. For instance, when [group] [concrete action], they are more likely to [result]. This may help explain why [both categories proved popular / this difference emerged].",
+      "explanation": "先写机制，再配具体动作和结果。图表给的是受访者看法时，不把它当实测因果。"
+    },
+    {
+      "q": "第三段：怎样回扣观察结果，给一条能做的建议？",
+      "a": "Taken together, the figures suggest that [bounded takeaway]. {{A practical step would be for|可做的一步：对象加动作}} [group or institution] to [specific action], so that [benefit].",
+      "explanation": "建议回到图中主旨；没有证据就不声称所有家庭或学校都如此。"
+    },
+    {
+      "q": "练习：54.6% 和 54.5% 是很大的差距吗？先口述数字，然后用英语描述。",
+      "a": "The chart shows what respondents think children can gain from outdoor activities. Satisfying curiosity ranks first at 54.6%, followed closely by improving observation skills at 54.5%. The difference is only {{0.1 percentage points|百分点差}}, so the two benefits received almost equal recognition.",
+      "topic": "练习范文 · 第 1 段"
+    },
+    {
+      "q": "练习：怎样具体解释户外活动同时培养好奇和观察力？同时给这种数据留出限制。",
+      "a": "One possible reason is that outdoor activities give children something concrete to investigate. When they compare the leaves on two trees, for example, they may notice small differences and ask why those differences exist. In this way, the same activity can encourage both careful observation and a willingness to ask questions. The figures, however, reflect {{respondents' perceptions|调查记录了什么}} rather than directly measured improvements.",
+      "topic": "练习范文 · 第 2 段"
+    },
+    {
+      "q": "练习：怎样用一个具体建议收束户外活动的大作文？",
+      "a": "Taken together, the results point to the value of giving children time to explore. Teachers and parents could plan short walks with {{open-ended tasks|开放式任务}}, such as finding two objects that look alike but feel different, and then let children explain what they noticed.",
+      "topic": "练习范文 · 第 3 段"
+    }
+  ]
+}

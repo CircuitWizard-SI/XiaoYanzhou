@@ -1179,7 +1179,7 @@ html[data-theme="dark"] .circuit-fig-bar {
 .assessment-tag[data-assessment="顶级"] { --assessment-fill: #b47a2a; --assessment-ink: #211204; }
 .assessment-tag[data-assessment="人上人"] { --assessment-fill: #2b4c7e; }
 .assessment-tag[data-assessment="NPC"] { --assessment-fill: #6d655f; }
-.assessment-tag[data-assessment="拉完了"] { --assessment-fill: #9c9289; --assessment-ink: #201a16; }
+.assessment-tag[data-assessment="拉完了"] { --assessment-fill: #ded8d0; --assessment-ink: #514b45; }
 .card-title .assessment-tag { font-size: 12px; }
 .assessment-legend {
   display: flex;

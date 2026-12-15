@@ -775,6 +775,7 @@
   function renderHome() {
     renderSprintHome();
     wordStudy.updateHome();
+    $("btnAdvancedWriting").classList.toggle("hidden", ui.subject !== "english");
     lantern.update();
     const subj = ui.subject;
     document.documentElement.setAttribute("data-subject", subj);
@@ -850,17 +851,36 @@
   });
 
   const reader = window.SprintReader;
-  const books = window.SPRINT_LIBRARY.map(row => [row.id, row.title, row.pages]);
-  $("btnLibrary").addEventListener("click", () => {
-    const ids = new Set((cardsBySubj[ui.subject] || []).map(card => card.sourcePdf?.id).filter(Boolean));
-    const groups = [true, false].map(current => ({
-      label: current ? "当前科目 · 从上次阅读处打开" : "其他资料",
-      options: books.filter(([id]) => ids.has(id) === current).map(([id, label, pages]) => {
-        const saved = window.AndroidBridge?.readingPage?.(id) || reader.lastPage(id);
-        return { label, detail: saved ? `续读 ${saved} / ${pages} 页` : `${pages} 页`, select: () => openSourcePdf(id) };
+  const sprintBook = window.SPRINT_LIBRARY[0];
+  const books = [[sprintBook.id, sprintBook.title, sprintBook.pages]];
+  const priorityLabels = ["夯", "顶级", "人上人", "NPC", "拉完了"];
+  function openRatingDirectory() {
+    openGroupedPicker({ title: "五档评级目录", groups: [{
+      options: priorityLabels.map(grade => {
+        const rows = sprintBook.ratings.filter(entry => entry.grade === grade);
+        return { label: grade, grade, showLabel: false, detail: rows.length + " 项", select: () => openGroupedPicker({
+          title: grade + " · 按项跳读",
+          groups: [{ options: rows.map(row => ({ label: row.title, grade, select: () => openSourcePdf(sprintBook.id, row.page) })) }],
+        }) };
       }),
-    }));
+    }] });
+  }
+  $("btnLibrary").addEventListener("click", () => {
+    const {id, title, pages, shortcuts, sections} = sprintBook;
+    const saved = window.AndroidBridge?.readingPage?.(id) || reader.lastPage(id);
+    const groups = [
+      {label:"当前资料", options:[
+        {label:title, detail:saved ? "续读 " + saved + " / " + pages + " 页" : pages + " 页", select:() => openSourcePdf(id)},
+        {label:"五档评级目录",detail:"按评级找重点",select:openRatingDirectory},
+      ]},
+      {label:"先背这几项",options:shortcuts.map(([label,page]) => { const [grade, ...parts] = label.split(" · "); const text = parts.join(" · "); return {label:text || label,grade:text ? grade : "",select:() => openSourcePdf(id,page)}; })},
+      {label:"正文目录",options:sections.map(([label,page]) => ({label,select:() => openSourcePdf(id,page)}))},
+    ];
     openGroupedPicker({ title: "离线资料库", groups });
+  });
+  $("btnAdvancedWriting").addEventListener("click", () => {
+    const id = "xy-english-27-advanced-chart";
+    if (cardById.has(id)) startDeck([id], "图表大作文进阶模板");
   });
 
   // PDF page numbers are one-based at the WebView boundary, including cross-page questions.
@@ -1999,7 +2019,7 @@
       redact: maskMapText,
       mnemonic: mapMnemonic,
       progress,
-      openSource: (page) => openSourcePdf("politics-sprint", page),
+      openSource: (page) => openSourcePdf("sprint-rated", page),
       redraw({ scroll, restoreFocus, focusMap, feedback } = {}) {
         renderConferenceStudio(!!focusMap);
         if (scroll) el.mainView.scrollTop = 0;
@@ -3076,7 +3096,7 @@
       return heading + options.map((option) => {
         const i = groupedPickerOptions.push(option.select) - 1;
         return `<button type="button" class="deck-option"${option.selected ? ' aria-current="true"' : ""}
-          data-grouped-pick="${i}"><span>${renderRichText(option.label)}</span>
+          data-grouped-pick="${i}"><span>${option.grade ? assessmentTag(option.grade) : ""}${option.showLabel === false ? "" : renderRichText(option.label)}</span>
           ${option.selected ? '<small class="picker-current">✓ 当前</small>' : option.detail ? `<small>${renderRichText(option.detail)}</small>` : ""}
         </button>`;
       }).join("");

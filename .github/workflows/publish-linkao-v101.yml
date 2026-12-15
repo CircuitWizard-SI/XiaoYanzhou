@@ -3,8 +3,8 @@ on:
   push:
     branches: [sprint-politics-english]
     paths:
-      - 'distribution/XiaoYanzhou-Linkao-1.0.0.apk'
-      - '.github/workflows/publish-linkao.yml'
+      - 'distribution/XiaoYanzhou-Linkao-1.0.1.apk'
+      - '.github/workflows/publish-linkao-v101.yml'
 permissions:
   contents: write
 jobs:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     concurrency:
-      group: release-linkao-v1-0-0
+      group: release-linkao-v1-0-1
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
@@ -21,12 +21,12 @@ jobs:
           persist-credentials: false
       - name: 核对已签名 APK 与独立应用标识
         env:
-          APK_SHA: 'a8c0bca39a402f534e32e76f6cbae07c1b1e870ad28e1450175804104c305217'
+          APK_SHA: 'eeebfc26ccfc088b8c3cacf67e87a651b9a88c84327b40b34273f4a2d4f976e5'
           CERT_SHA: '86487baf955c7b7dacb9ffaadb9ff9d0714f5154f9f30165d4014feafbe83810'
         run: |
           set -euo pipefail
           cd distribution
-          file=XiaoYanzhou-Linkao-1.0.0.apk
+          file=XiaoYanzhou-Linkao-1.0.1.apk
           printf '%s  %s\n' "$APK_SHA" "$file" | tee SHA256SUMS.txt | sha256sum -c -
           sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
           bt="$sdk/build-tools/35.0.0"
@@ -36,19 +36,19 @@ jobs:
           "$bt/apksigner" verify --verbose --print-certs "$file" > verification.txt
           grep -Fx "Signer #1 certificate SHA-256 digest: $CERT_SHA" verification.txt
           "$bt/aapt2" dump badging "$file" > identity.txt
-          grep -F "package: name='com.circuitwizard.xiaoyanzhou.sprint' versionCode='1' versionName='1.0.0'" identity.txt
+          grep -F "package: name='com.circuitwizard.xiaoyanzhou.sprint' versionCode='2' versionName='1.0.1'" identity.txt
           grep -Ex "(minSdkVersion|sdkVersion):'26'" identity.txt
       - name: 发布独立版本（不替换原版最新版）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=linkao-v1.0.0
+          tag=linkao-v1.0.1
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "临考版已发布，不覆盖已有发布。"
             exit 0
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --latest=false \
-            --title "小研舟·临考版 v1.0.0" \
-            --notes "独立包名及独立签名，Android 8.0 及以上，可与原版并存。内置最新肖四五科独立提纲与英语二讲义版及精选版；其他学科资料不随包分发。新版进度与原版分开保存。" \
-            distribution/XiaoYanzhou-Linkao-1.0.0.apk distribution/SHA256SUMS.txt distribution/verification.txt distribution/identity.txt
+            --title "小研舟·临考版 v1.0.1" \
+            --notes "独立包名及独立签名，Android 8.0 及以上，可与原版并存。换成最终五档评级合订本，新增英语二大作文三段式模板。延用临考版独立签名与包名，可在 1.0.0 上直接更新，保留原有学习进度。" \
+            distribution/XiaoYanzhou-Linkao-1.0.1.apk distribution/SHA256SUMS.txt distribution/verification.txt distribution/identity.txt
